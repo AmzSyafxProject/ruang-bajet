@@ -432,5 +432,27 @@
  "fig": {
   "eyebrow": "Edit figure",
   "hint": "Saved on this device right away and synced to the cloud."
+ },
+ "acc": {
+  "account": "Account",
+  "none": "No account (this device only)",
+  "intro": "To sync between your iPhone and other devices, use ONE shared email account. On the iPhone (which has your data): tap Sign up. On other devices: tap Sign in with the same email.",
+  "email": "Email",
+  "password": "Password (min. 6 characters)",
+  "signup": "Sign up (iPhone / main device)",
+  "signin": "Sign in (other devices)",
+  "signout": "Sign out",
+  "errFields": "Enter an email and a password (min. 6 characters).",
+  "ok": "Account connected — syncing…"
+ },
+ "accErr": {
+  "exists": "This email is already registered. Tap Sign in.",
+  "wrong": "Wrong email or password.",
+  "weak": "Password is too weak (min. 6 characters).",
+  "email": "Invalid email format.",
+  "disabled": "Email sign-in is not enabled. Firebase Console → Authentication → Sign-in method → Email/Password → Enable.",
+  "many": "Too many attempts. Try again shortly.",
+  "net": "Connection failed. Check your internet.",
+  "other": "Could not connect the account."
  }
 }

@@ -14,13 +14,13 @@ const TIMEOUT = 15000;
 const BACKOFF = [5000, 15000, 60000];
 
 // phase: 'off' | 'connecting' | 'idle' | 'syncing' | 'error' | 'unavailable'
-export const status = { phase: 'off', error: null, uid: null, lastPullAt: 0 };
+export const status = { phase: 'off', error: null, uid: null, email: null, lastPullAt: 0 };
 const listeners = new Set();
 export const subscribe = fn => { listeners.add(fn); return () => listeners.delete(fn); };
 const set = (phase, error = null) => { status.phase = phase; status.error = error; listeners.forEach(fn => fn('status')); };
 const notify = (type, detail) => listeners.forEach(fn => fn(type, detail));
 
-let fb = null, userRef = null, starting = null, running = null, again = false, fails = 0, timer = null;
+let fb = null, authApi = null, authInst = null, database = null, userRef = null, starting = null, running = null, again = false, fails = 0, timer = null;
 
 async function connect() {
   if (userRef) return;
@@ -31,16 +31,54 @@ async function connect() {
         import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-auth.js`), import(`${SDK}/firebase-database.js`),
       ]), TIMEOUT, 'Muat Firebase');
       const fa = app.initializeApp(config);
-      const cred = await withTimeout(auth.signInAnonymously(auth.getAuth(fa)), TIMEOUT, 'Sign-in');
-      fb = db;
-      const database = db.getDatabase(fa);
-      status.uid = cred.user.uid;
-      userRef = db.ref(database, `users/${cred.user.uid}`);
+      authApi = auth; authInst = auth.getAuth(fa); fb = db; database = db.getDatabase(fa);
+      await withTimeout(Promise.resolve(authInst.authStateReady?.()), TIMEOUT, 'Sign-in'); // pulihkan sesi tersimpan (akaun e-mel kekal)
+      const user = authInst.currentUser || (await withTimeout(auth.signInAnonymously(authInst), TIMEOUT, 'Sign-in')).user;
+      attach(user);
       // Bila sambungan pulih, cuba hantar apa yang tertunggak.
       db.onValue(db.ref(database, '.info/connected'), snap => { if (snap.val() === true) schedule(0); });
     })().finally(() => { starting = null; });
   }
   await starting;
+}
+
+function attach(user) {
+  status.uid = user.uid; status.email = user.email || null; status.lastPullAt = 0;
+  userRef = fb.ref(database, `users/${user.uid}`);
+  listeners.forEach(fn => fn('status'));
+}
+
+// Akaun e-mel: SATU identiti dikongsi semua peranti. Daftar = naik taraf akaun tanpa nama sedia ada (uid & data kekal).
+export async function signUp(email, pw) {
+  await connect();
+  const u = authInst.currentUser;
+  const cred = u && u.isAnonymous
+    ? await withTimeout(authApi.linkWithCredential(u, authApi.EmailAuthProvider.credential(email, pw)), TIMEOUT, 'Sign-up')
+    : await withTimeout(authApi.createUserWithEmailAndPassword(authInst, email, pw), TIMEOUT, 'Sign-up');
+  attach(cred.user);
+  return syncNow();
+}
+export async function signIn(email, pw) {
+  await connect();
+  const cred = await withTimeout(authApi.signInWithEmailAndPassword(authInst, email, pw), TIMEOUT, 'Sign-in');
+  attach(cred.user);
+  return syncNow(); // tarik data akaun -> gabung dengan data peranti -> tolak yang belum ada
+}
+export async function signOutAccount() {
+  await connect();
+  await authApi.signOut(authInst);
+  attach((await withTimeout(authApi.signInAnonymously(authInst), TIMEOUT, 'Sign-in')).user);
+}
+export function explainAuth(e) {
+  const c = String(e?.code || e?.message || '');
+  if (/email-already-in-use|credential-already-in-use/.test(c)) return 'exists';
+  if (/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c)) return 'wrong';
+  if (/weak-password/.test(c)) return 'weak';
+  if (/invalid-email/.test(c)) return 'email';
+  if (/operation-not-allowed|admin-restricted/.test(c)) return 'disabled';
+  if (/too-many/.test(c)) return 'many';
+  if (/network|timed out|tamat masa/i.test(c)) return 'net';
+  return 'other';
 }
 
 // Tarik -> gabung -> tolak. Satu kitaran pada satu masa.

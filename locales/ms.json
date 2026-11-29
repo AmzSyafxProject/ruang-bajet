@@ -432,5 +432,27 @@
  "fig": {
   "eyebrow": "Edit angka",
   "hint": "Disimpan terus pada peranti ini dan disegerak ke awan."
+ },
+ "acc": {
+  "account": "Akaun",
+  "none": "Tanpa akaun (peranti ini sahaja)",
+  "intro": "Untuk sync antara iPhone dan peranti lain, guna SATU akaun e-mel yang sama. Di iPhone (yang ada data): tekan Daftar. Di peranti lain: tekan Log masuk dengan e-mel yang sama.",
+  "email": "E-mel",
+  "password": "Kata laluan (min. 6 aksara)",
+  "signup": "Daftar (iPhone / peranti utama)",
+  "signin": "Log masuk (peranti lain)",
+  "signout": "Log keluar",
+  "errFields": "Isi e-mel dan kata laluan (min. 6 aksara).",
+  "ok": "Akaun disambung — menyegerak…"
+ },
+ "accErr": {
+  "exists": "E-mel ini sudah berdaftar. Tekan Log masuk.",
+  "wrong": "E-mel atau kata laluan salah.",
+  "weak": "Kata laluan terlalu lemah (min. 6 aksara).",
+  "email": "Format e-mel tidak sah.",
+  "disabled": "Log masuk e-mel belum dihidupkan. Firebase Console → Authentication → Sign-in method → Email/Password → Enable.",
+  "many": "Terlalu banyak percubaan. Cuba lagi sebentar.",
+  "net": "Sambungan gagal. Semak internet.",
+  "other": "Gagal menyambung akaun."
  }
 }

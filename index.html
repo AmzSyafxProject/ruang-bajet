@@ -222,11 +222,19 @@
         <article class="panel">
           <h2 data-i18n="set.sync">Penyegerakan awan</h2>
           <dl class="kv">
+            <div><dt data-i18n="acc.account">Akaun</dt><dd id="acct-state">—</dd></div>
             <div><dt data-i18n="set.syncState">Status sync</dt><dd id="sync-state">—</dd></div>
             <div><dt data-i18n="set.lastSync">Sync terakhir</dt><dd id="last-sync">—</dd></div>
             <div><dt data-i18n="set.pending">Menunggu sync</dt><dd id="pending-count">—</dd></div>
             <div><dt data-i18n="set.syncError">Butiran ralat</dt><dd id="sync-error">—</dd></div>
           </dl>
+          <form class="acct-form" id="acct-form" novalidate>
+            <p class="fine" data-i18n="acc.intro"></p>
+            <label><span data-i18n="acc.email">E-mel</span><input id="acct-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
+            <label><span data-i18n="acc.password">Kata laluan (min. 6 aksara)</span><input id="acct-pass" type="password" autocomplete="current-password"></label>
+            <div class="btn-row"><button class="add-btn" id="acct-signup" type="button" data-i18n="acc.signup">Daftar (iPhone / peranti utama)</button><button class="secondary-btn" id="acct-signin" type="button" data-i18n="acc.signin">Log masuk (peranti lain)</button></div>
+          </form>
+          <div class="btn-row"><button class="secondary-btn" id="acct-out" type="button" hidden data-i18n="acc.signout">Log keluar</button></div>
           <div class="btn-row"><button class="secondary-btn" id="sync-btn" type="button" data-i18n="set.syncNow">Segerak sekarang</button></div>
           <p class="fine" data-i18n="set.syncNote"></p>
         </article>

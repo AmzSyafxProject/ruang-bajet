@@ -346,6 +346,8 @@ const renderSettings = debounce(async () => {
   $('last-backup').textContent = fmtDateTimeL(st.settings.get('_lastBackupAt')?.value);
   const stamps = [...st.expenses.values(), ...[...st.settings.values()].filter(s => !s.key.startsWith('_'))].map(r => r.updatedAt).filter(Boolean).sort();
   $('last-save').textContent = fmtDateTimeL(stamps[stamps.length - 1]);
+  $('acct-state').textContent = sync.status.email || t('acc.none');
+  $('acct-form').hidden = !!sync.status.email; $('acct-out').hidden = !sync.status.email;
   $('sync-state').textContent = t(`sync.${SYNC_KEY[sync.status.phase] || 'off'}`);
   $('last-sync').textContent = fmtDateTimeL(st.settings.get('_lastSyncedAt')?.value);
   $('pending-count').textContent = t('set.pendingN', { n: st.pending.size });
@@ -415,6 +417,17 @@ $('clear-cache').onclick = async () => {
   location.reload();
 };
 const loadSeed = msg => store.replaceAll(fromLegacy(store.SEED), 'pra-set-semula').then(() => { ui.filter = ALL; toast(msg, { kind: 'ok' }); }).catch(fail);
+const acct = fn => async () => {
+  const email = $('acct-email').value.trim(), pw = $('acct-pass').value;
+  if (!email || pw.length < 6) return toast(t('acc.errFields'), { kind: 'error' });
+  const btns = [$('acct-signup'), $('acct-signin')]; btns.forEach(b => { b.disabled = true; });
+  try { await fn(email, pw); $('acct-pass').value = ''; toast(t('acc.ok'), { kind: 'ok' }); }
+  catch (e) { toast(t(`accErr.${sync.explainAuth(e)}`), { kind: 'error', ms: 9000 }); }
+  finally { btns.forEach(b => { b.disabled = false; }); renderSettings(); }
+};
+$('acct-signup').onclick = acct(sync.signUp);
+$('acct-signin').onclick = acct(sync.signIn);
+$('acct-out').onclick = () => sync.signOutAccount().then(renderSettings).catch(e => toast(t(`accErr.${sync.explainAuth(e)}`), { kind: 'error' }));
 $('sync-btn').onclick = () => sync.syncNow().then(() => toast(sync.status.phase === 'idle' ? t('toast.syncOk') : t('toast.syncFail'), { kind: sync.status.phase === 'idle' ? 'ok' : 'error' }));
 
 // ---------- Senarai komitmen ----------

@@ -354,10 +354,11 @@
   "created": "Salinan pemulihan dicipta"
  },
  "reset": {
-  "title": "Set semula aplikasi?",
-  "body": "<p><b>Akan dipadam:</b> semua komitmen, pendapatan, sasaran dan tetapan rutin anda.</p><p><b>Tidak dipadam:</b> tema dan bahasa, serta salinan pemulihan — data semasa disimpan dahulu sebagai salinan supaya boleh dipulihkan.</p>",
-  "yes": "Ya, set semula",
-  "done": "Aplikasi disetkan semula"
+  "title": "Set semula SEMUA data?",
+  "body": "<p><b>Akan dipadam:</b> semua komitmen, pendapatan, sasaran, tetapan rutin pada peranti ini, <b>dan salinan awan akaun semasa</b>. Anda akan dilog keluar dan dibawa ke halaman log masuk untuk mula baharu.</p><p><b>Tidak dipadam:</b> tema dan bahasa, serta salinan pemulihan dalam peranti ini (data semasa disimpan satu salinan dahulu). Ia tidak boleh diundur di awan.</p>",
+  "yes": "Ya, padam semuanya",
+  "done": "Aplikasi disetkan semula. Log masuk atau daftar untuk mula sync baharu.",
+  "cloudFail": "Data peranti dikosongkan, tetapi salinan awan tidak dapat dipadam (tiada sambungan atau akses). Ulang set semula bila dalam talian."
  },
  "cache": {
   "title": "Kosongkan cache?",
@@ -454,5 +455,12 @@
   "many": "Terlalu banyak percubaan. Cuba lagi sebentar.",
   "net": "Sambungan gagal. Semak internet.",
   "other": "Gagal menyambung akaun."
+ },
+ "gate": {
+  "title": "Selamat datang",
+  "sub": "Log masuk untuk sync data antara semua peranti anda.",
+  "signin": "Log masuk",
+  "signup": "Daftar akaun baharu",
+  "skip": "Guna tanpa akaun (data pada peranti ini sahaja)"
  }
 }

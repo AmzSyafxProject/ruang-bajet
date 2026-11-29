@@ -308,3 +308,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .app-nav a[data-hover]{color:var(--ink)}.app-nav a[data-hover] .nav-glyph svg{stroke:var(--accent);transform:translateY(-1px) scale(1.08)}
 @media(min-width:1024px){.app-nav{touch-action:auto}}
 .app-nav a{-webkit-user-drag:none;user-drag:none}
+
+.gate{position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:var(--gutter);overflow:auto;background:var(--bg);background-image:radial-gradient(70% 45% at 50% 0%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%),radial-gradient(55% 40% at 100% 100%,color-mix(in srgb,var(--c2) 24%,transparent),transparent 70%)}
+.gate[hidden]{display:none}
+.gate-card{width:min(100%,400px);display:grid;gap:var(--s3);padding:var(--s5);border-radius:28px;border:1px solid var(--glass-edge);background:linear-gradient(135deg,var(--glass-1),var(--glass-2));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:var(--glass-shadow);animation:rise var(--motion-slow) var(--ease-enter) both}
+.gate-logo{border-radius:18px;justify-self:center}.gate-card h1{font:600 var(--fs-h2)/1.2 var(--display);text-align:center}.gate-card>p{text-align:center}
+.gate-skip{align-self:center;justify-self:center;text-align:center}

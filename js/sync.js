@@ -109,8 +109,9 @@ async function cycle() {
   }
 }
 
+export const hold = { on: false }; // dihidupkan semasa set semula penuh supaya tiada kitaran sync menulis semula data
 export function syncNow() {
-  if (!store.state.storageOk) return Promise.resolve();
+  if (!store.state.storageOk || hold.on) return Promise.resolve();
   if (running) { again = true; return running; }
   clearTimeout(timer);
   running = (async () => {
@@ -153,4 +154,11 @@ export function explain(e) {
   if (/network|timed out|tamat masa/.test(c + m)) return 'net';
   if (/failed to fetch|import|module/.test(m)) return 'sdk';
   return 'other';
+}
+
+// Padam SEMUA data akaun semasa di awan (users/<uid>). Hanya dipanggil selepas pengesahan jelas pengguna.
+export async function wipeCloud() {
+  hold.on = true; clearTimeout(timer);
+  await connect();
+  await withTimeout(fb.set(userRef, null), TIMEOUT, 'Cloud wipe');
 }

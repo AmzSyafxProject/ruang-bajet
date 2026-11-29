@@ -268,6 +268,20 @@
 
   <div class="modal-backdrop" id="dialog"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title"><p class="eyebrow" id="dialog-eyebrow"></p><h2 id="dialog-title"></h2><div class="dialog-body" id="dialog-body"></div><div class="modal-actions" id="dialog-actions"></div></div></div>
 
+  <section class="gate" id="gate" hidden aria-labelledby="gate-title" role="dialog" aria-modal="true">
+    <form class="gate-card" id="gate-form" novalidate>
+      <img src="logo.svg" alt="" width="72" height="72" class="gate-logo">
+      <h1 id="gate-title" data-i18n="gate.title">Selamat datang</h1>
+      <p class="muted" data-i18n="gate.sub">Log masuk untuk sync data antara semua peranti anda.</p>
+      <label><span data-i18n="acc.email">E-mel</span><input id="g-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></label>
+      <label><span data-i18n="acc.password">Kata laluan</span><input id="g-pass" type="password" autocomplete="current-password"></label>
+      <p class="form-error" id="gate-err" role="alert" hidden></p>
+      <button class="add-btn" id="g-signin" type="button" data-i18n="gate.signin">Log masuk</button>
+      <button class="secondary-btn" id="g-signup" type="button" data-i18n="gate.signup">Daftar akaun baharu</button>
+      <button class="text-action gate-skip" id="g-skip" type="button" data-i18n="gate.skip">Guna tanpa akaun (data pada peranti ini sahaja)</button>
+    </form>
+  </section>
+
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>

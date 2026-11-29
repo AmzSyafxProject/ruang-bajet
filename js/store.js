@@ -213,6 +213,17 @@ export function replaceAll(data, reason) {
   });
 }
 
+// Set semula penuh: simpan satu salinan pemulihan, kemudian kosongkan semua rekod, tetapan & outbox.
+// Penanda migrasi dikekalkan supaya data lama localStorage TIDAK diimport semula.
+export function wipeAll() {
+  return commit(s => {
+    const flag = { key: '_migratedV1', updatedAt: now(), value: { at: now(), source: 'wipe', count: 0 } };
+    s.snapshots.add({ createdAt: now(), reason: 'pra-set-semula', data: exportData() });
+    s.expenses.clear(); s.outbox.clear(); s.settings.clear(); s.settings.put(flag);
+    return () => { state.expenses = new Map(); state.pending = new Set(); state.settings = new Map([[flag.key, flag]]); };
+  });
+}
+
 const contentKey = e => [e.name.toLowerCase(), e.category.toLowerCase(), e.amountSen, e.dueDay ?? ''].join('|');
 // Rancang gabungan import tanpa menulis apa-apa — dipakai untuk pratonton DAN pelaksanaan.
 export function planMerge(data) {

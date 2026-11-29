@@ -354,10 +354,11 @@
   "created": "Restore point created"
  },
  "reset": {
-  "title": "Reset the application?",
-  "body": "<p><b>Will be deleted:</b> all your commitments, income, target and routine settings.</p><p><b>Will not be deleted:</b> your theme and language, plus restore points — the current data is saved as a restore point first so it can be recovered.</p>",
-  "yes": "Yes, reset",
-  "done": "Application reset"
+  "title": "Reset ALL data?",
+  "body": "<p><b>Will be deleted:</b> all commitments, income, target and routine settings on this device, <b>and the cloud copy of the current account</b>. You will be signed out and taken to the sign-in page to start fresh.</p><p><b>Not deleted:</b> theme and language, plus restore points on this device (one copy of the current data is saved first). The cloud deletion cannot be undone.</p>",
+  "yes": "Yes, delete everything",
+  "done": "Application reset. Sign in or sign up to start a fresh sync.",
+  "cloudFail": "This device was cleared, but the cloud copy could not be deleted (no connection or access). Repeat the reset when online."
  },
  "cache": {
   "title": "Clear the cache?",
@@ -454,5 +455,12 @@
   "many": "Too many attempts. Try again shortly.",
   "net": "Connection failed. Check your internet.",
   "other": "Could not connect the account."
+ },
+ "gate": {
+  "title": "Welcome",
+  "sub": "Sign in to sync your data across all your devices.",
+  "signin": "Sign in",
+  "signup": "Create a new account",
+  "skip": "Continue without an account (data stays on this device only)"
  }
 }

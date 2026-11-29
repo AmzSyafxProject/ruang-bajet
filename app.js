@@ -404,7 +404,17 @@ $('import-file').onchange = async e => {
 };
 $('reset-btn').onclick = async () => {
   const ok = await ask({ title: t('reset.title'), body: t('reset.body'), actions: [{ label: t('common.cancel'), value: false }, { label: t('reset.yes'), kind: 'danger-btn', value: true }] });
-  if (ok) store.replaceAll(fromLegacy({ income: 0, target: 0, expenses: [], commute: {} }), 'pra-set-semula').then(() => { ui.filter = ALL; toast(t('reset.done'), { kind: 'ok' }); }).catch(fail);
+  if (!ok) return;
+  sync.hold.on = true; // henti sync supaya data lama tidak ditulis semula
+  let cloudOk = true;
+  try { await sync.wipeCloud(); } catch (e) { cloudOk = false; console.warn('[reset] awan', e); }
+  try {
+    await store.wipeAll();
+    if (sync.status.email) await sync.signOutAccount().catch(() => {});
+    ['rb-acct', 'rb-skip', 'rb-name'].forEach(k => { try { localStorage.removeItem(k); } catch { /* */ } });
+    sessionStorage.setItem('rb-reset-msg', cloudOk ? 'ok' : 'cloud');
+    location.hash = 'utama'; location.reload();
+  } catch (e) { sync.hold.on = false; fail(e); }
 };
 // Kosongkan cache: hanya Cache Storage + service worker. IndexedDB (rekod kewangan) tidak disentuh.
 $('clear-cache').onclick = async () => {
@@ -421,13 +431,13 @@ const acct = fn => async () => {
   const email = $('acct-email').value.trim(), pw = $('acct-pass').value;
   if (!email || pw.length < 6) return toast(t('acc.errFields'), { kind: 'error' });
   const btns = [$('acct-signup'), $('acct-signin')]; btns.forEach(b => { b.disabled = true; });
-  try { await fn(email, pw); $('acct-pass').value = ''; toast(t('acc.ok'), { kind: 'ok' }); }
+  try { await fn(email, pw); $('acct-pass').value = ''; prefSet('rb-acct', '1'); hideGate(); toast(t('acc.ok'), { kind: 'ok' }); }
   catch (e) { toast(t(`accErr.${sync.explainAuth(e)}`), { kind: 'error', ms: 9000 }); }
   finally { btns.forEach(b => { b.disabled = false; }); renderSettings(); }
 };
 $('acct-signup').onclick = acct(sync.signUp);
 $('acct-signin').onclick = acct(sync.signIn);
-$('acct-out').onclick = () => sync.signOutAccount().then(renderSettings).catch(e => toast(t(`accErr.${sync.explainAuth(e)}`), { kind: 'error' }));
+$('acct-out').onclick = () => sync.signOutAccount().then(() => { try { localStorage.removeItem('rb-acct'); } catch { /* */ } renderSettings(); showGate(); }).catch(e => toast(t(`accErr.${sync.explainAuth(e)}`), { kind: 'error' }));
 $('sync-btn').onclick = () => sync.syncNow().then(() => toast(sync.status.phase === 'idle' ? t('toast.syncOk') : t('toast.syncFail'), { kind: sync.status.phase === 'idle' ? 'ok' : 'error' }));
 
 // ---------- Senarai komitmen ----------
@@ -503,6 +513,24 @@ $('add-expense').onclick = () => openModal();
 $('close-modal').onclick = closeModal;
 $('cancel-modal').onclick = closeModal;
 $('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+
+// ---------- Halaman log masuk (gate) ----------
+const gateEl = $('gate');
+function showGate() { gateEl.hidden = false; document.body.classList.add('gate-open'); }
+function hideGate() { gateEl.hidden = true; document.body.classList.remove('gate-open'); }
+const gateDo = fn => async () => {
+  const email = $('g-email').value.trim(), pw = $('g-pass').value, err = $('gate-err');
+  err.hidden = true;
+  if (!email || pw.length < 6) { err.textContent = t('acc.errFields'); err.hidden = false; return; }
+  const btns = [$('g-signin'), $('g-signup')]; btns.forEach(b => { b.disabled = true; });
+  try { await fn(email, pw); $('g-pass').value = ''; prefSet('rb-acct', '1'); hideGate(); toast(t('acc.ok'), { kind: 'ok' }); }
+  catch (e) { err.textContent = t(`accErr.${sync.explainAuth(e)}`); err.hidden = false; }
+  finally { btns.forEach(b => { b.disabled = false; }); renderSettings(); }
+};
+$('g-signin').onclick = gateDo(sync.signIn);
+$('g-signup').onclick = gateDo(sync.signUp);
+$('g-skip').onclick = () => { prefSet('rb-skip', '1'); hideGate(); };
+$('gate-form').onsubmit = e => { e.preventDefault(); $('g-signin').click(); };
 
 // ---------- Edit angka terus dari Utama ----------
 document.querySelectorAll('[data-edit]').forEach(b => {
@@ -672,6 +700,7 @@ if (window.visualViewport) {
 store.subscribe(type => (type === 'status' ? renderStatus() : render()));
 sync.subscribe((type, detail) => {
   if (type === 'conflict') toast(t('toast.conflict', { n: detail }), { ms: 9000 });
+  if (prefGet('rb-acct') === '1' && sync.status.uid && !sync.status.email && ['idle', 'error'].includes(sync.status.phase)) { try { localStorage.removeItem('rb-acct'); } catch { /* */ } showGate(); }
   renderStatus(); renderSettings();
 });
 addEventListener('online', renderStatus);
@@ -704,6 +733,9 @@ loadLang().catch(e => console.warn('[i18n]', e)).then(() => {
   render();
   setTimeout(() => $('splash')?.classList.add('hide'), 250);
   setTimeout(() => $('splash')?.remove(), 700);
+  const msg = sessionStorage.getItem('rb-reset-msg');
+  if (msg) { sessionStorage.removeItem('rb-reset-msg'); toast(t(msg === 'ok' ? 'reset.done' : 'reset.cloudFail'), { kind: msg === 'ok' ? 'ok' : 'error', ms: 9000 }); }
+  if (prefGet('rb-acct') !== '1' && prefGet('rb-skip') !== '1') showGate();
   if (store.state.storageOk) sync.start();
 });
 

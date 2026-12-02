@@ -1,7 +1,7 @@
 import { t } from './i18n.js';
 // Lapisan IndexedDB. Setiap tulisan hanya dianggap berjaya selepas transaksi `oncomplete`.
 const NAME = 'ruang-bajet';
-const VERSION = 1; // naikkan nombor ini + tambah blok `if (old < n)` untuk perubahan skema akan datang
+const VERSION = 2; // naikkan nombor ini + tambah blok `if (old < n)` untuk perubahan skema akan datang
 
 let dbPromise = null;
 
@@ -20,6 +20,8 @@ export function openDb() {
         db.createObjectStore('outbox', { keyPath: 'key' });     // baris gilir sync
         db.createObjectStore('snapshots', { keyPath: 'id', autoIncrement: true }); // salinan pemulihan
       }
+      // v2 (Ruang Bajet 5.0): lejar transaksi. Hanya menambah stor — rekod sedia ada tidak disentuh.
+      if (e.oldVersion < 2) db.createObjectStore('ledger', { keyPath: 'id' });
     };
     req.onsuccess = () => {
       const db = req.result;

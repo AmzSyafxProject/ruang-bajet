@@ -1,0 +1,2 @@
+# Audit (pra-5.0, rollback: tag `pre-v5`)
+Masalah ditemui: dashboard hanya daripada komitmen (tiada transaksi sebenar); "Safe-to-Spend" tiada; tiada bajet; tanda bayar tidak mencipta rekod perbelanjaan; CSS bertindih (v1–v4) dan cache usang; pengiraan tersebar. Tindakan 5.0 Fasa 1: lejar baharu, enjin kewangan terpusat + 13 ujian unit, Safe-to-Spend, bajet, dashboard data sebenar, reka bentuk semula.

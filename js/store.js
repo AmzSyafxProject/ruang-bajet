@@ -3,15 +3,17 @@ import { t } from './i18n.js';
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
 import { tx, all, openDb } from './db.js';
 import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js';
+import { normalizeTx, dateStr, monthKey } from './finance.js';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
-const STORES = ['expenses', 'settings', 'outbox', 'snapshots'];
-const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute'];
+const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
+const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve'];
 const MAX_SNAPSHOTS = 15;
 
 export const DEFAULTS = {
   incomeSen: 0, targetSen: 0,
   commute: { distance: 0, days: 0, efficiency: 15, fuelPriceSen: 0, roundTrip: true },
+  openingSen: 0, budgets: { overallSen: 0, categories: {} }, reserve: { savings: true, extraSen: 0 },
 };
 // Angka asal (titik mula). Hanya dimuatkan bila pengguna sendiri memilihnya.
 export const SEED = {
@@ -25,7 +27,7 @@ export const SEED = {
 
 export const state = {
   ready: false, storageOk: true, fatal: null, legacyCorrupt: false,
-  expenses: new Map(), settings: new Map(), pending: new Set(),
+  expenses: new Map(), ledger: new Map(), settings: new Map(), pending: new Set(),
   local: { state: 'idle', error: null, retry: null },
 };
 
@@ -37,13 +39,15 @@ const setLocal = (s, error = null, retry = null) => { state.local = { state: s, 
 // ---------- Bacaan ----------
 export const liveExpenses = () =>
   [...state.expenses.values()].filter(e => !e.deleted).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+export const liveLedger = () =>
+  [...state.ledger.values()].filter(e => !e.deleted).sort((a, b) => (a.date === b.date ? (a.createdAt < b.createdAt ? 1 : -1) : a.date < b.date ? 1 : -1));
 export const getSetting = key => (state.settings.has(key) ? state.settings.get(key).value : DEFAULTS[key]);
-export const hasAnyData = () => liveExpenses().length > 0 || SYNCED_KEYS.some(k => state.settings.has(k));
+export const hasAnyData = () => liveExpenses().length > 0 || liveLedger().length > 0 || SYNCED_KEYS.some(k => state.settings.has(k));
 
 export function exportData() {
   return {
     app: 'ruang-bajet', kind: 'backup', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION,
-    exportedAt: now(), expenses: liveExpenses(),
+    exportedAt: now(), expenses: liveExpenses(), ledger: liveLedger(),
     settings: SYNCED_KEYS.filter(k => state.settings.has(k)).map(k => state.settings.get(k)),
   };
 }
@@ -52,8 +56,9 @@ export function exportData() {
 export async function init() {
   try {
     await openDb();
-    const [ex, st, ob] = await Promise.all([all('expenses'), all('settings'), all('outbox')]);
+    const [ex, st, ob, lg] = await Promise.all([all('expenses'), all('settings'), all('outbox'), all('ledger')]);
     ex.forEach(r => state.expenses.set(r.id, r));
+    lg.forEach(r => state.ledger.set(r.id, r));
     st.forEach(r => state.settings.set(r.key, r));
     ob.forEach(o => state.pending.add(o.key));
     await migrateLocalLegacy();
@@ -118,6 +123,8 @@ export const adoptRemoteLegacy = obj => adopt(fromLegacy(obj), 'firebase', JSON.
 // ---------- Penulisan ----------
 const obKey = (type, id) => `${type}:${id}`;
 const putExp = (s, r) => { s.expenses.put(r); s.outbox.put({ key: obKey('expense', r.id), type: 'expense', id: r.id, queuedAt: now() }); };
+const putLed = (s, r) => { s.ledger.put(r); s.outbox.put({ key: obKey('ledger', r.id), type: 'ledger', id: r.id, queuedAt: now() }); };
+const memLed = r => { state.ledger.set(r.id, r); state.pending.add(obKey('ledger', r.id)); };
 const putSet = (s, r) => {
   s.settings.put(r);
   if (SYNCED_KEYS.includes(r.key)) s.outbox.put({ key: obKey('setting', r.key), type: 'setting', id: r.key, queuedAt: now() });
@@ -181,6 +188,46 @@ export function updateExpense(id, patch) {
 export const deleteExpense = id => updateExpense(id, { deleted: true }); // "tombstone" — boleh diundur & disegerak
 export const restoreExpense = id => updateExpense(id, { deleted: false });
 
+// ---------- Lejar transaksi ----------
+export function addTx(fields) {
+  const ts = now();
+  const rec = normalizeTx({ ...fields, id: uid(), createdAt: ts, updatedAt: ts });
+  if (!rec) return Promise.reject(new Error(t('err.invalidTx')));
+  return commit(s => { putLed(s, rec); return () => { memLed(rec); return rec; }; });
+}
+export function updateTx(id, patch) {
+  return commit(s => {
+    const cur = state.ledger.get(id);
+    if (!cur) throw new Error(t('err.notFound'));
+    const rec = normalizeTx({ ...cur, ...patch, id, createdAt: cur.createdAt, updatedAt: after(cur.updatedAt) });
+    if (!rec) throw new Error(t('err.invalidTx'));
+    putLed(s, rec);
+    return () => { memLed(rec); return rec; };
+  });
+}
+export const deleteTx = id => updateTx(id, { deleted: true });
+export const restoreTx = id => updateTx(id, { deleted: false });
+
+// Tanda bil dibayar/belum: satu transaksi atomik. Bayaran direkod SEKALI dalam lejar (rujukan idempoten
+// 'bill:<id>:<YYYY-MM>') — tanda semula tidak menggandakan; nyahtanda memadam (tombstone) rekod itu.
+export function setBillPaid(id, paid, ym = monthKey(dateStr())) {
+  return commit(s => {
+    const cur = state.expenses.get(id);
+    if (!cur) throw new Error(t('err.notFound'));
+    const exp = normalizeExpense({ ...cur, paid: !!paid, id, updatedAt: after(cur.updatedAt) });
+    if (!exp) throw new Error(t('err.invalidItem'));
+    const ref = `bill:${id}:${ym}`;
+    const prev = [...state.ledger.values()].find(x => x.ref === ref);
+    let led = null;
+    if (paid) {
+      const base = prev ? { ...prev, deleted: false } : { id: uid(), kind: 'expense', amountSen: cur.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: now() };
+      if (cur.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
+    } else if (prev && !prev.deleted) led = normalizeTx({ ...prev, deleted: true, updatedAt: after(prev.updatedAt) });
+    putExp(s, exp); if (led) putLed(s, led);
+    return () => { memExp(exp); if (led) memLed(led); return exp; };
+  });
+}
+
 export function setSetting(key, value) {
   return commit(s => {
     const rec = { key, value, updatedAt: after(state.settings.get(key)?.updatedAt) };
@@ -207,9 +254,15 @@ export function replaceAll(data, reason) {
     for (const cur of liveExpenses()) if (!keep.has(cur.id)) exp.push({ ...cur, deleted: true, updatedAt: after(cur.updatedAt) });
     for (const e of data.expenses) { const r = { ...e, updatedAt: after(state.expenses.get(e.id)?.updatedAt) }; delete r.deleted; exp.push(r); }
     const incoming = new Map((data.settings || []).map(r => [r.key, r.value]));
-    const sets = SYNCED_KEYS.map(k => ({ key: k, value: incoming.has(k) ? incoming.get(k) : DEFAULTS[k], updatedAt: after(state.settings.get(k)?.updatedAt) }));
-    exp.forEach(r => putExp(s, r)); sets.forEach(r => putSet(s, r));
-    return () => { exp.forEach(memExp); sets.forEach(memSet); };
+    const sets = SYNCED_KEYS.filter(k => incoming.has(k) || ['incomeSen', 'targetSen', 'commute'].includes(k)).map(k => ({ key: k, value: incoming.has(k) ? incoming.get(k) : DEFAULTS[k], updatedAt: after(state.settings.get(k)?.updatedAt) }));
+    const led = [];
+    if (Array.isArray(data.ledger)) { // sandaran lama tanpa lejar: biarkan lejar semasa
+      const lkeep = new Set(data.ledger.map(x => x.id));
+      for (const cur of liveLedger()) if (!lkeep.has(cur.id)) led.push({ ...cur, deleted: true, updatedAt: after(cur.updatedAt) });
+      for (const x of data.ledger) { const r = { ...x, updatedAt: after(state.ledger.get(x.id)?.updatedAt) }; delete r.deleted; led.push(r); }
+    }
+    exp.forEach(r => putExp(s, r)); sets.forEach(r => putSet(s, r)); led.forEach(r => putLed(s, r));
+    return () => { exp.forEach(memExp); sets.forEach(memSet); led.forEach(memLed); };
   });
 }
 
@@ -219,8 +272,8 @@ export function wipeAll() {
   return commit(s => {
     const flag = { key: '_migratedV1', updatedAt: now(), value: { at: now(), source: 'wipe', count: 0 } };
     s.snapshots.add({ createdAt: now(), reason: 'pra-set-semula', data: exportData() });
-    s.expenses.clear(); s.outbox.clear(); s.settings.clear(); s.settings.put(flag);
-    return () => { state.expenses = new Map(); state.pending = new Set(); state.settings = new Map([[flag.key, flag]]); };
+    s.expenses.clear(); s.ledger.clear(); s.outbox.clear(); s.settings.clear(); s.settings.put(flag);
+    return () => { state.expenses = new Map(); state.ledger = new Map(); state.pending = new Set(); state.settings = new Map([[flag.key, flag]]); };
   });
 }
 
@@ -243,14 +296,19 @@ export function planMerge(data) {
     const cur = state.settings.get(r.key);
     if (SYNCED_KEYS.includes(r.key) && (!cur || r.updatedAt > cur.updatedAt)) { sets.push(r); stats.settings++; }
   }
-  return { stats, puts, sets };
+  const lputs = [];
+  for (const x of data.ledger || []) {
+    const cur = state.ledger.get(x.id);
+    if (!cur || x.updatedAt > cur.updatedAt) { lputs.push(x); stats.ledger = (stats.ledger || 0) + 1; }
+  }
+  return { stats, puts, sets, lputs };
 }
 export function mergeImport(data) {
   return commit(s => {
-    const { stats, puts, sets } = planMerge(data);
+    const { stats, puts, sets, lputs } = planMerge(data);
     s.snapshots.add({ createdAt: now(), reason: 'pra-import-gabung', data: exportData() });
-    puts.forEach(r => putExp(s, r)); sets.forEach(r => putSet(s, r));
-    return () => { puts.forEach(memExp); sets.forEach(memSet); return stats; };
+    puts.forEach(r => putExp(s, r)); sets.forEach(r => putSet(s, r)); lputs.forEach(r => putLed(s, r));
+    return () => { puts.forEach(memExp); sets.forEach(memSet); lputs.forEach(memLed); return stats; };
   });
 }
 
@@ -289,10 +347,10 @@ export function pendingItems() {
   const items = [];
   for (const key of state.pending) {
     const i = key.indexOf(':'), type = key.slice(0, i), id = key.slice(i + 1);
-    const r = type === 'expense' ? state.expenses.get(id) : state.settings.get(id);
+    const r = type === 'expense' ? state.expenses.get(id) : type === 'ledger' ? state.ledger.get(id) : state.settings.get(id);
     if (!r) continue;
-    items.push(type === 'expense'
-      ? { key, path: `expenses/${id}`, value: r, updatedAt: r.updatedAt }
+    items.push(type === 'expense' ? { key, path: `expenses/${id}`, value: r, updatedAt: r.updatedAt }
+      : type === 'ledger' ? { key, path: `ledger/${id}`, value: r, updatedAt: r.updatedAt }
       : { key, path: `settings/${id}`, value: { value: r.value, updatedAt: r.updatedAt }, updatedAt: r.updatedAt });
   }
   return items;
@@ -302,7 +360,7 @@ export const markSynced = items => serial(() => doMarkSynced(items));
 async function doMarkSynced(items) {
   const done = items.filter(i => {
     const idx = i.key.indexOf(':'), id = i.key.slice(idx + 1);
-    const r = i.key.startsWith('expense:') ? state.expenses.get(id) : state.settings.get(id);
+    const r = i.key.startsWith('expense:') ? state.expenses.get(id) : i.key.startsWith('ledger:') ? state.ledger.get(id) : state.settings.get(id);
     return r && r.updatedAt === i.updatedAt;
   });
   if (done.length) {
@@ -313,9 +371,9 @@ async function doMarkSynced(items) {
 }
 
 // Gabung data jauh ke tempatan. Rekod lebih baharu menang; versi tempatan yang kalah disimpan sebagai salinan konflik.
-export const mergeRemote = (rex, rset) => serial(() => doMergeRemote(rex || {}, rset || {}));
-async function doMergeRemote(rex, rset) {
-  const puts = [], sets = [], drop = [], queue = [], conflicts = [];
+export const mergeRemote = (rex, rset, rled) => serial(() => doMergeRemote(rex || {}, rset || {}, rled || {}));
+async function doMergeRemote(rex, rset, rled) {
+  const puts = [], sets = [], drop = [], queue = [], conflicts = [], lputs = [];
   for (const [id, raw] of Object.entries(rex)) {
     const r = normalizeExpense({ ...raw, id });
     if (!r) continue;
@@ -328,6 +386,18 @@ async function doMergeRemote(rex, rset) {
     const key = obKey('expense', l.id);
     if (!(l.id in rex) && !state.pending.has(key)) queue.push({ key, type: 'expense', id: l.id });
   }
+  for (const [id, raw] of Object.entries(rled)) {
+    const r = normalizeTx({ ...raw, id });
+    if (!r) continue;
+    const l = state.ledger.get(id), key = obKey('ledger', id), pend = state.pending.has(key);
+    if (!l) lputs.push(r);
+    else if (r.updatedAt > l.updatedAt) { if (pend) drop.push(key); lputs.push(r); }
+    else if (r.updatedAt < l.updatedAt && !pend) queue.push({ key, type: 'ledger', id });
+  }
+  for (const l of state.ledger.values()) {
+    const key = obKey('ledger', l.id);
+    if (!(l.id in rled) && !state.pending.has(key)) queue.push({ key, type: 'ledger', id: l.id });
+  }
   for (const k of SYNCED_KEYS) {
     const r = rset[k], l = state.settings.get(k), key = obKey('setting', k), pend = state.pending.has(key);
     if (r && typeof r.updatedAt === 'string' && r.value !== undefined) {
@@ -335,20 +405,22 @@ async function doMergeRemote(rex, rset) {
       else if (r.updatedAt < l.updatedAt && !pend) queue.push({ key, type: 'setting', id: k });
     } else if (l && !pend) queue.push({ key, type: 'setting', id: k });
   }
-  if (!(puts.length || sets.length || drop.length || queue.length)) return { changed: 0, conflicts: 0 };
+  if (!(puts.length || sets.length || drop.length || queue.length || lputs.length)) return { changed: 0, conflicts: 0 };
   await tx(STORES, 'readwrite', s => {
     if (conflicts.length) s.snapshots.add({ createdAt: now(), reason: 'konflik-sync', partial: true, data: { expenses: conflicts, settings: [] } });
     puts.forEach(r => s.expenses.put(r));
+    lputs.forEach(r => s.ledger.put(r));
     sets.forEach(r => s.settings.put(r));
     drop.forEach(k => s.outbox.delete(k));
     queue.forEach(q => s.outbox.put({ ...q, queuedAt: now() }));
   });
   puts.forEach(r => state.expenses.set(r.id, r));
+  lputs.forEach(r => state.ledger.set(r.id, r));
   sets.forEach(r => state.settings.set(r.key, r));
   drop.forEach(k => state.pending.delete(k));
   queue.forEach(q => state.pending.add(q.key));
   emit('change');
-  return { changed: puts.length + sets.length, conflicts: conflicts.length };
+  return { changed: puts.length + sets.length + lputs.length, conflicts: conflicts.length };
 }
 
 // ---------- Perlindungan storan pelayar ----------
@@ -367,8 +439,9 @@ export async function storageInfo() {
 
 // Baca semula dari IndexedDB (dipanggil bila tab lain menulis).
 export const reload = () => serial(async () => {
-  const [ex, st, ob] = await Promise.all([all('expenses'), all('settings'), all('outbox')]);
+  const [ex, st, ob, lg] = await Promise.all([all('expenses'), all('settings'), all('outbox'), all('ledger')]);
   state.expenses = new Map(ex.map(r => [r.id, r]));
+  state.ledger = new Map(lg.map(r => [r.id, r]));
   state.settings = new Map(st.map(r => [r.key, r]));
   state.pending = new Set(ob.map(o => o.key));
   emit('change');

@@ -2,6 +2,7 @@
 import * as store from './js/store.js';
 import * as sync from './js/sync.js';
 import { exportBackup, parseBackup, downloadText } from './js/backup.js';
+import * as F from './js/finance.js';
 import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
 import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
 
@@ -35,7 +36,7 @@ const setP = (el, r) => el.style.setProperty('--p', clamp01(r));
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 
 // ---------- Tema ----------
-const THEME_BG = { light: '#F3F4EE', dark: '#1A1C20' };
+const THEME_BG = { light: '#F6F4EE', dark: '#141916' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(pref = prefGet('rb-theme') || 'system') {
   if (!['light', 'dark', 'system'].includes(pref)) pref = 'system';
@@ -130,6 +131,9 @@ function render() {
   if (!store.state.ready) return;
   const list = store.liveExpenses();
   renderHome(list);
+  renderDash(list);
+  renderTx();
+  renderBudget();
   renderRoutine(list);
   renderExpenses(list);
   renderTimeline(list);
@@ -492,7 +496,7 @@ $('expense-empty').onclick = e => {
 function rowAction(b) {
   const id = b.dataset.id, rec = store.state.expenses.get(id);
   if (!rec) return;
-  if (b.dataset.act === 'tick') { ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900); guard(store.updateExpense(id, { paid: !rec.paid })); }
+  if (b.dataset.act === 'tick') { ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900); guard(store.setBillPaid(id, !rec.paid)); }
   if (b.dataset.act === 'edit') openModal(id);
   if (b.dataset.act === 'delete') store.deleteExpense(id).then(() => toast(t('commit.deleted', { name: rec.name }), { action: { label: t('common.undo'), fn: () => guard(store.restoreExpense(id)) } })).catch(fail);
 }
@@ -606,7 +610,7 @@ addEventListener('pagehide', flushAll);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
 
 // ---------- Navigasi (AppShell) ----------
-const TABS = ['utama', 'komitmen', 'jadual', 'rutin', 'data', 'tetapan'];
+const TABS = ['utama', 'transaksi', 'bajet', 'komitmen', 'jadual', 'rutin', 'data', 'tetapan'];
 const nav = $('app-nav'), navInd = nav.querySelector('.nav-ind');
 const navLinks = [...nav.querySelectorAll('a[data-tab]')];
 const views = [...document.querySelectorAll('.view')];
@@ -632,7 +636,7 @@ function replayHome() {
     ui.replay = true; renderHome(store.liveExpenses()); ui.replay = false;
   });
 }
-const TITLE_KEY = { utama: 'nav.home', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
+const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
 function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
 document.addEventListener('langchange', setTitle);
 // Menu sisi (Data & Tetapan) + butang tambah
@@ -641,8 +645,8 @@ function drawerSet(open) { drawer.classList.toggle('open', open); drawer.setAttr
 $('menu-btn').onclick = () => drawerSet(!drawer.classList.contains('open'));
 drawer.addEventListener('click', e => { if (e.target.closest('[data-close]')) drawerSet(false); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) drawerSet(false); });
-$('top-add').onclick = () => openModal();
-$('nav-fab').onclick = () => openModal();
+$('top-add').onclick = () => (curTab === 'komitmen' ? openModal() : openTx());
+$('nav-fab').onclick = () => openTx();
 $('drawer-ver').textContent = `v${APP_VERSION}`;
 function showTab(tab) {
   if (!TABS.includes(tab)) tab = 'utama';
@@ -659,7 +663,7 @@ function showTab(tab) {
   navLinks.forEach(a => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('settings-link').toggleAttribute('aria-current', tab === 'tetapan');
   setTitle();
-  $('top-add').hidden = tab !== 'utama' && tab !== 'komitmen';
+  $('top-add').hidden = !['utama', 'transaksi', 'bajet', 'komitmen'].includes(tab);
   moveIndicator();
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tab === 'utama' && !first && store.state.ready) replayHome();
@@ -748,6 +752,210 @@ if (window.visualViewport) {
     ind.style.transform = ''; ind.style.opacity = '0'; ind.classList.remove('loading');
   });
 })();
+
+
+// ═══ Ruang Bajet 5.0: lejar, dashboard sebenar, bajet, Safe-to-Spend ═══
+const THIS_YM = () => F.monthKey(F.dateStr());
+Object.assign(ui, { dm: THIS_YM(), tm: THIS_YM(), bm: THIS_YM(), tq: '', tk: 'all', ts: 'new', txEditing: null, txKind: 'expense', txBusy: false });
+const ymLabel = ym => { const [y, m] = ym.split('-').map(Number); return monthYear(new Date(y, m - 1, 1)); };
+const tr = (k, fallback) => { const v = t(k); return v === k ? fallback : v; };
+const catName = (kind, c) => (kind === 'income' ? tr(`src.${c}`, c) : tr(`lc.${c}`, c));
+const KIND_ICON = { income: '↑', expense: '↓', transfer: '⇄', refund: '↺', adjustment: '±' };
+const signed = x => (x.kind === 'income' || x.kind === 'refund' || (x.kind === 'adjustment' && x.sign > 0) ? '+' : x.kind === 'transfer' ? '' : '−');
+const ledger = () => store.liveLedger();
+const monthStep = (key, el, d) => { ui[key] = F.shiftMonth(ui[key], d); render(); };
+[['dm', 'dm'], ['tm', 'tx'], ['bm', 'bud']].forEach(([key, p]) => { $(`${p}-prev`).onclick = () => monthStep(key, null, -1); $(`${p}-next`).onclick = () => monthStep(key, null, 1); });
+
+function renderDash(list) {
+  const all = ledger(), today = F.dateStr(), ym = ui.dm;
+  const mt = F.monthTotals(all, ym, today);
+  const cash = F.cashBalance(all, store.getSetting('openingSen'), today);
+  const out = F.outstandingCommitments(list), res = store.getSetting('reserve') || {};
+  const planned = res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
+  const s = F.safeToSpend({ cashSen: cash, outstandingSen: out, plannedSavingsSen: planned, reservedSen: extra });
+  $('dm-label').textContent = ymLabel(ym);
+  $('sts-fig').textContent = fmt(s.safeSen);
+  $('sts-fig').dataset.neg = String(s.safeSen < 0);
+  $('sts-cash').textContent = fmt(s.cashSen); $('sts-out').textContent = fmt(s.outstandingSen);
+  $('sts-sav').textContent = fmt(s.plannedSavingsSen); $('sts-res').textContent = fmt(s.reservedSen);
+  $('sts-sav-row').hidden = !res.savings; $('sts-res-row').hidden = !extra;
+  $('sts-total').textContent = fmt(s.safeSen); $('sts-warn').hidden = s.safeSen >= 0;
+  $('d-cash').textContent = fmt(cash);
+  $('d-income').textContent = fmt(mt.incomeSen); $('d-income-note').textContent = mt.expectedIncomeSen ? t('dash.incomeNote', { amt: fmt(mt.expectedIncomeSen) }) : ' ';
+  $('d-expense').textContent = fmt(mt.expenseSen); $('d-expense-note').textContent = mt.refundSen ? t('dash.expenseNote') : ' ';
+  $('d-out').textContent = fmt(out); $('d-out-note').textContent = t('dash.outNote', { n: list.filter(e => !e.paid).length });
+  $('dash-empty').hidden = all.length > 0 || store.getSetting('openingSen') !== 0;
+  // bajet ringkas
+  const st = F.budgetStatus(store.getSetting('budgets'), F.categoryTotals(all, ym, today), mt.expenseSen);
+  const rows = [st.overall, ...st.cats.sort((x, y) => y.pct - x.pct).slice(0, 3)].filter(r => r.limitSen > 0);
+  $('dash-budget-body').innerHTML = rows.length ? rows.map(r => budRow(r)).join('') : `<p class="muted">${esc(t('dash.budgetEmpty'))}</p>`;
+  // aliran mingguan
+  renderFlow(F.weeklyFlow(all, ym, today));
+  // terkini
+  const rec = all.slice(0, 5);
+  $('recent-tx').innerHTML = rec.length ? rec.map(x => `<li><span class="t">${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</span><span class="s">${esc(fmtDate(new Date(`${x.date}T00:00:00`)))} · ${esc(t(`kind.${x.kind}`))}</span><span class="v k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</span></li>`).join('') : `<li><span class="empty">${esc(t('tx.empty'))}</span></li>`;
+}
+
+function renderFlow(w) {
+  const el = $('flow'), max = Math.max(1, ...w.map(x => Math.max(x.incomeSen, x.expenseSen)));
+  if (w.every(x => x.incomeSen === 0 && x.expenseSen === 0)) { el.innerHTML = `<p class="muted">${esc(t('tx.empty'))}</p>`; return; }
+  const W = 360, H = 200, L = 8, B = 30, T = 14, ph = H - B - T, gw = (W - L * 2) / 5;
+  const bars = w.map((x, i) => {
+    const hi = Math.max(0, ph * x.incomeSen / max), he = Math.max(0, ph * x.expenseSen / max), gx = L + gw * i + gw / 2;
+    return `<rect x="${gx - 16}" y="${T + ph - hi}" width="14" height="${hi}" rx="4" class="fb-in"><title>${esc(t('tx.income'))}: ${esc(fmt(x.incomeSen))}</title></rect><rect x="${gx + 2}" y="${T + ph - he}" width="14" height="${he}" rx="4" class="fb-out"><title>${esc(t('tx.expense'))}: ${esc(fmt(x.expenseSen))}</title></rect><text x="${gx}" y="${H - 10}" text-anchor="middle" class="ta">${esc(t('dash.wk', { n: i + 1 }))}</text>`;
+  }).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('dash.flow'))}" class="trend-svg"><line x1="${L}" x2="${W - L}" y1="${T + ph}" y2="${T + ph}" class="tg"/>${bars}</svg><div class="legend-inline"><span><i class="dot-in"></i>${esc(t('tx.income'))}</span><span><i class="dot-out"></i>${esc(t('tx.expense'))}</span></div>`;
+}
+
+function budRow(r) {
+  const name = r.key === '*' ? t('bud.overall') : catName('expense', r.key);
+  const msg = r.state === 'over' ? t('bud.over', { amt: fmt(-r.remainSen) }) : r.state === 'warn' ? t('bud.warn') : t('bud.ok');
+  return `<div class="bud-row st-${r.state}"><div class="bud-top"><b>${esc(name)}</b><span>${fmt(r.spentSen)} / ${fmt(r.limitSen)}</span></div><div class="bud-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.round(r.pct * 100))}"><i style="width:${Math.min(100, r.pct * 100)}%"></i></div><div class="bud-bot"><span>${esc(msg)}</span><span>${esc(t('bud.used', { pct: Math.round(r.pct * 100) }))}</span></div></div>`;
+}
+
+function renderBudget() {
+  const all = ledger(), today = F.dateStr(), ym = ui.bm;
+  $('bud-month').textContent = ymLabel(ym);
+  const mt = F.monthTotals(all, ym, today), by = F.categoryTotals(all, ym, today), prev = F.categoryTotals(all, F.shiftMonth(ym, -1), today);
+  const st = F.budgetStatus(store.getSetting('budgets'), by, mt.expenseSen);
+  $('bud-overall').innerHTML = st.overall.limitSen > 0 ? budRow(st.overall) : `<p class="muted">${esc(t('bud.empty'))}</p>`;
+  $('bud-list').innerHTML = st.cats.length ? st.cats.map(r => budRow(r) + `<p class="fine bud-prev">${esc(t('bud.prev', { amt: fmt(prev[r.key] || 0) }))}</p>`).join('') : (st.overall.limitSen > 0 ? '' : '');
+  $('bud-list').parentElement.hidden = !st.cats.length;
+}
+
+// ---- Transaksi: senarai ----
+function renderTx() {
+  const all = ledger(), today = F.dateStr(), ym = ui.tm;
+  $('tx-month').textContent = ymLabel(ym);
+  const mt = F.monthTotals(all, ym, today);
+  $('tx-s-in').textContent = fmt(mt.incomeSen); $('tx-s-out').textContent = fmt(mt.expenseSen); $('tx-s-net').textContent = fmt(mt.netSen);
+  const kindSel = $('tx-kind');
+  if (!kindSel.options.length || kindSel.dataset.lang !== getLang()) { kindSel.innerHTML = ['all', ...F.KINDS].map(k => `<option value="${k}">${esc(t(`kind.${k}`))}</option>`).join(''); kindSel.dataset.lang = getLang(); kindSel.value = ui.tk; }
+  const q = ui.tq.trim().toLowerCase();
+  let rows = all.filter(x => F.monthKey(x.date) === ym && (ui.tk === 'all' || x.kind === ui.tk)
+    && (!q || `${x.note} ${catName(x.kind, x.category)} ${x.category}`.toLowerCase().includes(q)));
+  const cmp = { new: (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0), old: (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0), amt: (a, b) => b.amountSen - a.amountSen }[ui.ts];
+  rows = rows.slice().sort(cmp);
+  const empty = $('tx-empty');
+  if (!rows.length) {
+    const none = !all.some(x => F.monthKey(x.date) === ym);
+    empty.hidden = false; empty.innerHTML = `<p class="empty-title">${esc(none ? t('tx.empty') : t('tx.noMatch'))}</p>${none ? `<p>${esc(t('tx.emptyHint'))}</p>` : ''}`;
+    $('tx-list').innerHTML = ''; return;
+  }
+  empty.hidden = true;
+  let last = '';
+  $('tx-list').innerHTML = rows.map(x => {
+    const head = ui.ts === 'amt' || x.date === last ? '' : `<h3 class="tx-day">${esc(fmtDate(new Date(`${x.date}T00:00:00`)))}</h3>`;
+    last = x.date;
+    const bill = x.ref?.startsWith('bill:');
+    const future = x.date > today, exp = x.kind === 'income' && x.status === 'expected';
+    const meta = [x.kind === 'transfer' ? `${tr(`pm.${x.method}`, x.method)} → ${tr(`pm.${x.to}`, x.to)}` : `${catName(x.kind, x.category)} · ${tr(`pm.${x.method}`, x.method)}`,
+      bill ? t('tx.billTag') : '', exp ? t('tx.expected') : '', future && !exp ? t('tx.futureNote') : ''].filter(Boolean).join(' · ');
+    return `${head}<div class="tx-row${exp || future ? ' pending' : ''}"><span class="tx-badge k-${x.kind}" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="tx-main"><b>${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</b><span>${esc(meta)}</span></div><div class="tx-amt k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</div><div class="tx-act">${exp ? `<button type="button" data-tx="recv" data-id="${x.id}">${esc(t('tx.markReceived'))}</button>` : ''}<button type="button" data-tx="edit" data-id="${x.id}" aria-label="${esc(t('common.edit'))}">✎</button>${bill ? '' : `<button type="button" data-tx="del" data-id="${x.id}" aria-label="${esc(t('common.delete'))}">×</button>`}</div></div>`;
+  }).join('');
+}
+$('tx-search').oninput = e => { ui.tq = e.target.value; renderTx(); };
+$('tx-kind').onchange = e => { ui.tk = e.target.value; renderTx(); };
+$('tx-sort').onchange = e => { ui.ts = e.target.value; renderTx(); };
+$('tx-list').onclick = e => {
+  const b = e.target.closest('button[data-tx]'); if (!b) return;
+  const id = b.dataset.id, rec = store.state.ledger.get(id); if (!rec) return;
+  if (b.dataset.tx === 'edit') openTx(id);
+  else if (b.dataset.tx === 'recv') guard(store.updateTx(id, { status: 'received', date: rec.date > F.dateStr() ? F.dateStr() : rec.date }));
+  else if (b.dataset.tx === 'del') guard(store.deleteTx(id).then(() => toast(t('tx.deleted'), { kind: 'ok', action: { label: t('common.undo'), fn: () => guard(store.restoreTx(id)) } })));
+};
+
+// ---- Transaksi: borang ----
+const txKinds = $('tx-kinds');
+txKinds.innerHTML = F.KINDS.map(k => `<button type="button" role="radio" data-k="${k}" aria-checked="false">${esc(t(`kind.${k}`))}</button>`).join('');
+const methodOpts = () => F.METHODS.map(m => `<option value="${m}">${esc(tr(`pm.${m}`, m))}</option>`).join('');
+function catOptions(kind, current) {
+  const base = kind === 'income' ? F.INCOME_SOURCES : F.EXPENSE_CATS;
+  const customs = [...new Set(ledger().filter(x => (x.kind === 'income') === (kind === 'income') && x.category && !base.includes(x.category) && ['income', 'expense', 'refund'].includes(x.kind)).map(x => x.category))];
+  if (current && !base.includes(current) && !customs.includes(current)) customs.push(current);
+  return [...base, ...customs].map(c => `<option value="${esc(c)}">${esc(catName(kind, c))}</option>`).join('') + (kind === 'income' ? '' : `<option value="__new">${esc(t('tx.custom'))}</option>`);
+}
+function setTxKind(k, keep) {
+  ui.txKind = k;
+  txKinds.querySelectorAll('button').forEach(b => { b.setAttribute('aria-checked', String(b.dataset.k === k)); b.textContent = t(`kind.${b.dataset.k}`); });
+  const isInc = k === 'income', isTr = k === 'transfer', isAdj = k === 'adjustment';
+  $('tx-cat-wrap').hidden = isTr || isAdj; $('tx-status-wrap').hidden = !isInc; $('tx-sign-wrap').hidden = !isAdj; $('tx-to-wrap').hidden = !isTr;
+  $('tx-cat-label').textContent = isInc ? t('tx.source') : t('tx.category');
+  $('tx-method-label').textContent = isTr ? t('tx.from') : t('tx.method');
+  $('tx-cat').innerHTML = catOptions(k, keep); if (keep) $('tx-cat').value = keep;
+  $('tx-custom-wrap').hidden = $('tx-cat').value !== '__new';
+}
+txKinds.onclick = e => { const b = e.target.closest('button[data-k]'); if (b) setTxKind(b.dataset.k); };
+$('tx-cat').onchange = () => { $('tx-custom-wrap').hidden = $('tx-cat').value !== '__new'; if (!$('tx-custom-wrap').hidden) $('tx-custom').focus(); };
+function openTx(id = null, kind = 'expense') {
+  const rec = id ? store.state.ledger.get(id) : null;
+  ui.txEditing = id; $('tx-error').hidden = true; ui.txBusy = false; $('tx-submit').disabled = false;
+  $('tx-modal-title').textContent = rec ? t('tx.edit') : t('tx.new');
+  $('tx-method').innerHTML = methodOpts(); $('tx-to').innerHTML = methodOpts();
+  setTxKind(rec ? rec.kind : kind, rec && rec.kind !== 'transfer' && rec.kind !== 'adjustment' ? rec.category : '');
+  $('tx-amount').value = rec ? String(rec.amountSen / 100) : '';
+  $('tx-date').value = rec ? rec.date : F.dateStr();
+  $('tx-method').value = rec ? rec.method : 'bank'; $('tx-to').value = rec?.to || 'tunai';
+  $('tx-status').value = rec?.status || 'received'; $('tx-sign').value = String(rec?.sign || 1);
+  $('tx-note').value = rec?.note || ''; $('tx-custom').value = '';
+  $('tx-modal').classList.add('open');
+  setTimeout(() => $('tx-amount').focus(), 60);
+}
+const closeTx = () => $('tx-modal').classList.remove('open');
+['tx-close', 'tx-cancel'].forEach(i => { $(i).onclick = closeTx; });
+$('tx-modal').addEventListener('click', e => { if (e.target === $('tx-modal')) closeTx(); });
+$('tx-form').onsubmit = async e => {
+  e.preventDefault();
+  if (ui.txBusy) return; // cegah hantaran berganda
+  const err = m => { $('tx-error').textContent = m; $('tx-error').hidden = false; };
+  const k = ui.txKind, amountSen = toSen($('tx-amount').value), date = $('tx-date').value;
+  if (!(amountSen > 0)) return err(t('tx.errAmount'));
+  if (!F.isDateStr(date)) return err(t('tx.errDate'));
+  if (k === 'transfer' && $('tx-method').value === $('tx-to').value) return err(t('tx.errSame'));
+  let category = $('tx-cat').value === '__new' ? $('tx-custom').value.trim() : $('tx-cat').value;
+  if (!category && !['transfer', 'adjustment'].includes(k)) return err(t('tx.category'));
+  const fields = { kind: k, amountSen, date, category: ['transfer', 'adjustment'].includes(k) ? '' : category, method: $('tx-method').value, note: $('tx-note').value, to: $('tx-to').value, status: $('tx-status').value, sign: Number($('tx-sign').value) };
+  ui.txBusy = true; $('tx-submit').disabled = true;
+  try {
+    await (ui.txEditing ? store.updateTx(ui.txEditing, fields) : store.addTx(fields));
+    closeTx(); toast(t('tx.added'), { kind: 'ok', ms: 2500 });
+  } catch (x) { fail(x); } finally { ui.txBusy = false; $('tx-submit').disabled = false; }
+};
+
+// ---- Bajet: borang ----
+$('bud-edit').onclick = () => {
+  const b = store.getSetting('budgets') || { overallSen: 0, categories: {} };
+  $('bud-overall-in').value = b.overallSen ? String(b.overallSen / 100) : '';
+  $('bud-fields').innerHTML = F.EXPENSE_CATS.map(c => `<label><span>${esc(catName('expense', c))}</span><input data-cat="${c}" type="number" inputmode="decimal" min="0" step="0.01" value="${b.categories?.[c] ? b.categories[c] / 100 : ''}"></label>`).join('');
+  $('bud-error').hidden = true; $('bud-modal').classList.add('open');
+};
+const closeBud = () => $('bud-modal').classList.remove('open');
+['bud-close', 'bud-cancel'].forEach(i => { $(i).onclick = closeBud; });
+$('bud-form').onsubmit = async e => {
+  e.preventDefault();
+  const categories = {};
+  $('bud-fields').querySelectorAll('input').forEach(i => { const v = toSen(i.value); if (v > 0) categories[i.dataset.cat] = v; });
+  try { await store.setSetting('budgets', { overallSen: Math.max(0, toSen($('bud-overall-in').value)), categories }); closeBud(); toast(t('bud.saved'), { kind: 'ok', ms: 2500 }); } catch (x) { fail(x); }
+};
+
+// ---- Safe-to-Spend: tetapan baki & dana ----
+$('sts-setup').onclick = () => {
+  const r = store.getSetting('reserve') || {};
+  $('rs-opening').value = store.getSetting('openingSen') ? String(store.getSetting('openingSen') / 100) : '';
+  $('rs-savings').checked = !!r.savings; $('rs-extra').value = r.extraSen ? String(r.extraSen / 100) : '';
+  $('rs-modal').classList.add('open');
+};
+const closeRs = () => $('rs-modal').classList.remove('open');
+['rs-close', 'rs-cancel'].forEach(i => { $(i).onclick = closeRs; });
+$('rs-form').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await store.setSetting('openingSen', toSen($('rs-opening').value));
+    await store.setSetting('reserve', { savings: $('rs-savings').checked, extraSen: Math.max(0, toSen($('rs-extra').value)) });
+    closeRs(); toast(t('sts.saved'), { kind: 'ok', ms: 2000 });
+  } catch (x) { fail(x); }
+};
+document.addEventListener('langchange', () => { setTxKind(ui.txKind); $('tx-kind').dataset.lang = ''; });
 
 // ---------- Permulaan ----------
 store.subscribe(type => (type === 'status' ? renderStatus() : render()));

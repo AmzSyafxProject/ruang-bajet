@@ -1,7 +1,7 @@
 // Utiliti kecil yang dikongsi semua modul.
 import { t, moneyFmt, fmtDateTimeL } from './i18n.js';
-export const APP_VERSION = '4.2.0';
-export const SCHEMA_VERSION = 2;
+export const APP_VERSION = '5.0.0-rc1';
+export const SCHEMA_VERSION = 3;
 
 // Wang disimpan sebagai integer sen supaya tiada ralat titik apung.
 export const toSen = v => {

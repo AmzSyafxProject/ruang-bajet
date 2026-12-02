@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F6F6F2" />
+  <meta name="theme-color" content="#F6F4EE" />
   <meta name="color-scheme" content="light dark" />
   <title>Ruang Bajet — dashboard kewangan peribadi</title>
   <script>/* tema & bahasa sebelum cat pertama — elak kerlipan */
@@ -23,8 +23,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4.2.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc1" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg" alt="" width="84" height="84"></div>
@@ -48,6 +48,8 @@
     <div class="drawer-scrim" data-close></div>
     <aside class="drawer-panel" role="dialog" aria-modal="true" data-i18n-attr="aria-label:nav.menuBtn" aria-label="Menu">
       <div class="drawer-brand"><img class="brand-logo" src="logo.svg" alt="" width="40" height="40"><span class="brand-text">RUANG<b>BAJET</b></span></div>
+      <a href="#jadual" data-tab="jadual" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-i18n="nav.schedule">Jadual</span></a>
+      <a href="#rutin" data-tab="rutin" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/><circle cx="8" cy="8" r="2.4"/><circle cx="16" cy="16" r="2.4"/></svg><span data-i18n="nav.routine">Rutin</span></a>
       <a href="#data" data-tab="data" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg><span data-i18n="nav.data">Data</span></a>
       <a href="#tetapan" id="settings-link" data-tab="tetapan" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg><span data-i18n="nav.settings">Tetapan</span></a>
       <p class="drawer-ver" id="drawer-ver"></p>
@@ -66,6 +68,47 @@
           <p class="greeting" id="greeting"></p>
           <h2 class="hero-title" data-i18n-html="home.title">Ruang untuk <em>bernafas.</em></h2>
         </div>
+
+        <div class="month-nav dash-month"><button class="icon-btn" id="dm-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="dm-label" aria-live="polite"></span><button class="icon-btn" id="dm-next" type="button" aria-label="›">›</button></div>
+
+        <article class="sts" id="sts">
+          <div class="sts-head"><div><p class="label" data-i18n="sts.title">Selamat dibelanjakan</p><strong class="sts-fig" id="sts-fig">—</strong><p class="sts-sub" id="sts-sub" data-i18n="sts.sub">Baki tunai tolak apa yang sudah dirancang.</p></div><button class="secondary-btn sts-btn" id="sts-setup" type="button" data-i18n="sts.setup">Tetapkan baki & dana</button></div>
+          <dl class="sts-rows">
+            <div><dt data-i18n="sts.cash">Baki tunai sebenar</dt><dd id="sts-cash">—</dd></div>
+            <div><dt>− <span data-i18n="sts.outstanding">Komitmen belum bayar</span></dt><dd id="sts-out">—</dd></div>
+            <div id="sts-sav-row"><dt>− <span data-i18n="sts.savings">Simpanan dirancang</span></dt><dd id="sts-sav">—</dd></div>
+            <div id="sts-res-row"><dt>− <span data-i18n="sts.reserved">Dana khas</span></dt><dd id="sts-res">—</dd></div>
+            <div class="sts-total"><dt data-i18n="sts.result">Selamat dibelanjakan</dt><dd id="sts-total">—</dd></div>
+          </dl>
+          <p class="fine" id="sts-warn" hidden data-i18n="sts.negative">Komitmen melebihi baki tunai anda.</p>
+          <p class="fine" data-i18n="sts.explain">Pendapatan dijangka tidak dikira.</p>
+        </article>
+
+        <div class="summary-grid" id="actual-grid">
+          <article class="metric"><span class="tile soft" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><span class="label" data-i18n="dash.cash">Baki tunai sebenar</span><strong id="d-cash">—</strong><span class="metric-note" data-i18n="dash.cashNote">&nbsp;</span></article>
+          <article class="metric"><span class="tile solid" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="label" data-i18n="dash.income">Pendapatan diterima</span><strong id="d-income">—</strong><span class="metric-note" id="d-income-note">&nbsp;</span></article>
+          <article class="metric"><span class="tile solid" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="label" data-i18n="dash.expense">Perbelanjaan bersih</span><strong id="d-expense">—</strong><span class="metric-note" id="d-expense-note">&nbsp;</span></article>
+          <article class="metric"><span class="tile soft" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="label" data-i18n="dash.outstanding">Komitmen belum bayar</span><strong id="d-out">—</strong><span class="metric-note" id="d-out-note">&nbsp;</span></article>
+        </div>
+        <p class="empty-hint" id="dash-empty" hidden data-i18n="dash.empty">Belum ada transaksi.</p>
+
+        <article class="panel" id="dash-budget">
+          <div class="panel-head"><div><h2 data-i18n="dash.budget">Bajet bulan ini</h2></div><button class="text-action" type="button" data-go="bajet" data-i18n="dash.budgetSet">Tetapkan bajet →</button></div>
+          <div id="dash-budget-body"></div>
+        </article>
+
+        <article class="panel" id="flow-section">
+          <div class="panel-head"><div><h2 data-i18n="dash.flow">Aliran tunai mingguan</h2><p class="fine" data-i18n="dash.flowSub">Pendapatan vs perbelanjaan.</p></div></div>
+          <div id="flow" class="trend"></div>
+        </article>
+
+        <article class="panel" id="recent-tx-section">
+          <div class="panel-head"><div><h2 data-i18n="dash.recent">Transaksi terkini</h2></div><button class="text-action" type="button" data-go="transaksi" data-i18n="dash.viewAll">Lihat semua →</button></div>
+          <ul class="mini-list" id="recent-tx"></ul>
+        </article>
+
+        <h2 class="plan-h" data-i18n="dash.plan">Pelan bulanan (dijangka)</h2>
+        <p class="fine plan-note" data-i18n="dash.planNote">Angka di bawah berdasarkan pelan, bukan baki sebenar.</p>
 
         <article class="balance-hero" id="balance-hero">
           <div class="bh-top"><span class="tile lime" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><span class="label" data-i18n="home.balance">Baki boleh guna</span></div>
@@ -135,6 +178,34 @@
           <ul class="mini-list" id="recent-list"></ul>
           <button class="text-action" type="button" data-go="data" data-i18n="recent.viewAll">Lihat semua →</button>
         </article>
+      </section>
+
+      <!-- ═══ TRANSAKSI ═══ -->
+      <section class="view view-narrow" id="view-transaksi" data-tab="transaksi" hidden>
+        <article class="panel">
+          <div class="month-nav"><button class="icon-btn" id="tx-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="tx-month" aria-live="polite"></span><button class="icon-btn" id="tx-next" type="button" aria-label="›">›</button></div>
+          <div class="tx-sum"><div><span class="label" data-i18n="tx.income">Pendapatan</span><strong id="tx-s-in">—</strong></div><div><span class="label" data-i18n="tx.expense">Perbelanjaan</span><strong id="tx-s-out">—</strong></div><div><span class="label" data-i18n="tx.net">Bersih</span><strong id="tx-s-net">—</strong></div></div>
+          <p class="fine" data-i18n="tx.cashNote">Pindahan tidak dikira sebagai pendapatan atau perbelanjaan.</p>
+        </article>
+        <article class="panel">
+          <div class="list-tools three">
+            <label class="tool-search"><span class="sr-only" data-i18n="tx.search">Cari</span><input id="tx-search" type="search" data-i18n-attr="placeholder:tx.search" placeholder="Cari…" autocomplete="off"></label>
+            <label><span class="sr-only" data-i18n="tx.title">Jenis</span><select id="tx-kind"></select></label>
+            <label><span class="sr-only" data-i18n="tx.title">Susun</span><select id="tx-sort"><option value="new" data-i18n="tx.sortNew">Terbaharu</option><option value="old" data-i18n="tx.sortOld">Terlama</option><option value="amt" data-i18n="tx.sortAmt">Jumlah tertinggi</option></select></label>
+          </div>
+          <div id="tx-list"></div>
+          <div class="empty-state" id="tx-empty" hidden></div>
+        </article>
+      </section>
+
+      <!-- ═══ BAJET ═══ -->
+      <section class="view view-narrow" id="view-bajet" data-tab="bajet" hidden>
+        <article class="panel">
+          <div class="panel-head"><div><h2 data-i18n="bud.title">Bajet bulanan</h2><p class="fine" data-i18n="bud.sub">Had perbelanjaan.</p></div><button class="add-btn" id="bud-edit" type="button" data-i18n="bud.set">Tetapkan bajet</button></div>
+          <div class="month-nav"><button class="icon-btn" id="bud-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="bud-month" aria-live="polite"></span><button class="icon-btn" id="bud-next" type="button" aria-label="›">›</button></div>
+          <div id="bud-overall"></div>
+        </article>
+        <article class="panel"><div id="bud-list"></div></article>
       </section>
 
       <!-- ═══ KOMITMEN ═══ -->
@@ -280,15 +351,58 @@
   <nav class="app-nav" id="app-nav" data-i18n-attr="aria-label:nav.menu" aria-label="Menu utama">
     <span class="nav-ind" aria-hidden="true"></span>
     <a href="#utama" data-tab="utama"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg></span><span class="nav-label" data-i18n="nav.home">Utama</span></a>
-    <a href="#komitmen" data-tab="komitmen"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><span class="nav-label" data-i18n="nav.commitments">Komitmen</span></a>
+    <a href="#transaksi" data-tab="transaksi"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 5h10l-2.5-2.5M14 11H4l2.5 2.5"/></svg></span><span class="nav-label" data-i18n="nav.transactions">Transaksi</span></a>
     <button class="nav-fab" id="nav-fab" type="button" data-i18n-attr="aria-label:nav.add" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <a href="#jadual" data-tab="jadual"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg></span><span class="nav-label" data-i18n="nav.schedule">Jadual</span></a>
-    <a href="#rutin" data-tab="rutin"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 5h12M2 11h12"/><circle cx="5.5" cy="5" r="1.8"/><circle cx="10.5" cy="11" r="1.8"/></svg></span><span class="nav-label" data-i18n="nav.routine">Rutin</span></a>
+    <a href="#bajet" data-tab="bajet"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 8V2M8 8l4.3 3"/></svg></span><span class="nav-label" data-i18n="nav.budget">Bajet</span></a>
+    <a href="#komitmen" data-tab="komitmen"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 4h8M5.5 8h8M5.5 12h8"/><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><span class="nav-label" data-i18n="nav.commitments">Komitmen</span></a>
+    <a href="#jadual" data-tab="jadual" class="nav-extra"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg></span><span class="nav-label" data-i18n="nav.schedule">Jadual</span></a>
+    <a href="#rutin" data-tab="rutin" class="nav-extra"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 5h12M2 11h12"/><circle cx="5.5" cy="5" r="1.8"/><circle cx="10.5" cy="11" r="1.8"/></svg></span><span class="nav-label" data-i18n="nav.routine">Rutin</span></a>
     <a href="#data" data-tab="data" class="nav-extra"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5.5" ry="2"/><path d="M2.5 4v8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2V4M2.5 8c0 1.1 2.5 2 5.5 2s5.5-.9 5.5-2"/></svg></span><span class="nav-label" data-i18n="nav.data">Data</span></a>
     <a href="#tetapan" data-tab="tetapan" class="nav-extra"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg></span><span class="nav-label" data-i18n="nav.settings">Tetapan</span></a>
   </nav>
 
   <div class="modal-backdrop" id="modal"><form class="modal" id="expense-form" novalidate aria-labelledby="modal-title" role="dialog" aria-modal="true"><button type="button" class="close-btn" id="close-modal" data-i18n-attr="aria-label:common.close" aria-label="Tutup">×</button><p class="eyebrow" data-i18n="form.eyebrow">Komitmen</p><h2 id="modal-title">Item baru</h2><label><span data-i18n="form.name">Nama item</span><input id="expense-name" maxlength="80" data-i18n-attr="placeholder:form.namePh" autocomplete="off"></label><label><span data-i18n="form.category">Kategori</span><select id="expense-category"></select></label><label><span data-i18n="form.amount">Jumlah / bulan (RM)</span><input id="expense-amount" type="number" inputmode="decimal" min="0" step="0.01"></label><label><span data-i18n="form.dueDay">Hari bayar (1–31, pilihan)</span><input id="expense-dueday" type="number" inputmode="numeric" min="1" max="31" step="1" data-i18n-attr="placeholder:form.dueDayPh"></label><p class="form-error" id="expense-error" role="alert" hidden></p><div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="expense-submit" data-i18n="form.submit">Simpan item</button></div></form></div>
+
+
+  <div class="modal-backdrop" id="tx-modal"><form class="modal" id="tx-form" novalidate aria-labelledby="tx-modal-title" role="dialog" aria-modal="true">
+    <button type="button" class="close-btn" id="tx-close" data-i18n-attr="aria-label:common.close" aria-label="Tutup">×</button>
+    <h2 id="tx-modal-title" data-i18n="tx.new">Transaksi baharu</h2>
+    <div class="seg kind-seg" id="tx-kinds" role="radiogroup"></div>
+    <label><span data-i18n="tx.amount">Jumlah (RM)</span><input id="tx-amount" type="number" inputmode="decimal" min="0" step="0.01" autocomplete="off"></label>
+    <div class="field-grid">
+      <label><span data-i18n="tx.date">Tarikh</span><input id="tx-date" type="date"></label>
+      <label id="tx-cat-wrap"><span id="tx-cat-label" data-i18n="tx.category">Kategori</span><select id="tx-cat"></select></label>
+      <label id="tx-status-wrap" hidden><span data-i18n="tx.status">Status</span><select id="tx-status"><option value="received" data-i18n="tx.received">Sudah diterima</option><option value="expected" data-i18n="tx.expected">Dijangka</option></select></label>
+      <label id="tx-sign-wrap" hidden><span data-i18n="tx.sign">Pelarasan</span><select id="tx-sign"><option value="1" data-i18n="tx.plus">Tambah baki</option><option value="-1" data-i18n="tx.minus">Kurangkan baki</option></select></label>
+    </div>
+    <label id="tx-custom-wrap" hidden><span data-i18n="tx.customPh">Nama kategori</span><input id="tx-custom" maxlength="40" autocomplete="off"></label>
+    <div class="field-grid">
+      <label><span id="tx-method-label" data-i18n="tx.method">Akaun / kaedah</span><select id="tx-method"></select></label>
+      <label id="tx-to-wrap" hidden><span data-i18n="tx.to">Ke akaun</span><select id="tx-to"></select></label>
+    </div>
+    <label><span data-i18n="tx.note">Nota</span><input id="tx-note" maxlength="200" autocomplete="off"></label>
+    <p class="form-error" id="tx-error" role="alert" hidden></p>
+    <div class="modal-actions"><button type="button" class="secondary-btn" id="tx-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="tx-submit" data-i18n="tx.save">Simpan transaksi</button></div>
+  </form></div>
+
+  <div class="modal-backdrop" id="bud-modal"><form class="modal" id="bud-form" novalidate role="dialog" aria-modal="true" aria-labelledby="bud-modal-title">
+    <button type="button" class="close-btn" id="bud-close" data-i18n-attr="aria-label:common.close" aria-label="Tutup">×</button>
+    <h2 id="bud-modal-title" data-i18n="bud.setTitle">Tetapkan bajet bulanan</h2>
+    <label><span data-i18n="bud.overallLabel">Bajet keseluruhan (RM)</span><input id="bud-overall-in" type="number" inputmode="decimal" min="0" step="0.01"></label>
+    <p class="fine" data-i18n="bud.catHint">Had setiap kategori</p>
+    <div class="bud-fields" id="bud-fields"></div>
+    <p class="form-error" id="bud-error" role="alert" hidden></p>
+    <div class="modal-actions"><button type="button" class="secondary-btn" id="bud-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" data-i18n="common.save">Simpan</button></div>
+  </form></div>
+
+  <div class="modal-backdrop" id="rs-modal"><form class="modal" id="rs-form" novalidate role="dialog" aria-modal="true" aria-labelledby="rs-modal-title">
+    <button type="button" class="close-btn" id="rs-close" data-i18n-attr="aria-label:common.close" aria-label="Tutup">×</button>
+    <h2 id="rs-modal-title" data-i18n="sts.setupTitle">Baki permulaan & dana khas</h2>
+    <label><span data-i18n="sts.opening">Baki permulaan (RM)</span><input id="rs-opening" type="number" inputmode="decimal" step="0.01"><small class="fine" data-i18n="sts.openingHint"></small></label>
+    <label class="toggle-label"><input id="rs-savings" type="checkbox"><span data-i18n="sts.reserveSavings">Asingkan sasaran simpanan bulanan</span></label>
+    <label><span data-i18n="sts.extra">Dana khas lain (RM)</span><input id="rs-extra" type="number" inputmode="decimal" min="0" step="0.01"><small class="fine" data-i18n="sts.extraHint"></small></label>
+    <div class="modal-actions"><button type="button" class="secondary-btn" id="rs-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" data-i18n="common.save">Simpan</button></div>
+  </form></div>
 
   <div class="modal-backdrop" id="dialog"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title"><p class="eyebrow" id="dialog-eyebrow"></p><h2 id="dialog-title"></h2><div class="dialog-body" id="dialog-body"></div><div class="modal-actions" id="dialog-actions"></div></div></div>
 
@@ -307,6 +421,6 @@
   </section>
 
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=4.2.0"></script>
+  <script type="module" src="app.js?v=5.0.0-rc1"></script>
 </body>
 </html>

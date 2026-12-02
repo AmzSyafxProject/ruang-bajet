@@ -90,7 +90,7 @@ async function cycle() {
   status.lastPullAt = Date.now();
 
   if (remote.v2) {
-    const res = await store.mergeRemote(remote.v2.expenses, remote.v2.settings);
+    const res = await store.mergeRemote(remote.v2.expenses, remote.v2.settings, remote.v2.ledger);
     if (res.conflicts) notify('conflict', res.conflicts);
   } else if (remote.expenses || remote.income != null) {
     // Data awan format lama: guna hanya jika peranti ini benar-benar kosong. Nod lama TIDAK dipadam.
@@ -99,7 +99,7 @@ async function cycle() {
 
   const items = store.pendingItems();
   if (items.length) {
-    const updates = { 'v2/meta': { schemaVersion: 2, updatedAt: now() } };
+    const updates = { 'v2/meta': { schemaVersion: 3, updatedAt: now() } };
     for (const i of items) updates[`v2/${i.path}`] = i.value;
     // update() berbilang laluan: hanya menyentuh v2/*, medan lama kekal sebagai salinan pemulihan.
     await withTimeout(fb.update(userRef, updates), TIMEOUT, 'Cloud write'); // resolve = pelayan sahkan

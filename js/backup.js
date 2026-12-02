@@ -1,6 +1,7 @@
 import { t } from './i18n.js';
 // Eksport / import sandaran JSON.
 import { SCHEMA_VERSION, normalizeExpense, fromLegacy } from './utils.js';
+import { normalizeTx } from './finance.js';
 import { exportData, markBackup } from './store.js';
 
 const pad = n => String(n).padStart(2, '0');
@@ -11,7 +12,7 @@ export async function exportBackup() {
   const name = `ruang-bajet-sandaran-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
   downloadText(JSON.stringify(data, null, 2), name);
   await markBackup();
-  return { name, count: data.expenses.length };
+  return { name, count: data.expenses.length + (data.ledger?.length || 0) };
 }
 
 export function downloadText(text, name, type = 'application/json') {
@@ -47,8 +48,16 @@ export function parseBackup(text) {
 
   const settings = (Array.isArray(obj.settings) ? obj.settings : [])
     .filter(r => r && typeof r.key === 'string' && typeof r.updatedAt === 'string' && r.value !== undefined);
+  let ledger;
+  if (obj.ledger !== undefined) {
+    if (!Array.isArray(obj.ledger)) throw new Error(t('err.noRecords'));
+    const l = obj.ledger.map(normalizeTx), badL = l.filter(x => !x).length;
+    if (badL) throw new Error(t('err.badRecords', { n: badL }));
+    if (new Set(l.map(x => x.id)).size !== l.length) throw new Error(t('err.dupIds'));
+    ledger = l.filter(x => !x.deleted);
+  }
   return {
-    expenses: expenses.filter(e => !e.deleted), settings,
+    expenses: expenses.filter(e => !e.deleted), settings, ledger,
     meta: { schemaVersion: obj.schemaVersion, exportedAt: obj.exportedAt || null, appVersion: obj.appVersion || null, legacy: false },
   };
 }

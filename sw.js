@@ -1,7 +1,7 @@
 // Service worker ringkas: rangkaian dahulu, cache sebagai sandaran luar talian.
 // Tidak menyimpan data pengguna — hanya fail aplikasi (HTML/CSS/JS/ikon).
-const CACHE = 'ruang-bajet-shell-v9';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'js/utils.js', 'js/finance.js', 'js/db.js', 'js/store.js', 'js/backup.js', 'js/sync.js', 'js/i18n.js', 'locales/ms.json', 'locales/en.json',
+const CACHE = 'ruang-bajet-shell-v10';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'js/utils.js', 'js/finance.js', 'js/plans.js', 'js/db.js', 'js/store.js', 'js/backup.js', 'js/sync.js', 'js/i18n.js', 'locales/ms.json', 'locales/en.json',
   'manifest.json', 'icon-192.png', 'apple-touch-icon.png', 'logo.svg'];
 
 self.addEventListener('install', e => {

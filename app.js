@@ -3,6 +3,7 @@ import * as store from './js/store.js';
 import * as sync from './js/sync.js';
 import { exportBackup, parseBackup, downloadText } from './js/backup.js';
 import * as F from './js/finance.js';
+import * as P from './js/plans.js';
 import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
 import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
 
@@ -134,6 +135,7 @@ function render() {
   renderDash(list);
   renderTx();
   renderBudget();
+  renderPlan();
   renderRoutine(list);
   renderExpenses(list);
   renderTimeline(list);
@@ -610,7 +612,7 @@ addEventListener('pagehide', flushAll);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
 
 // ---------- Navigasi (AppShell) ----------
-const TABS = ['utama', 'transaksi', 'bajet', 'komitmen', 'jadual', 'rutin', 'data', 'tetapan'];
+const TABS = ['utama', 'transaksi', 'bajet', 'komitmen', 'rancang', 'jadual', 'rutin', 'data', 'tetapan'];
 const nav = $('app-nav'), navInd = nav.querySelector('.nav-ind');
 const navLinks = [...nav.querySelectorAll('a[data-tab]')];
 const views = [...document.querySelectorAll('.view')];
@@ -636,7 +638,7 @@ function replayHome() {
     ui.replay = true; renderHome(store.liveExpenses()); ui.replay = false;
   });
 }
-const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
+const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
 function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
 document.addEventListener('langchange', setTitle);
 // Menu sisi (Data & Tetapan) + butang tambah
@@ -652,7 +654,7 @@ function showTab(tab) {
   if (!TABS.includes(tab)) tab = 'utama';
   if (tab === curTab) return;
   const first = !curTab;
-  curTab = tab;
+  curTab = tab; if (tab === 'rancang') renderPlan();
   views.forEach(v => {
     const on = v.dataset.tab === tab;
     v.hidden = !on;
@@ -956,6 +958,126 @@ $('rs-form').onsubmit = async e => {
   } catch (x) { fail(x); }
 };
 document.addEventListener('langchange', () => { setTxKind(ui.txKind); $('tx-kind').dataset.lang = ''; });
+
+// ═══ Fasa 2: Rancang (matlamat, hutang, langganan, kalendar) ═══
+Object.assign(ui, { pt: 'goals', cm: THIS_YM(), plBusy: false });
+const getPlans = () => P.normalizePlans(store.getSetting('plans'));
+const savePlans = fn => { const p = getPlans(); fn(p); return store.setSetting('plans', p); };
+const plUid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`);
+const PL_TABS = ['goals', 'debts', 'subs', 'cal'];
+const plSeg = $('pl-seg');
+plSeg.onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { ui.pt = b.dataset.p; renderPlan(); } };
+
+function bar(pct, cls = '') { const v = Math.round(pct * 100); return `<div class="bud-bar ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><i style="width:${v}%"></i></div>`; }
+const btn = (act, id, label, cls = '') => `<button type="button" class="pl-btn ${cls}" data-pa="${act}" data-id="${id}">${esc(label)}</button>`;
+
+function renderPlan() {
+  if (curTab !== 'rancang') return;
+  plSeg.innerHTML = PL_TABS.map(k => `<button type="button" role="radio" data-p="${k}" aria-checked="${ui.pt === k}">${esc(t(`plan.${k === 'cal' ? 'cal' : k}`))}</button>`).join('');
+  const p = getPlans(), today = F.dateStr(), body = $('pl-body');
+  if (ui.pt === 'goals') {
+    const rows = p.goals.slice().sort((a, b) => a.archived - b.archived).map(g => {
+      const s = P.goalStatus(g, today);
+      return `<article class="pl-card${g.archived ? ' arch' : ''}"><div class="bud-top"><b>${esc(g.name)}</b><span>${s.done ? esc(t('plan.done')) : fmt(s.savedSen) + ' / ' + fmt(g.targetSen)}</span></div>${bar(s.pct, s.done ? 'done' : '')}
+        <div class="bud-bot"><span>${esc(t('plan.left'))}: ${fmt(s.remainSen)}${g.targetDate ? ' · ' + esc(fmtDate(new Date(`${g.targetDate}T00:00:00`))) : ''}</span><span>${Math.round(s.pct * 100)}%</span></div>
+        ${s.overdue ? `<p class="fine warn-t">${esc(t('plan.overdue'))}</p>` : ''}${s.monthlyNeededSen && !g.archived ? `<p class="fine">${esc(t('plan.perMonth', { amt: fmt(s.monthlyNeededSen) }))}</p>` : ''}
+        <div class="pl-acts">${g.archived ? '' : btn('g-dep', g.id, t('plan.deposit'), 'pri') + btn('g-wd', g.id, t('plan.withdraw'))}${btn('g-edit', g.id, t('plan.edit'))}${btn('g-arch', g.id, g.archived ? t('plan.unarchive') : t('plan.archive'))}${btn('g-del', g.id, t('plan.delete'), 'danger')}</div></article>`;
+    });
+    body.innerHTML = `<button type="button" class="add-btn pl-add" data-pa="g-new">${esc(t('plan.addGoal'))}</button><p class="fine">${esc(t('plan.goalNote'))}</p>${rows.join('') || `<p class="muted pl-empty">${esc(t('plan.emptyGoals'))}</p>`}`;
+  } else if (ui.pt === 'debts') {
+    const rows = p.debts.slice().sort((a, b) => a.archived - b.archived).map(d => {
+      const s = P.debtStatus(d);
+      return `<article class="pl-card${d.archived ? ' arch' : ''}"><div class="bud-top"><b>${esc(d.name)}</b><span>${s.cleared ? esc(t('plan.cleared')) : esc(t('plan.left')) + ' ' + fmt(s.remainSen)}</span></div>${bar(s.pct, s.cleared ? 'done' : '')}
+        <div class="bud-bot"><span>${esc(t('plan.paidOf', { paid: fmt(s.paidSen), total: fmt(d.totalSen) }))}</span><span>${d.dueDay ? esc(t('plan.dueDay').replace(/ \(.*\)/, '')) + ' ' + d.dueDay : ''}</span></div>
+        <div class="pl-acts">${s.cleared || d.archived ? '' : btn('d-pay', d.id, t('plan.pay'), 'pri')}${d.payments.length ? btn('d-undo', d.id, t('plan.undoPay')) : ''}${btn('d-edit', d.id, t('plan.edit'))}${btn('d-arch', d.id, d.archived ? t('plan.unarchive') : t('plan.archive'))}${btn('d-del', d.id, t('plan.delete'), 'danger')}</div></article>`;
+    });
+    body.innerHTML = `<button type="button" class="add-btn pl-add" data-pa="d-new">${esc(t('plan.addDebt'))}</button>${rows.join('') || `<p class="muted pl-empty">${esc(t('plan.emptyDebts'))}</p>`}`;
+  } else if (ui.pt === 'subs') {
+    const tot = P.subTotals(p.subs);
+    const rows = p.subs.slice().sort((a, b) => (a.nextDate < b.nextDate ? -1 : 1)).map(s => `<article class="pl-card${s.active ? '' : ' arch'}"><div class="bud-top"><b>${esc(s.name)}</b><span>${fmt(s.amountSen)} / ${esc(t(`plan.${s.cycle}`))}</span></div>
+        <div class="bud-bot"><span>${s.active ? esc(t('plan.next', { date: fmtDate(new Date(`${s.nextDate}T00:00:00`)) })) : esc(t('plan.paused'))}</span><span>${s.cycle === 'yearly' ? fmt(P.subMonthlySen(s)) + '/' + esc(t('plan.monthly').toLowerCase()) : ''}</span></div>
+        <div class="pl-acts">${s.active ? btn('s-paid', s.id, t('plan.markPaid'), 'pri') : ''}${btn('s-toggle', s.id, s.active ? t('plan.pause') : t('plan.resume'))}${btn('s-edit', s.id, t('plan.edit'))}${btn('s-del', s.id, t('plan.delete'), 'danger')}</div></article>`);
+    body.innerHTML = `<button type="button" class="add-btn pl-add" data-pa="s-new">${esc(t('plan.addSub'))}</button><p class="fine">${esc(t('plan.subNote'))}</p>${p.subs.length ? `<div class="pl-sum">${esc(t('plan.subSum', { n: tot.count, m: fmt(tot.monthlySen), y: fmt(tot.yearlySen) }))}</div>` : ''}${rows.join('') || `<p class="muted pl-empty">${esc(t('plan.emptySubs'))}</p>`}`;
+  } else {
+    const ym = ui.cm, ev = P.calendarEvents(ym, { commitments: store.liveExpenses(), plans: p, ledger: ledger() });
+    const out = ev.filter(e => ['commitment', 'sub'].includes(e.type) && !e.paid).reduce((a, e) => a + e.amountSen, 0);
+    let last = '';
+    const rows = ev.map(e => { const head = e.date === last ? '' : `<h3 class="tx-day">${esc(fmtDate(new Date(`${e.date}T00:00:00`)))}</h3>`; last = e.date;
+      return `${head}<div class="tx-row cal-${e.type}${e.paid ? ' pending' : ''}"><span class="tx-badge" aria-hidden="true">${{ commitment: '▣', sub: '↻', debt: '◔', goal: '◎', income: '↑' }[e.type]}</span><div class="tx-main"><b>${esc(e.title)}</b><span>${esc(t(`plan.ev.${e.type}`))}${e.paid ? ' · ✓' : ''}</span></div><div class="tx-amt">${fmt(e.amountSen)}</div></div>`; }).join('');
+    body.innerHTML = `<div class="month-nav"><button type="button" class="icon-btn" data-pa="c-prev" aria-label="‹">‹</button><span class="month-now">${esc(ymLabel(ym))}</span><button type="button" class="icon-btn" data-pa="c-next" aria-label="›">›</button></div><p class="fine">${esc(t('plan.calOut', { amt: fmt(out) }))}</p>${rows || `<p class="muted pl-empty">${esc(t('plan.emptyCal'))}</p>`}`;
+  }
+}
+
+// ---- borang generik ----
+let plSubmit = null;
+function openPlanForm(title, fields, onSubmit) {
+  $('pl-title').textContent = title; $('pl-error').hidden = true; plSubmit = onSubmit; ui.plBusy = false; $('pl-submit').disabled = false;
+  $('pl-fields').innerHTML = fields.map(f => `<label class="fld"><span>${esc(f.label)}</span>${f.type === 'select' ? `<select id="plf-${f.id}">${f.options.map(o => `<option value="${esc(o[0])}"${o[0] === f.value ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>` : `<input id="plf-${f.id}" type="${f.type || 'text'}"${f.type === 'number' ? ' inputmode="decimal" step="0.01" min="0"' : ''}${f.type === 'day' ? '' : ''} value="${esc(f.value ?? '')}" maxlength="60" autocomplete="off">`}</label>`).join('') + (fields.note ? `<p class="fine">${esc(fields.note)}</p>` : '');
+  $('pl-modal').classList.add('open'); setTimeout(() => $('pl-fields').querySelector('input,select')?.focus(), 60);
+}
+const closePl = () => $('pl-modal').classList.remove('open');
+['pl-close', 'pl-cancel'].forEach(i => { $(i).onclick = closePl; });
+$('pl-modal').addEventListener('click', e => { if (e.target === $('pl-modal')) closePl(); });
+$('pl-form').onsubmit = async e => {
+  e.preventDefault(); if (ui.plBusy || !plSubmit) return;
+  const v = id => $(`plf-${id}`)?.value ?? '';
+  const err = m => { $('pl-error').textContent = m; $('pl-error').hidden = false; };
+  ui.plBusy = true; $('pl-submit').disabled = true;
+  try { const m = await plSubmit(v); if (m) { err(m); return; } closePl(); toast(t('plan.saveOk'), { kind: 'ok', ms: 2000 }); }
+  catch (x) { fail(x); } finally { ui.plBusy = false; $('pl-submit').disabled = false; }
+};
+const need = (name, amt) => (!name.trim() ? t('plan.errName') : !(amt > 0) ? t('plan.errAmount') : '');
+const okDate = d => d === '' || F.isDateStr(d);
+const methodOptions = () => F.METHODS.map(m => [m, tr(`pm.${m}`, m)]);
+
+const PL = {
+  'g-new': () => openPlanForm(t('plan.addGoal'), [{ id: 'n', label: t('plan.name') }, { id: 'a', label: t('plan.target') + ' (RM)', type: 'number' }, { id: 'd', label: t('plan.targetDate'), type: 'date' }], async v => {
+    const amt = toSen(v('a')), e1 = need(v('n'), amt); if (e1) return e1; if (!okDate(v('d'))) return t('plan.errDate');
+    await savePlans(p => p.goals.push({ id: plUid(), name: v('n').trim(), targetSen: amt, targetDate: v('d'), archived: false, entries: [] })); }),
+  'g-edit': id => { const g = getPlans().goals.find(x => x.id === id); if (!g) return; openPlanForm(t('plan.edit'), [{ id: 'n', label: t('plan.name'), value: g.name }, { id: 'a', label: t('plan.target') + ' (RM)', type: 'number', value: g.targetSen / 100 }, { id: 'd', label: t('plan.targetDate'), type: 'date', value: g.targetDate }], async v => {
+    const amt = toSen(v('a')), e1 = need(v('n'), amt); if (e1) return e1; if (!okDate(v('d'))) return t('plan.errDate');
+    await savePlans(p => { const x = p.goals.find(y => y.id === id); if (x) Object.assign(x, { name: v('n').trim(), targetSen: amt, targetDate: v('d') }); }); }); },
+  'g-dep': id => PL.gmove(id, 1), 'g-wd': id => PL.gmove(id, -1),
+  gmove: (id, sign) => { const g = getPlans().goals.find(x => x.id === id); if (!g) return; openPlanForm(t(sign > 0 ? 'plan.deposit' : 'plan.withdraw') + ' · ' + g.name, [{ id: 'a', label: t('plan.amount'), type: 'number' }, { id: 'd', label: t('plan.date'), type: 'date', value: F.dateStr() }], async v => {
+    const amt = toSen(v('a')); if (!(amt > 0)) return t('plan.errAmount'); if (!F.isDateStr(v('d'))) return t('plan.errDate');
+    let bad = '';
+    await savePlans(p => { const x = p.goals.find(y => y.id === id); if (!x) return; if (sign < 0 && !P.canWithdraw(x, amt)) { bad = t('plan.errWithdraw'); return; } x.entries.push({ id: plUid(), date: v('d'), amountSen: sign * amt }); });
+    return bad; }); },
+  'g-arch': id => guard(savePlans(p => { const x = p.goals.find(y => y.id === id); if (x) x.archived = !x.archived; })),
+  'd-new': () => openPlanForm(t('plan.addDebt'), [{ id: 'n', label: t('plan.name') }, { id: 'a', label: t('plan.debtTotal'), type: 'number' }, { id: 'y', label: t('plan.dueDay'), type: 'number' }], async v => {
+    const amt = toSen(v('a')), e1 = need(v('n'), amt); if (e1) return e1; const day = v('y') === '' ? 0 : Number(v('y')); if (day && !(Number.isInteger(day) && day >= 1 && day <= 31)) return t('plan.errDay');
+    await savePlans(p => p.debts.push({ id: plUid(), name: v('n').trim(), totalSen: amt, dueDay: day, archived: false, payments: [] })); }),
+  'd-edit': id => { const d = getPlans().debts.find(x => x.id === id); if (!d) return; openPlanForm(t('plan.edit'), [{ id: 'n', label: t('plan.name'), value: d.name }, { id: 'a', label: t('plan.debtTotal'), type: 'number', value: d.totalSen / 100 }, { id: 'y', label: t('plan.dueDay'), type: 'number', value: d.dueDay || '' }], async v => {
+    const amt = toSen(v('a')), e1 = need(v('n'), amt); if (e1) return e1; const day = v('y') === '' ? 0 : Number(v('y')); if (day && !(Number.isInteger(day) && day >= 1 && day <= 31)) return t('plan.errDay');
+    await savePlans(p => { const x = p.debts.find(y => y.id === id); if (x) Object.assign(x, { name: v('n').trim(), totalSen: amt, dueDay: day }); }); }); },
+  'd-pay': id => { const d = getPlans().debts.find(x => x.id === id); if (!d) return; const f = [{ id: 'a', label: t('plan.amount'), type: 'number', value: P.debtRemaining(d) / 100 }, { id: 'd', label: t('plan.date'), type: 'date', value: F.dateStr() }, { id: 'm', label: t('plan.method'), type: 'select', options: methodOptions(), value: 'bank' }]; f.note = t('plan.payNote');
+    openPlanForm(t('plan.pay') + ' · ' + d.name, f, async v => {
+      const amt = toSen(v('a')); if (!(amt > 0)) return t('plan.errAmount'); if (amt > P.debtRemaining(d)) return t('plan.errAmount'); if (!F.isDateStr(v('d'))) return t('plan.errDate');
+      const payId = plUid(), ref = `debt:${id}:${payId}`.slice(0, 80);
+      const tx = await store.addTx({ kind: 'expense', amountSen: amt, date: v('d'), category: 'lain', method: v('m'), note: `${t('plan.ev.debt')}: ${d.name}`, ref });
+      await savePlans(p => { const x = p.debts.find(y => y.id === id); if (x) x.payments.push({ id: payId, date: v('d'), amountSen: amt, txId: tx.id }); }); }); },
+  'd-undo': async id => { const d = getPlans().debts.find(x => x.id === id), last = d?.payments[d.payments.length - 1]; if (!last) return;
+    if (last.txId && store.state.ledger.get(last.txId)) await store.deleteTx(last.txId).catch(fail);
+    guard(savePlans(p => { const x = p.debts.find(y => y.id === id); if (x) x.payments = x.payments.filter(y => y.id !== last.id); }).then(() => toast(t('plan.payUndone'), { kind: 'ok', ms: 2500 }))); },
+  'd-arch': id => guard(savePlans(p => { const x = p.debts.find(y => y.id === id); if (x) x.archived = !x.archived; })),
+  's-new': () => PL.sform(null),
+  's-edit': id => PL.sform(id),
+  sform: id => { const s = id ? getPlans().subs.find(x => x.id === id) : null; if (id && !s) return;
+    openPlanForm(t(s ? 'plan.edit' : 'plan.addSub'), [{ id: 'n', label: t('plan.name'), value: s?.name }, { id: 'a', label: t('plan.subAmount'), type: 'number', value: s ? s.amountSen / 100 : '' }, { id: 'c', label: t('plan.cycle'), type: 'select', options: [['monthly', t('plan.monthly')], ['yearly', t('plan.yearly')]], value: s?.cycle || 'monthly' }, { id: 'd', label: t('plan.nextDate'), type: 'date', value: s?.nextDate || F.dateStr() }], async v => {
+      const amt = toSen(v('a')), e1 = need(v('n'), amt); if (e1) return e1; if (!F.isDateStr(v('d'))) return t('plan.errDate');
+      await savePlans(p => { if (s) { const x = p.subs.find(y => y.id === id); if (x) Object.assign(x, { name: v('n').trim(), amountSen: amt, cycle: v('c'), nextDate: v('d') }); } else p.subs.push({ id: plUid(), name: v('n').trim(), amountSen: amt, cycle: v('c'), nextDate: v('d'), active: true }); }); }); },
+  's-toggle': id => guard(savePlans(p => { const x = p.subs.find(y => y.id === id); if (x) x.active = !x.active; })),
+  's-paid': async id => { const s = getPlans().subs.find(x => x.id === id); if (!s) return;
+    const ref = `sub:${id}:${s.nextDate}`; // idempotent: satu rekod setiap tarikh bayar
+    try { if (!ledger().some(x => x.ref === ref)) await store.addTx({ kind: 'expense', amountSen: s.amountSen, date: s.nextDate <= F.dateStr() ? s.nextDate : F.dateStr(), category: 'langganan', method: 'bank', note: s.name, ref });
+      await savePlans(p => { const x = p.subs.find(y => y.id === id); if (x && x.nextDate === s.nextDate) x.nextDate = P.advance(x.nextDate, x.cycle); }); toast(t('plan.payDone'), { kind: 'ok', ms: 2500 }); } catch (e) { fail(e); } },
+  'c-prev': () => { ui.cm = F.shiftMonth(ui.cm, -1); renderPlan(); }, 'c-next': () => { ui.cm = F.shiftMonth(ui.cm, 1); renderPlan(); },
+};
+['g', 'd', 's'].forEach(k => { PL[`${k}-del`] = async id => {
+  const list = k === 'g' ? 'goals' : k === 'd' ? 'debts' : 'subs', it = getPlans()[list].find(x => x.id === id); if (!it) return;
+  const ok = await ask({ title: t('plan.confirmDel', { name: it.name }), body: `<p>${esc(t('plan.confirmDelBody'))}</p>`, actions: [{ label: t('common.cancel'), value: false }, { label: t('plan.delete'), kind: 'add-btn', value: true }] });
+  if (ok) guard(savePlans(p => { p[list] = p[list].filter(x => x.id !== id); }).then(() => toast(t('plan.deleted'), { kind: 'ok', ms: 2000 }))); }; });
+$('pl-body').onclick = e => { const b = e.target.closest('[data-pa]'); if (!b) return; const f = PL[b.dataset.pa]; if (f) f(b.dataset.id); };
 
 // ---------- Permulaan ----------
 store.subscribe(type => (type === 'status' ? renderStatus() : render()));

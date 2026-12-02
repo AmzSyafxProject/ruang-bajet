@@ -7,13 +7,13 @@ import { normalizeTx, dateStr, monthKey } from './finance.js';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
-const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve'];
+const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve', 'plans'];
 const MAX_SNAPSHOTS = 15;
 
 export const DEFAULTS = {
   incomeSen: 0, targetSen: 0,
   commute: { distance: 0, days: 0, efficiency: 15, fuelPriceSen: 0, roundTrip: true },
-  openingSen: 0, budgets: { overallSen: 0, categories: {} }, reserve: { savings: true, extraSen: 0 },
+  openingSen: 0, budgets: { overallSen: 0, categories: {} }, reserve: { savings: true, extraSen: 0 }, plans: { goals: [], debts: [], subs: [] },
 };
 // Angka asal (titik mula). Hanya dimuatkan bila pengguna sendiri memilihnya.
 export const SEED = {

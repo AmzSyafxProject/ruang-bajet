@@ -687,3 +687,18 @@ html,body{overflow-x:hidden}
 .tx-sum strong{font-size:clamp(.82rem,.7rem + 1.5vw,1.1rem);overflow-wrap:normal;white-space:nowrap}
 .tx-sum{gap:6px}.tx-sum>*{padding:var(--s2) var(--s3)}
 #toasts>.toast:not(:last-child),.toast-stack>.toast:not(:last-child){display:none}
+/* Rancang (Fasa 2) */
+.plan-seg{display:flex;gap:6px;overflow-x:auto;background:none;padding:0;border:0;margin-bottom:var(--s3)}
+.plan-seg button{flex:1 0 auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 var(--fs-label) var(--font);cursor:pointer}
+.plan-seg button[aria-checked=true]{background:var(--lime);border-color:var(--lime);color:var(--on-pri)}
+.pl-add{width:100%;margin-bottom:var(--s2)}
+.pl-card{background:var(--surface);border:var(--card-edge);border-radius:var(--radius-s);padding:var(--s3) var(--s4);display:grid;gap:6px;margin-top:var(--s3)}
+.pl-card.arch{opacity:.6}
+.bud-bar.done i{background:var(--positive)}
+.pl-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pl-btn{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 var(--fs-label) var(--font);cursor:pointer}
+.pl-btn.pri{background:var(--lime);border-color:var(--lime);color:var(--on-pri)}.pl-btn.danger{color:var(--danger)}
+.pl-sum{background:var(--sage-soft);color:var(--accent-text);border-radius:var(--radius-s);padding:var(--s3);font-weight:600;margin-top:var(--s2)}
+.pl-empty{margin-top:var(--s4);text-align:center}.warn-t{color:var(--warn);font-weight:600}
+.pl-fields{display:grid;gap:var(--s3)}.fld{display:grid;gap:4px}.fld span{font-size:var(--fs-label);color:var(--muted)}
+.plan-seg{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.plan-seg button{padding:0 4px;min-width:0;border-radius:999px}

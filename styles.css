@@ -732,3 +732,17 @@ html,body{overflow-x:hidden}
   .panel,.tx-sum>*{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
 }
 #rp-cats .bud-bar i{background:var(--lime)}
+
+/* ══ Navbar bawah (mudah alih): 5 lajur sama lebar, FAB sebaris, penunjuk aktif garis atas ══ */
+@media (max-width:1023.98px){
+  :root{--nav-h:64px}
+  .app-nav{display:grid!important;grid-template-columns:repeat(5,1fr);align-items:stretch;justify-items:stretch;gap:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);border-radius:0;border:0;border-top:1px solid var(--line);background:var(--nav-bg);box-shadow:none}
+  .nav-ind{display:none!important}
+  .app-nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:100%;padding:0 2px;border-radius:0;background:none!important;color:var(--muted);font-size:.7rem;font-weight:600;line-height:1.1}
+  .app-nav a .nav-label,.app-nav a>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .app-nav a[aria-current=page]{color:var(--accent-text);background:none!important}
+  .app-nav a[aria-current=page]::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--lime)}
+  .app-nav a svg{width:22px;height:22px}
+  .nav-fab{position:static;margin:0;align-self:center;justify-self:center;flex:none;width:48px;height:48px;border:0;border-radius:16px;box-shadow:none}
+  .nav-fab svg{width:24px;height:24px}
+}

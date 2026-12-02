@@ -476,3 +476,54 @@ input:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(
 :root[data-theme=dark] .icon-btn.lime{background:var(--lime);color:#0B0B0B}
 .expense-amount{font-size:.95rem}.row-actions{gap:0}.row-actions button{width:32px}
 @media(max-width:639px){.expense-row{column-gap:var(--s2)}}
+
+/* ══ v4.1 — animasi UI ══ */
+:root{--spring:cubic-bezier(.34,1.45,.64,1)}
+.page-title.swap{animation:titleIn 420ms var(--ease-enter) both}
+@keyframes titleIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+/* masuk berperingkat */
+.view.entering .duo>*,.view.entering .hero>*{animation:rise var(--motion-slow) var(--ease-enter) both}
+.view.entering .duo>:nth-child(2){animation-delay:80ms}
+.view.entering .hero>:nth-child(2){animation-delay:40ms}.view.entering .hero>:nth-child(3){animation-delay:80ms}.view.entering .hero>:nth-child(4){animation-delay:120ms}
+.view.entering .balance-hero{animation:popIn 520ms var(--spring) both}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+.hero-title em{background-image:linear-gradient(90deg,var(--lime),var(--lime));background-size:0 100%;background-repeat:no-repeat;background-color:transparent;animation:sweep 700ms 250ms var(--ease-enter) forwards}
+@keyframes sweep{to{background-size:100% 100%}}
+/* tekan & lalu */
+.metric,.duo>*,.panel,.balance-hero{transition:transform var(--motion-normal) var(--spring),box-shadow var(--motion-normal)}
+.metric:active,.duo>*:active{transform:scale(.97)}
+@media(hover:hover){.metric:hover,.duo>*:hover,.panel:hover{transform:translateY(-3px);box-shadow:0 18px 34px -22px rgba(11,11,11,.45)}}
+.tile{transition:transform var(--motion-normal) var(--spring)}
+.metric:hover .tile,.metric:active .tile{transform:rotate(-8deg) scale(1.08)}
+.icon-btn,.add-btn,.secondary-btn,.danger-btn,.chips button,.category-pill,.tick-btn,.row-actions button,.drawer-panel a{transition:transform var(--motion-fast) var(--spring),background-color var(--motion-fast),color var(--motion-fast),box-shadow var(--motion-fast)}
+.icon-btn:active,.add-btn:active,.secondary-btn:active,.chips button:active{transform:scale(.92)}
+.icon-btn.lime:hover{transform:rotate(90deg)}
+/* FAB berdenyut halus */
+.nav-fab::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--lime);opacity:0;animation:ring 2.8s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(.9);opacity:.7}70%,100%{transform:scale(1.35);opacity:0}}
+.nav-fab svg{transition:transform 400ms var(--spring)}.nav-fab:active svg{transform:rotate(90deg) scale(1.1)}
+.app-nav a[aria-current=page] .nav-glyph svg{animation:navBounce 520ms var(--spring)}
+@keyframes navBounce{0%{transform:translateY(6px) scale(.8)}60%{transform:translateY(-3px) scale(1.12)}100%{transform:none}}
+/* graf */
+.trend-svg.anim .tl2{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1100ms 150ms var(--ease-enter) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.trend-svg.anim path[fill^=url]{animation:fadeArea 900ms 500ms ease both}
+@keyframes fadeArea{from{opacity:0}to{opacity:1}}
+.trend-svg.anim .td{transform-box:fill-box;transform-origin:center;animation:dotPop 450ms var(--spring) both;animation-delay:calc(350ms + var(--i)*170ms)}
+@keyframes dotPop{from{transform:scale(0)}to{transform:none}}
+.td{transition:transform var(--motion-fast) var(--spring)}.td:hover{transform:scale(1.35);transform-box:fill-box;transform-origin:center}
+.trend-svg:not(.anim) path[fill^=url]{animation:none}
+/* menu sisi */
+.drawer.open .drawer-panel>*{animation:slideIn 420ms var(--ease-enter) both}
+.drawer.open .drawer-panel>:nth-child(2){animation-delay:70ms}.drawer.open .drawer-panel>:nth-child(3){animation-delay:130ms}
+@keyframes slideIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+/* senarai, toast, modal */
+.expense-row,.tl-item,.mini-list>li{animation:rise var(--motion-normal) var(--ease-enter) both}
+.mini-list>li:nth-child(2){animation-delay:40ms}.mini-list>li:nth-child(3){animation-delay:80ms}.mini-list>li:nth-child(4){animation-delay:120ms}.mini-list>li:nth-child(5){animation-delay:160ms}
+.tick-btn[aria-pressed=true]{animation:pop 420ms var(--spring)}
+.toast{animation:toastIn 420ms var(--spring) both}
+.modal{transition:transform 420ms var(--spring)}
+.legend li{animation:rise var(--motion-normal) var(--ease-enter) both}.legend li:nth-child(2){animation-delay:50ms}.legend li:nth-child(3){animation-delay:100ms}.legend li:nth-child(n+4){animation-delay:150ms}
+.stat-lime,.stat-dark,.balance-hero{background-size:200% 200%}
+.stat-lime{background-image:linear-gradient(120deg,var(--lime) 0 45%,#E8FF9A 55%,var(--lime) 65%);animation:sheen 6s ease-in-out infinite}
+@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}

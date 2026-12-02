@@ -168,7 +168,7 @@ function renderHome(list) {
   $('big-amt').textContent = big ? fmt(big.amountSen) : '—';
   $('big-name').textContent = big ? (big.dueDay ? `${big.name} · ${t('card.dueDay', { d: big.dueDay })}` : big.name) : '\u00a0';
 
-  renderTrend(list);
+  renderTrend(list, !!ui.replay);
   renderHealth(list, income, total, bal);
   renderBreakdown(list, total);
   renderUpcoming(list, now);
@@ -178,7 +178,8 @@ function renderHome(list) {
 
 // Graf lengkung: jumlah komitmen mengikut minggu tarikh bayar (tapis semua / belum bayar / selesai).
 const trendUi = { f: 'all' };
-function renderTrend(list) {
+function renderTrend(list, animate = false) {
+  const anim = animate || !trendUi.done; trendUi.done = true;
   const el = $('trend');
   $('trend-chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === trendUi.f)));
   const rows = list.filter(e => trendUi.f === 'all' || (trendUi.f === 'paid') === !!e.paid);
@@ -194,11 +195,11 @@ function renderTrend(list) {
   for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], cx = (x1 - x0) / 2; d += ` C${x0 + cx},${y0} ${x1 - cx},${y1} ${x1},${y1}`; }
   const grid = [0, 1, 2, 3, 4].map(k => { const v = step * k, y = T + ph - ph * k / 4; return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="tg"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" class="ta">RM${v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : v}</text>`; }).join('');
   const labels = lbl.map((s, i) => `<text x="${X(i)}" y="${H - 14}" text-anchor="middle" class="ta">${s}</text>`).join('');
-  const dots = pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" class="td"><title>${esc(lbl[i])}: ${esc(fmt(wk[i]))}</title></circle>`).join('');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('trend.title'))}" class="trend-svg"><defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lime)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lime)" stop-opacity=".05"/></linearGradient></defs>${grid}${labels}<path d="${d} L${X(4)},${T + ph} L${X(0)},${T + ph} Z" fill="url(#tgrad)"/><path d="${d}" class="tl2"/>${dots}</svg>`
+  const dots = pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" class="td" style="--i:${i}"><title>${esc(lbl[i])}: ${esc(fmt(wk[i]))}</title></circle>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('trend.title'))}" class="trend-svg${anim ? ' anim' : ''}"><defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lime)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lime)" stop-opacity=".05"/></linearGradient></defs>${grid}${labels}<path d="${d} L${X(4)},${T + ph} L${X(0)},${T + ph} Z" fill="url(#tgrad)"/><path d="${d}" class="tl2" pathLength="1"/>${dots}</svg>`
     + (nodate ? `<p class="fine">${esc(t('trend.nodate', { amt: fmt(nodate) }))}</p>` : '');
 }
-$('trend-chips').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; trendUi.f = b.dataset.f; renderTrend(store.liveExpenses()); };
+$('trend-chips').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; trendUi.f = b.dataset.f; renderTrend(store.liveExpenses(), true); };
 
 function renderHealth(list, income, total, bal) {
   const savingsRatio = income > 0 ? Math.max(0, bal / income) : 0;
@@ -628,7 +629,7 @@ function replayHome() {
   });
 }
 const TITLE_KEY = { utama: 'nav.home', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
-function setTitle() { if (curTab) $('page-title').textContent = t(TITLE_KEY[curTab]); }
+function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
 document.addEventListener('langchange', setTitle);
 // Menu sisi (Data & Tetapan) + butang tambah
 const drawer = $('drawer');

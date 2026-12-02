@@ -527,3 +527,65 @@ input:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(
 .stat-lime,.stat-dark,.balance-hero{background-size:200% 200%}
 .stat-lime{background-image:linear-gradient(120deg,var(--lime) 0 45%,#E8FF9A 55%,var(--lime) 65%);animation:sheen 6s ease-in-out infinite}
 @keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+
+/* ══ v4.2 — kejelasan: kontras lebih baik, mod gelap kelabu arang (bukan hitam pekat) ══ */
+:root{
+  --bg:#F3F4EE; --surface:#fff; --surface-2:#ECEEE3; --ink:#14160F; --muted:#4F5247; --line:#D5D9C8;
+  --accent-text:#3F5600; --card-edge:2px solid #BDE633; --edge:#BDE633;
+  --nav-bg:#fff; --dot-edge:#14160F; --tick:#14160F;
+  --fs-label:clamp(.8rem,.77rem + .12vw,.88rem); --fs-body:clamp(.95rem,.92rem + .15vw,1.05rem);
+  --shadow:0 2px 0 rgba(20,22,15,.04),0 14px 30px -20px rgba(20,22,15,.35);
+}
+:root[data-theme=dark]{
+  --bg:#1A1C20; --surface:#24272C; --surface-2:#2E3137; --ink:#F4F5EF; --muted:#B4B8C0; --line:#3C4047;
+  --accent-text:#D4FF59; --card-edge:2px solid #8FB52A; --edge:#8FB52A;
+  --inv-bg:#2B2E34; --inv-muted:#B9BDC5; --inv-track:rgba(255,255,255,.18); --nav-bg:#22252A; --dot-edge:#1A1C20; --tick:#F4F5EF;
+  --positive:#B4E83A; --c1:#F4F5EF;--c2:#C6F135;--c3:#8FB800;--c4:#7D828C;--c5:#5E7A12;--c6:#454A52;
+}
+body::before{background:radial-gradient(60% 22% at 50% -6%,color-mix(in srgb,var(--lime) 18%,transparent),transparent 70%)}
+:root[data-theme=dark] body::before{background:radial-gradient(60% 20% at 50% -6%,color-mix(in srgb,var(--lime) 8%,transparent),transparent 70%)}
+.appbar{background:color-mix(in srgb,var(--bg) 90%,transparent)}
+.view>*+*{margin-top:var(--s5)}
+.summary-grid,.duo{gap:var(--s4)}
+.panel{box-shadow:var(--shadow)}.metric{box-shadow:var(--shadow)}
+.icon-btn{border-color:var(--edge)}
+:root[data-theme=dark] .icon-btn{background:var(--surface)}
+.balance-hero,.health-section{border-color:var(--inv-bg)}
+:root[data-theme=dark] .balance-hero,:root[data-theme=dark] .health-section{border:2px solid #4A4F2A}
+.balance-hero .label,.health-section .eyebrow{color:var(--inv-text)}
+.balance-hero .metric-note{color:var(--inv-muted)}
+.stat-dark{background:#14160F;border-color:#14160F}
+:root[data-theme=dark] .stat-dark{background:var(--inv-bg);border-color:#4A4F2A}
+.stat-lime .label,.stat-lime .metric-note{color:rgba(20,22,15,.82)}
+.tile.dark{background:#14160F}
+:root[data-theme=dark] .tile.dark{background:#3A3F1E;border:0;color:var(--lime)}
+.label{font-weight:500}
+.metric strong,.duo strong{font-weight:700}
+.mini-list>li,.rec-list>li,.hist-list>li,.expense-row,.snap-list>li,.kv>div{border-bottom-color:var(--line)}
+.expense-category,.tl-cat,.mini-list .s,.helper,.fine,.metric-note{color:var(--muted)}
+.tick-btn{border:2px solid var(--muted);background:transparent}
+.tick-btn[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#14160F}
+input,select{border-color:var(--line);background:var(--surface-2)}
+:root[data-theme=dark] input,:root[data-theme=dark] select{background:var(--bg)}
+input::placeholder{color:var(--muted);opacity:.8}
+.chips button,.category-pill{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.chips button[aria-pressed=true],.category-pill.active{background:var(--lime);color:#14160F;border-color:var(--lime)}
+.seg{background:var(--surface-2)}.seg button{color:var(--ink)}
+.secondary-btn{border-color:var(--line);color:var(--ink)}
+.receipt-total,.preview-card,.target-callout,.tl-nodate{background:var(--surface-2)}
+.health-tip{background:rgba(255,255,255,.1)}
+.ta{fill:var(--muted);font-size:13px;font-weight:500}.tg{stroke:var(--line)}
+.td{stroke:var(--dot-edge)}
+.tl2{stroke-width:5.5}
+/* bar bawah */
+.app-nav{border-top:1px solid var(--line);box-shadow:0 -10px 28px -22px rgba(0,0,0,.5)}
+.app-nav a{color:var(--muted)}
+.nav-label{font-size:.76rem;font-weight:600}
+.nav-fab{border-color:var(--nav-bg)}
+.toast{background:#14160F;color:#fff}
+:root[data-theme=dark] .toast{background:#F4F5EF;color:#14160F}:root[data-theme=dark] .toast button{color:#3F5600}
+:root[data-theme=dark] .modal,:root[data-theme=dark] .drawer-panel,:root[data-theme=dark] .gate-card{background:var(--surface)}
+.drawer-panel a{background:var(--surface-2);color:var(--ink)}
+.pill,.tl-badge{border-color:var(--line)}
+.tl-dot{background:var(--ink)}
+.banner{color:var(--ink)}

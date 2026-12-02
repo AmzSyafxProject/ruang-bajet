@@ -448,18 +448,22 @@ $('reset-btn').onclick = async () => {
     if (sync.status.email) await sync.signOutAccount().catch(() => {});
     ['rb-acct', 'rb-skip', 'rb-name'].forEach(k => { try { localStorage.removeItem(k); } catch { /* */ } });
     sessionStorage.setItem('rb-reset-msg', cloudOk ? 'ok' : 'cloud');
-    location.hash = 'utama'; location.reload();
+    location.hash = 'utama'; freshReload();
   } catch (e) { sync.hold.on = false; fail(e); }
 };
-// Kosongkan cache: hanya Cache Storage + service worker. IndexedDB (rekod kewangan) tidak disentuh.
-$('clear-cache').onclick = async () => {
-  const ok = await ask({ title: t('cache.title'), body: t('cache.body'), actions: [{ label: t('common.cancel'), value: false }, { label: t('cache.yes'), kind: 'add-btn', value: true }] });
-  if (!ok) return;
+// Muat semula paksa: buang Cache Storage + service worker, lalu buka URL berparameter supaya HTML/CSS/JS terkini diambil.
+async function freshReload() {
   try {
     if ('caches' in window) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
     if (navigator.serviceWorker) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
   } catch (e) { console.warn('[cache]', e); }
-  location.reload();
+  location.replace(`${location.pathname}?r=${Date.now()}${location.hash}`);
+}
+// Kosongkan cache: hanya Cache Storage + service worker. IndexedDB (rekod kewangan) tidak disentuh.
+$('clear-cache').onclick = async () => {
+  const ok = await ask({ title: t('cache.title'), body: t('cache.body'), actions: [{ label: t('common.cancel'), value: false }, { label: t('cache.yes'), kind: 'add-btn', value: true }] });
+  if (!ok) return;
+  await freshReload();
 };
 const loadSeed = msg => store.replaceAll(fromLegacy(store.SEED), 'pra-set-semula').then(() => { ui.filter = ALL; toast(msg, { kind: 'ok' }); }).catch(fail);
 const acct = fn => async () => {

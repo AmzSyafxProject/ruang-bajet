@@ -1,6 +1,6 @@
 // Service worker ringkas: rangkaian dahulu, cache sebagai sandaran luar talian.
 // Tidak menyimpan data pengguna — hanya fail aplikasi (HTML/CSS/JS/ikon).
-const CACHE = 'ruang-bajet-shell-v7';
+const CACHE = 'ruang-bajet-shell-v8';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'js/utils.js', 'js/db.js', 'js/store.js', 'js/backup.js', 'js/sync.js', 'js/i18n.js', 'locales/ms.json', 'locales/en.json',
   'manifest.json', 'icon-192.png', 'apple-touch-icon.png', 'logo.svg'];
 
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Firebase/fon: biar pelayar urus
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())))

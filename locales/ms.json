@@ -10,7 +10,9 @@
   "schedule": "Jadual",
   "routine": "Rutin",
   "data": "Data",
-  "settings": "Tetapan"
+  "settings": "Tetapan",
+  "menuBtn": "Menu",
+  "add": "Tambah komitmen"
  },
  "brand": {
   "home": "Ruang Bajet — halaman utama"
@@ -462,5 +464,21 @@
   "signin": "Log masuk",
   "signup": "Daftar akaun baharu",
   "skip": "Guna tanpa akaun (data pada peranti ini sahaja)"
+ },
+ "card": {
+  "top": "Kategori teratas",
+  "biggest": "Komitmen terbesar",
+  "none": "Tiada lagi",
+  "dueDay": "Hari {d}"
+ },
+ "trend": {
+  "title": "Komitmen sepanjang bulan",
+  "sub": "Jumlah mengikut minggu tarikh bayar.",
+  "all": "Semua",
+  "unpaid": "Belum bayar",
+  "paid": "Selesai",
+  "empty": "Tambah komitmen dengan hari bayar untuk lihat graf.",
+  "nodate": "Tanpa tarikh: {amt}",
+  "wk": "{a}–{b}"
  }
 }

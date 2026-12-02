@@ -71,3 +71,6 @@ Versi sebelum naik taraf ditanda dengan git tag `pre-v2-audit`.
 - **Gerakan**: token `--motion-*`/`--ease-*`; peralihan halaman 250ms (10px menegak); `prefers-reduced-motion` dihormati.
 - Zum/saiz teks tidak lagi dikunci; teks boleh dipilih (hanya butang/nav tak boleh dipilih).
 - Ujian: `qa/` (Playwright, 158 semakan: 11 lebar skrin × 6 halaman, kestabilan nav, kebocoran bahasa, tema, gerakan, ketekalan data).
+
+## v4.0 — gaya lime & hitam
+Reka bentuk baharu: header (menu, tajuk, +), bar bawah 4 tab + butang + tengah, kad statistik berikon, graf lengkung komitmen mengikut minggu, menu sisi (Data & Tetapan), tema cerah/gelap. Logik data & sync tidak berubah.

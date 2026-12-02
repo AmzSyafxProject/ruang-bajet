@@ -10,7 +10,9 @@
   "schedule": "Schedule",
   "routine": "Routine",
   "data": "Data",
-  "settings": "Settings"
+  "settings": "Settings",
+  "menuBtn": "Menu",
+  "add": "Add commitment"
  },
  "brand": {
   "home": "Ruang Bajet — home"
@@ -462,5 +464,21 @@
   "signin": "Sign in",
   "signup": "Create a new account",
   "skip": "Continue without an account (data stays on this device only)"
+ },
+ "card": {
+  "top": "Top category",
+  "biggest": "Biggest commitment",
+  "none": "None yet",
+  "dueDay": "Day {d}"
+ },
+ "trend": {
+  "title": "Commitments through the month",
+  "sub": "Totals by week of the due date.",
+  "all": "All",
+  "unpaid": "Unpaid",
+  "paid": "Settled",
+  "empty": "Add commitments with a due day to see the chart.",
+  "nodate": "No date: {amt}",
+  "wk": "{a}–{b}"
  }
 }

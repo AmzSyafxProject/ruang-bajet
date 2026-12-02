@@ -35,7 +35,7 @@ const setP = (el, r) => el.style.setProperty('--p', clamp01(r));
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 
 // ---------- Tema ----------
-const THEME_BG = { light: '#F3F0E8', dark: '#181A18' };
+const THEME_BG = { light: '#F6F6F2', dark: '#070707' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(pref = prefGet('rb-theme') || 'system') {
   if (!['light', 'dark', 'system'].includes(pref)) pref = 'system';
@@ -148,6 +148,7 @@ function renderHome(list) {
   $('greeting').innerHTML = t('home.greeting', { name: esc(getName()) });
 
   tween($('balance'), bal);
+  $('balance').style.color = bal < 0 ? '#FF8A80' : '';
   tween($('income-display'), income);
   tween($('expenses-display'), total);
   tween($('target-display'), target);
@@ -159,12 +160,45 @@ function renderHome(list) {
   $('expense-count').textContent = t('home.activeItems', { n: list.length });
   $('unpaid-count').textContent = t('home.unpaidItems', { n: unpaid.length });
 
+  const byCat = {}; list.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + e.amountSen; });
+  const top = Object.entries(byCat).sort((x, y) => y[1] - x[1])[0];
+  $('top-cat').textContent = top ? catLabel(top[0]) : t('card.none');
+  $('top-cat-note').textContent = top && total > 0 ? `${fmt(top[1])} · ${Math.round(top[1] / total * 100)}%` : '\u00a0';
+  const big = [...list].sort((x, y) => y.amountSen - x.amountSen)[0];
+  $('big-amt').textContent = big ? fmt(big.amountSen) : '—';
+  $('big-name').textContent = big ? (big.dueDay ? `${big.name} · ${t('card.dueDay', { d: big.dueDay })}` : big.name) : '\u00a0';
+
+  renderTrend(list);
   renderHealth(list, income, total, bal);
   renderBreakdown(list, total);
   renderUpcoming(list, now);
   renderSavings(target, bal);
   renderRecent();
 }
+
+// Graf lengkung: jumlah komitmen mengikut minggu tarikh bayar (tapis semua / belum bayar / selesai).
+const trendUi = { f: 'all' };
+function renderTrend(list) {
+  const el = $('trend');
+  $('trend-chips').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === trendUi.f)));
+  const rows = list.filter(e => trendUi.f === 'all' || (trendUi.f === 'paid') === !!e.paid);
+  const wk = [0, 0, 0, 0, 0], lbl = ['1–7', '8–14', '15–21', '22–28', '29–31']; let nodate = 0;
+  rows.forEach(e => { if (!e.dueDay) nodate += e.amountSen; else wk[Math.min(4, Math.floor((e.dueDay - 1) / 7))] += e.amountSen; });
+  const max = Math.max(...wk);
+  if (!rows.length || max <= 0) { el.innerHTML = `<p class="muted">${esc(t('trend.empty'))}</p>`; return; }
+  const raw = max / 100 / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = ([1, 2, 2.5, 5, 10].find(m => m * mag >= raw) || 10) * mag;
+  const top = step * 4, W = 360, H = 230, L = 62, R = 18, T = 20, B = 40, pw = W - L - R, ph = H - T - B;
+  const X = i => L + 16 + (pw - 32) * i / 4, Y = v => T + ph - ph * (v / 100) / top;
+  const pts = wk.map((v, i) => [X(i), Y(v)]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], cx = (x1 - x0) / 2; d += ` C${x0 + cx},${y0} ${x1 - cx},${y1} ${x1},${y1}`; }
+  const grid = [0, 1, 2, 3, 4].map(k => { const v = step * k, y = T + ph - ph * k / 4; return `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="tg"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" class="ta">RM${v >= 1000 ? +(v / 1000).toFixed(1) + 'k' : v}</text>`; }).join('');
+  const labels = lbl.map((s, i) => `<text x="${X(i)}" y="${H - 14}" text-anchor="middle" class="ta">${s}</text>`).join('');
+  const dots = pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="8" class="td"><title>${esc(lbl[i])}: ${esc(fmt(wk[i]))}</title></circle>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('trend.title'))}" class="trend-svg"><defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lime)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lime)" stop-opacity=".05"/></linearGradient></defs>${grid}${labels}<path d="${d} L${X(4)},${T + ph} L${X(0)},${T + ph} Z" fill="url(#tgrad)"/><path d="${d}" class="tl2"/>${dots}</svg>`
+    + (nodate ? `<p class="fine">${esc(t('trend.nodate', { amt: fmt(nodate) }))}</p>` : '');
+}
+$('trend-chips').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; trendUi.f = b.dataset.f; renderTrend(store.liveExpenses()); };
 
 function renderHealth(list, income, total, bal) {
   const savingsRatio = income > 0 ? Math.max(0, bal / income) : 0;
@@ -593,6 +627,18 @@ function replayHome() {
     ui.replay = true; renderHome(store.liveExpenses()); ui.replay = false;
   });
 }
+const TITLE_KEY = { utama: 'nav.home', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
+function setTitle() { if (curTab) $('page-title').textContent = t(TITLE_KEY[curTab]); }
+document.addEventListener('langchange', setTitle);
+// Menu sisi (Data & Tetapan) + butang tambah
+const drawer = $('drawer');
+function drawerSet(open) { drawer.classList.toggle('open', open); drawer.setAttribute('aria-hidden', String(!open)); $('menu-btn').setAttribute('aria-expanded', String(open)); if (open) drawer.querySelector('a')?.focus(); else if (document.activeElement && drawer.contains(document.activeElement)) $('menu-btn').focus(); }
+$('menu-btn').onclick = () => drawerSet(!drawer.classList.contains('open'));
+drawer.addEventListener('click', e => { if (e.target.closest('[data-close]')) drawerSet(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) drawerSet(false); });
+$('top-add').onclick = () => openModal();
+$('nav-fab').onclick = () => openModal();
+$('drawer-ver').textContent = `v${APP_VERSION}`;
 function showTab(tab) {
   if (!TABS.includes(tab)) tab = 'utama';
   if (tab === curTab) return;
@@ -607,6 +653,8 @@ function showTab(tab) {
   });
   navLinks.forEach(a => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('settings-link').toggleAttribute('aria-current', tab === 'tetapan');
+  setTitle();
+  $('top-add').hidden = tab !== 'utama' && tab !== 'komitmen';
   moveIndicator();
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tab === 'utama' && !first && store.state.ready) replayHome();
@@ -617,7 +665,7 @@ function showTab(tab) {
   const linkAt = x => navLinks.find(l => l.offsetParent && x >= l.getBoundingClientRect().left && x <= l.getBoundingClientRect().right);
   const horizontal = () => getComputedStyle(nav).flexDirection === 'row';
   nav.addEventListener('pointerdown', e => {
-    if (!horizontal() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!horizontal() || e.target.closest('.nav-fab') || (e.pointerType === 'mouse' && e.button !== 0)) return;
     drag = { x0: e.clientX, id: e.pointerId, on: false, timer: setTimeout(() => begin(), 180) };
   });
   function begin() {

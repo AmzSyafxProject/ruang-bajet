@@ -1,5 +1,5 @@
 // Perancangan (Fasa 2): matlamat simpanan, hutang, langganan, kalendar. Fungsi tulen, integer sen.
-import { isDateStr, monthKey, daysInMonth, shiftMonth, pad2 } from './finance.js';
+import { SAFE_ID, isDateStr, monthKey, daysInMonth, shiftMonth, pad2 } from './finance.js';
 
 export const CYCLES = ['monthly', 'yearly'];
 export const emptyPlans = () => ({ goals: [], debts: [], subs: [] });
@@ -8,10 +8,10 @@ const str = (s, n = 60) => String(s ?? '').trim().slice(0, n);
 
 export function normalizePlans(p) {
   const out = emptyPlans();
-  const ents = a => (Array.isArray(a) ? a : []).filter(e => e && typeof e.id === 'string' && isDateStr(e.date) && Number.isInteger(e.amountSen) && e.amountSen !== 0).map(e => ({ id: e.id, date: e.date, amountSen: e.amountSen, ...(e.txId ? { txId: String(e.txId) } : {}) }));
-  for (const g of Array.isArray(p?.goals) ? p.goals : []) if (g?.id && str(g.name) && int(g.targetSen)) out.goals.push({ id: String(g.id), name: str(g.name), targetSen: g.targetSen, targetDate: isDateStr(g.targetDate) ? g.targetDate : '', archived: !!g.archived, entries: ents(g.entries) });
-  for (const d of Array.isArray(p?.debts) ? p.debts : []) if (d?.id && str(d.name) && int(d.totalSen)) out.debts.push({ id: String(d.id), name: str(d.name), totalSen: d.totalSen, dueDay: Number.isInteger(d.dueDay) && d.dueDay >= 1 && d.dueDay <= 31 ? d.dueDay : 0, archived: !!d.archived, payments: ents(d.payments).filter(e => e.amountSen > 0) });
-  for (const s of Array.isArray(p?.subs) ? p.subs : []) if (s?.id && str(s.name) && int(s.amountSen) && isDateStr(s.nextDate)) out.subs.push({ id: String(s.id), name: str(s.name), amountSen: s.amountSen, cycle: CYCLES.includes(s.cycle) ? s.cycle : 'monthly', nextDate: s.nextDate, active: s.active !== false });
+  const ents = a => (Array.isArray(a) ? a : []).filter(e => e && typeof e.id === 'string' && SAFE_ID.test(e.id) && isDateStr(e.date) && Number.isInteger(e.amountSen) && e.amountSen !== 0).map(e => ({ id: e.id, date: e.date, amountSen: e.amountSen, ...(e.txId ? { txId: String(e.txId) } : {}) }));
+  for (const g of Array.isArray(p?.goals) ? p.goals : []) if (g?.id && SAFE_ID.test(String(g.id)) && str(g.name) && int(g.targetSen)) out.goals.push({ id: String(g.id), name: str(g.name), targetSen: g.targetSen, targetDate: isDateStr(g.targetDate) ? g.targetDate : '', archived: !!g.archived, entries: ents(g.entries) });
+  for (const d of Array.isArray(p?.debts) ? p.debts : []) if (d?.id && SAFE_ID.test(String(d.id)) && str(d.name) && int(d.totalSen)) out.debts.push({ id: String(d.id), name: str(d.name), totalSen: d.totalSen, dueDay: Number.isInteger(d.dueDay) && d.dueDay >= 1 && d.dueDay <= 31 ? d.dueDay : 0, archived: !!d.archived, payments: ents(d.payments).filter(e => e.amountSen > 0) });
+  for (const s of Array.isArray(p?.subs) ? p.subs : []) if (s?.id && SAFE_ID.test(String(s.id)) && str(s.name) && int(s.amountSen) && isDateStr(s.nextDate)) out.subs.push({ id: String(s.id), name: str(s.name), amountSen: s.amountSen, cycle: CYCLES.includes(s.cycle) ? s.cycle : 'monthly', nextDate: s.nextDate, active: s.active !== false });
   return out;
 }
 

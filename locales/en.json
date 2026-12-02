@@ -15,7 +15,8 @@
   "add": "Add commitment",
   "transactions": "Transactions",
   "budget": "Budget",
-  "plan": "Plan"
+  "plan": "Plan",
+  "report": "Reports"
  },
  "brand": {
   "home": "Ruang Bajet — home"
@@ -700,5 +701,32 @@
    "income": "Expected income"
   },
   "calOut": "Expected outflow this month: {amt}"
+ },
+ "rep": {
+  "title": "Analytics & reports",
+  "range": "Range",
+  "m6": "6 months",
+  "m12": "12 months",
+  "trend": "Income vs expenses",
+  "cats": "Spending by category",
+  "noData": "No data to analyse for this period.",
+  "income": "Income",
+  "expense": "Net expenses",
+  "net": "Net",
+  "rate": "Savings rate",
+  "rateNA": "No income this month",
+  "top": "Top category",
+  "vsPrev": "Versus last month",
+  "vsNA": "No data for last month",
+  "up": "higher",
+  "down": "lower",
+  "export": "Export",
+  "csvMonth": "CSV this month",
+  "csvAll": "CSV all transactions",
+  "json": "JSON backup",
+  "print": "Print / save as PDF",
+  "csvNote": "CSV is safe to open in Excel/Sheets. PDF: choose \"Save as PDF\" in the print dialog.",
+  "exported": "File exported.",
+  "generated": "Generated on"
  }
 }

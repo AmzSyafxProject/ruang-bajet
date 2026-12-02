@@ -15,7 +15,8 @@
   "add": "Tambah komitmen",
   "transactions": "Transaksi",
   "budget": "Bajet",
-  "plan": "Rancang"
+  "plan": "Rancang",
+  "report": "Laporan"
  },
  "brand": {
   "home": "Ruang Bajet — halaman utama"
@@ -700,5 +701,32 @@
    "income": "Pendapatan dijangka"
   },
   "calOut": "Dijangka keluar bulan ini: {amt}"
+ },
+ "rep": {
+  "title": "Analitik & laporan",
+  "range": "Julat",
+  "m6": "6 bulan",
+  "m12": "12 bulan",
+  "trend": "Pendapatan vs perbelanjaan",
+  "cats": "Perbelanjaan mengikut kategori",
+  "noData": "Tiada data untuk dianalisis pada tempoh ini.",
+  "income": "Pendapatan",
+  "expense": "Perbelanjaan bersih",
+  "net": "Bersih",
+  "rate": "Kadar simpanan",
+  "rateNA": "Tiada pendapatan bulan ini",
+  "top": "Kategori tertinggi",
+  "vsPrev": "Berbanding bulan lepas",
+  "vsNA": "Tiada data bulan lepas",
+  "up": "lebih tinggi",
+  "down": "lebih rendah",
+  "export": "Eksport",
+  "csvMonth": "CSV bulan ini",
+  "csvAll": "CSV semua transaksi",
+  "json": "Sandaran JSON",
+  "print": "Cetak / simpan PDF",
+  "csvNote": "CSV selamat dibuka di Excel/Sheets. PDF: pilih \"Simpan sebagai PDF\" pada dialog cetak.",
+  "exported": "Fail dieksport.",
+  "generated": "Dijana pada"
  }
 }

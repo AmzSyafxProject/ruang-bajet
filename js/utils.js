@@ -1,6 +1,6 @@
 // Utiliti kecil yang dikongsi semua modul.
 import { t, moneyFmt, fmtDateTimeL } from './i18n.js';
-export const APP_VERSION = '5.0.0-rc2';
+export const APP_VERSION = '5.0.0-rc3';
 export const SCHEMA_VERSION = 3;
 
 // Wang disimpan sebagai integer sen supaya tiada ralat titik apung.
@@ -40,7 +40,7 @@ export function normalizeExpense(r) {
   const name = String(r.name ?? '').trim().slice(0, 80);
   const amountSen = Math.round(Number(r.amountSen));
   const due = r.dueDay == null || r.dueDay === '' ? null : Math.round(Number(r.dueDay));
-  if (typeof r.id !== 'string' || !r.id || !name) return null;
+  if (typeof r.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(r.id) || !name) return null;
   if (!Number.isFinite(amountSen) || amountSen < 0) return null;
   if (due !== null && !(due >= 1 && due <= 31)) return null;
   const out = {

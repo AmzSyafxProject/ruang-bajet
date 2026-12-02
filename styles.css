@@ -702,3 +702,33 @@ html,body{overflow-x:hidden}
 .pl-empty{margin-top:var(--s4);text-align:center}.warn-t{color:var(--warn);font-weight:600}
 .pl-fields{display:grid;gap:var(--s3)}.fld{display:grid;gap:4px}.fld span{font-size:var(--fs-label);color:var(--muted)}
 .plan-seg{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.plan-seg button{padding:0 4px;min-width:0;border-radius:999px}
+
+/* ══ v5.0 palet crimson (menggantikan hijau hutan): merah delima + blush, hijau kekal hanya untuk pendapatan/positif ══ */
+:root{
+  --lime:#A61E33; --lime-ink:#fff; --on-pri:#fff; --edge:#E6D3D3; --card-edge:1px solid var(--edge);
+  --bg:#FAF6F3; --surface:#fff; --surface-2:#F5ECEA; --ink:#2A2124; --muted:#62575A; --line:#E8DCDA;
+  --accent:#A61E33; --accent-ink:#fff; --accent-text:#A61E33; --sage:#E8B4BA; --sage-soft:#F8E4E6;
+  --positive:#1F7A55; --warn:#B7791F; --danger:#7F1D1D;
+  --inv-bg:#7E1727; --inv-text:#fff; --inv-muted:#F1CDD2; --inv-track:rgba(255,255,255,.22);
+  --c1:#A61E33;--c2:#E8B4BA;--c3:#B7791F;--c4:#C97B86;--c5:#7E1727;--c6:#E6D3D3;
+}
+:root[data-theme=dark]{
+  --lime:#F08A97; --lime-ink:#2A0A10; --on-pri:#2A0A10; --edge:#43343A; --card-edge:1px solid var(--edge);
+  --bg:#1A1415; --surface:#251C1E; --surface-2:#2F2427; --ink:#F4ECEC; --muted:#BDAEB0; --line:#43343A;
+  --accent:#F08A97; --accent-ink:#2A0A10; --accent-text:#F4A3AD; --sage:#8A4550; --sage-soft:#3A252A;
+  --positive:#6FCB9B; --warn:#E3B04F; --danger:#FF9AA5;
+  --inv-bg:#4A1B25; --inv-text:#F4ECEC; --inv-muted:#E2BCC2; --nav-bg:#251C1E; --dot-edge:#1A1415;
+  --c1:#F08A97;--c2:#8A4550;--c3:#E3B04F;--c4:#C97B86;--c5:#F4A3AD;--c6:#43343A;
+}
+.health-grade.B{background:#E3B04F;color:#2B1E06}.health-grade.C{background:#D9822B;color:#2B1606}
+#sts-fig[data-neg=true]{color:#FFD0D5}#sts-warn{background:rgba(0,0,0,.28)}
+.bud-row.st-over .bud-bar i{background:var(--danger)}:root[data-theme=dark] .bud-row.st-over .bud-bar i{background:var(--danger)}
+.toast,:root[data-theme=dark] .toast{background:#2A2124}.toast button,:root[data-theme=dark] .toast button{color:var(--sage)}
+/* cetak / simpan PDF: hanya laporan */
+.print-only{display:none}
+@media print{
+  body{background:#fff;padding:0}.appbar,.app-nav,.drawer,.toasts,.no-print,#splash,.gate,.modal-backdrop,#rp-prev,#rp-next,#rp-range,#ptr-indicator{display:none!important}
+  .view{display:none!important}#view-laporan{display:block!important}.print-only{display:block}
+  .panel,.tx-sum>*{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+}
+#rp-cats .bud-bar i{background:var(--lime)}

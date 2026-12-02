@@ -14,9 +14,10 @@ export const daysInMonth = ym => { const [y, m] = ym.split('-').map(Number); ret
 export const shiftMonth = (ym, delta) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + delta, 1); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; };
 
 // Sahkan & normalkan satu rekod lejar. Pulangkan null jika tak sah.
+export const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/; // id dipaparkan dalam atribut HTML: hanya aksara selamat
 export function normalizeTx(r) {
   if (!r || typeof r !== 'object') return null;
-  if (typeof r.id !== 'string' || !r.id || !KINDS.includes(r.kind)) return null;
+  if (typeof r.id !== 'string' || !SAFE_ID.test(r.id) || !KINDS.includes(r.kind)) return null;
   const amountSen = Math.round(Number(r.amountSen));
   if (!Number.isFinite(amountSen) || amountSen <= 0 || amountSen > 1e12) return null;
   if (!isDateStr(r.date)) return null;

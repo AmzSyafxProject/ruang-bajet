@@ -4,6 +4,7 @@ import * as sync from './js/sync.js';
 import { exportBackup, parseBackup, downloadText } from './js/backup.js';
 import * as F from './js/finance.js';
 import * as P from './js/plans.js';
+import * as R from './js/reports.js';
 import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
 import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
 
@@ -37,7 +38,7 @@ const setP = (el, r) => el.style.setProperty('--p', clamp01(r));
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 
 // ---------- Tema ----------
-const THEME_BG = { light: '#F6F4EE', dark: '#141916' };
+const THEME_BG = { light: '#FAF6F3', dark: '#1A1415' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(pref = prefGet('rb-theme') || 'system') {
   if (!['light', 'dark', 'system'].includes(pref)) pref = 'system';
@@ -136,6 +137,7 @@ function render() {
   renderTx();
   renderBudget();
   renderPlan();
+  renderReport();
   renderRoutine(list);
   renderExpenses(list);
   renderTimeline(list);
@@ -295,7 +297,7 @@ function renderRoutine(list) {
   $('recurring-list').innerHTML = rows.length ? rows.map(e => `<li><span class="t">${esc(e.name)}</span>
     <span class="s">${esc(catLabel(e.category))} · ${esc(t('routine.freq'))} · ${e.dueDay ? esc(t('routine.next', { date: fmtDate(nextOf(e.dueDay)) })) : esc(t('routine.noDay'))}</span>
     <span class="v">${fmt(e.amountSen)}</span>
-    <span class="ac"><span class="pill ${e.paid ? 'ok' : 'warn'}">${esc(e.paid ? t('commit.paid') : t('commit.unpaid'))}</span><button type="button" data-act="edit" data-id="${e.id}">${esc(t('common.edit'))}</button><button type="button" data-act="delete" data-id="${e.id}">${esc(t('common.delete'))}</button></span></li>`).join('')
+    <span class="ac"><span class="pill ${e.paid ? 'ok' : 'warn'}">${esc(e.paid ? t('commit.paid') : t('commit.unpaid'))}</span><button type="button" data-act="edit" data-id="${esc(e.id)}">${esc(t('common.edit'))}</button><button type="button" data-act="delete" data-id="${esc(e.id)}">${esc(t('common.delete'))}</button></span></li>`).join('')
     : `<li><span class="empty muted">${esc(t('routine.noRec'))}</span></li>`;
 }
 
@@ -318,9 +320,9 @@ function renderExpenses(list) {
 
   const seen = ui.seen;
   $('expense-list').innerHTML = rows.map((e, i) => `<div class="expense-row${e.paid ? ' paid' : ''}${seen && !seen.has(e.id) ? ' row-new' : ''}${ui.pulse === e.id ? ' pulse' : ''}" style="--i:${Math.min(i, 12)}">
-    <button type="button" class="tick-btn" data-act="tick" data-id="${e.id}" aria-pressed="${e.paid}" aria-label="${esc(e.paid ? t('commit.markUnpaid') : t('commit.markPaid'))}: ${esc(e.name)}">${e.paid ? '✓' : ''}</button>
+    <button type="button" class="tick-btn" data-act="tick" data-id="${esc(e.id)}" aria-pressed="${e.paid}" aria-label="${esc(e.paid ? t('commit.markUnpaid') : t('commit.markPaid'))}: ${esc(e.name)}">${e.paid ? '✓' : ''}</button>
     <span class="expense-name">${esc(e.name)}</span><span class="expense-category">${esc(catLabel(e.category))}</span><span class="expense-amount">${fmt(e.amountSen)}</span>
-    <span class="row-actions"><button type="button" data-act="edit" data-id="${e.id}" aria-label="${esc(t('commit.editAria', { name: e.name }))}">✎</button><button type="button" data-act="delete" data-id="${e.id}" aria-label="${esc(t('commit.deleteAria', { name: e.name }))}">×</button></span></div>`).join('');
+    <span class="row-actions"><button type="button" data-act="edit" data-id="${esc(e.id)}" aria-label="${esc(t('commit.editAria', { name: e.name }))}">✎</button><button type="button" data-act="delete" data-id="${esc(e.id)}" aria-label="${esc(t('commit.deleteAria', { name: e.name }))}">×</button></span></div>`).join('');
   ui.seen = new Set(list.map(e => e.id));
 
   const empty = $('expense-empty');
@@ -612,7 +614,7 @@ addEventListener('pagehide', flushAll);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
 
 // ---------- Navigasi (AppShell) ----------
-const TABS = ['utama', 'transaksi', 'bajet', 'komitmen', 'rancang', 'jadual', 'rutin', 'data', 'tetapan'];
+const TABS = ['utama', 'transaksi', 'bajet', 'komitmen', 'rancang', 'laporan', 'jadual', 'rutin', 'data', 'tetapan'];
 const nav = $('app-nav'), navInd = nav.querySelector('.nav-ind');
 const navLinks = [...nav.querySelectorAll('a[data-tab]')];
 const views = [...document.querySelectorAll('.view')];
@@ -638,7 +640,7 @@ function replayHome() {
     ui.replay = true; renderHome(store.liveExpenses()); ui.replay = false;
   });
 }
-const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
+const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', laporan: 'nav.report', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
 function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
 document.addEventListener('langchange', setTitle);
 // Menu sisi (Data & Tetapan) + butang tambah
@@ -654,7 +656,7 @@ function showTab(tab) {
   if (!TABS.includes(tab)) tab = 'utama';
   if (tab === curTab) return;
   const first = !curTab;
-  curTab = tab; if (tab === 'rancang') renderPlan();
+  curTab = tab; if (tab === 'rancang') renderPlan(); if (tab === 'laporan') renderReport();
   views.forEach(v => {
     const on = v.dataset.tab === tab;
     v.hidden = !on;
@@ -853,7 +855,7 @@ function renderTx() {
     const future = x.date > today, exp = x.kind === 'income' && x.status === 'expected';
     const meta = [x.kind === 'transfer' ? `${tr(`pm.${x.method}`, x.method)} → ${tr(`pm.${x.to}`, x.to)}` : `${catName(x.kind, x.category)} · ${tr(`pm.${x.method}`, x.method)}`,
       bill ? t('tx.billTag') : '', exp ? t('tx.expected') : '', future && !exp ? t('tx.futureNote') : ''].filter(Boolean).join(' · ');
-    return `${head}<div class="tx-row${exp || future ? ' pending' : ''}"><span class="tx-badge k-${x.kind}" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="tx-main"><b>${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</b><span>${esc(meta)}</span></div><div class="tx-amt k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</div><div class="tx-act">${exp ? `<button type="button" data-tx="recv" data-id="${x.id}">${esc(t('tx.markReceived'))}</button>` : ''}<button type="button" data-tx="edit" data-id="${x.id}" aria-label="${esc(t('common.edit'))}">✎</button>${bill ? '' : `<button type="button" data-tx="del" data-id="${x.id}" aria-label="${esc(t('common.delete'))}">×</button>`}</div></div>`;
+    return `${head}<div class="tx-row${exp || future ? ' pending' : ''}"><span class="tx-badge k-${x.kind}" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="tx-main"><b>${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</b><span>${esc(meta)}</span></div><div class="tx-amt k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</div><div class="tx-act">${exp ? `<button type="button" data-tx="recv" data-id="${esc(x.id)}">${esc(t('tx.markReceived'))}</button>` : ''}<button type="button" data-tx="edit" data-id="${esc(x.id)}" aria-label="${esc(t('common.edit'))}">✎</button>${bill ? '' : `<button type="button" data-tx="del" data-id="${esc(x.id)}" aria-label="${esc(t('common.delete'))}">×</button>`}</div></div>`;
   }).join('');
 }
 $('tx-search').oninput = e => { ui.tq = e.target.value; renderTx(); };
@@ -969,7 +971,7 @@ const plSeg = $('pl-seg');
 plSeg.onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { ui.pt = b.dataset.p; renderPlan(); } };
 
 function bar(pct, cls = '') { const v = Math.round(pct * 100); return `<div class="bud-bar ${cls}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><i style="width:${v}%"></i></div>`; }
-const btn = (act, id, label, cls = '') => `<button type="button" class="pl-btn ${cls}" data-pa="${act}" data-id="${id}">${esc(label)}</button>`;
+const btn = (act, id, label, cls = '') => `<button type="button" class="pl-btn ${cls}" data-pa="${act}" data-id="${esc(id)}">${esc(label)}</button>`;
 
 function renderPlan() {
   if (curTab !== 'rancang') return;
@@ -1078,6 +1080,40 @@ const PL = {
   const ok = await ask({ title: t('plan.confirmDel', { name: it.name }), body: `<p>${esc(t('plan.confirmDelBody'))}</p>`, actions: [{ label: t('common.cancel'), value: false }, { label: t('plan.delete'), kind: 'add-btn', value: true }] });
   if (ok) guard(savePlans(p => { p[list] = p[list].filter(x => x.id !== id); }).then(() => toast(t('plan.deleted'), { kind: 'ok', ms: 2000 }))); }; });
 $('pl-body').onclick = e => { const b = e.target.closest('[data-pa]'); if (!b) return; const f = PL[b.dataset.pa]; if (f) f(b.dataset.id); };
+
+// ═══ Fasa 3: Analitik & laporan ═══
+Object.assign(ui, { rm: THIS_YM(), rn: 6 });
+$('rp-prev').onclick = () => { ui.rm = F.shiftMonth(ui.rm, -1); renderReport(); };
+$('rp-next').onclick = () => { ui.rm = F.shiftMonth(ui.rm, 1); renderReport(); };
+$('rp-range').onclick = e => { const b = e.target.closest('button[data-n]'); if (b) { ui.rn = Number(b.dataset.n); renderReport(); } };
+function renderReport() {
+  if (curTab !== 'laporan') return;
+  const all = ledger(), today = F.dateStr(), ym = ui.rm, ins = R.insights(all, ym, today);
+  $('rp-month').textContent = ymLabel(ym);
+  $('rp-stamp').textContent = `Ruang Bajet · ${ymLabel(ym)} · ${t('rep.generated')} ${fmtDate(new Date())}`;
+  $('rp-range').innerHTML = [6, 12].map(n => `<button type="button" role="radio" data-n="${n}" aria-checked="${ui.rn === n}">${esc(t(`rep.m${n}`))}</button>`).join('');
+  $('rp-sum').innerHTML = [['rep.income', fmt(ins.incomeSen)], ['rep.expense', fmt(ins.expenseSen)], ['rep.rate', ins.savingsRate === null ? '—' : `${Math.round(ins.savingsRate * 100)}%`]]
+    .map(([k, v]) => `<div><span class="label">${esc(t(k))}</span><strong>${esc(v)}</strong></div>`).join('');
+  $('rp-vs').textContent = ins.expenseChangePct === null ? (ins.savingsRate === null && !ins.count ? t('rep.noData') : t('rep.vsNA'))
+    : `${t('rep.vsPrev')}: ${Math.abs(Math.round(ins.expenseChangePct * 100))}% ${t(ins.expenseChangePct >= 0 ? 'rep.up' : 'rep.down')}`;
+  // trend
+  const tr = R.monthlyTrend(all, ym, ui.rn, today), max = Math.max(1, ...tr.map(x => Math.max(x.incomeSen, x.expenseSen)));
+  if (tr.every(x => !x.incomeSen && !x.expenseSen)) $('rp-trend').innerHTML = `<p class="muted">${esc(t('rep.noData'))}</p>`;
+  else {
+    const W = 360, H = 190, B = 26, T0 = 10, ph = H - B - T0, gw = (W - 12) / tr.length, bw = Math.max(4, Math.min(14, gw / 2 - 2));
+    $('rp-trend').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="trend-svg" role="img" aria-label="${esc(t('rep.trend'))}"><line x1="6" x2="${W - 6}" y1="${T0 + ph}" y2="${T0 + ph}" class="tg"/>${tr.map((x, i) => {
+      const gx = 6 + gw * i + gw / 2, hi = ph * x.incomeSen / max, he = ph * x.expenseSen / max;
+      return `<rect x="${gx - bw - 1}" y="${T0 + ph - hi}" width="${bw}" height="${hi}" rx="3" class="fb-in"><title>${esc(ymLabel(x.ym))} · ${esc(t('rep.income'))}: ${esc(fmt(x.incomeSen))}</title></rect><rect x="${gx + 1}" y="${T0 + ph - he}" width="${bw}" height="${he}" rx="3" class="fb-out"><title>${esc(ymLabel(x.ym))} · ${esc(t('rep.expense'))}: ${esc(fmt(x.expenseSen))}</title></rect>${ui.rn === 6 || i % 2 === 1 ? `<text x="${gx}" y="${H - 8}" text-anchor="middle" class="ta">${esc(x.ym.slice(5))}</text>` : ''}`;
+    }).join('')}</svg><div class="legend-inline"><span><i class="dot-in"></i>${esc(t('rep.income'))}</span><span><i class="dot-out"></i>${esc(t('rep.expense'))}</span></div>`;
+  }
+  // kategori
+  const cs = R.categoryShare(all, ym, today);
+  $('rp-cats').innerHTML = cs.length ? cs.map(c => `<div class="bud-row"><div class="bud-top"><b>${esc(catName('expense', c.cat))}</b><span>${fmt(c.sen)} · ${Math.round(c.share * 100)}%</span></div>${bar(c.share)}</div>`).join('') : `<p class="muted">${esc(t('rep.noData'))}</p>`;
+}
+$('rp-csv-m').onclick = () => { downloadText(R.toCSV(R.inMonth(ledger(), ui.rm)), `ruang-bajet-${ui.rm}.csv`, 'text/csv;charset=utf-8'); toast(t('rep.exported'), { kind: 'ok', ms: 2000 }); };
+$('rp-csv-a').onclick = () => { downloadText(R.toCSV(ledger()), `ruang-bajet-semua-${F.dateStr()}.csv`, 'text/csv;charset=utf-8'); toast(t('rep.exported'), { kind: 'ok', ms: 2000 }); };
+$('rp-json').onclick = () => guard(exportBackup().then(() => toast(t('rep.exported'), { kind: 'ok', ms: 2000 })));
+$('rp-print').onclick = () => window.print();
 
 // ---------- Permulaan ----------
 store.subscribe(type => (type === 'status' ? renderStatus() : render()));

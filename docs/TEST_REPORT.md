@@ -1,0 +1,4 @@
+# Laporan ujian (5.0.0-rc3)
+**Unit** (`node --test tests/*.test.mjs`): 25 lulus / 0 gagal — enjin kewangan (13), rancang (7), laporan + keselamatan id (5).
+**E2E Playwright** (Chromium, 393×852, cerah & gelap, Firebase disekat): tambah pendapatan/perbelanjaan/pindahan/bayaran balik, validasi jumlah sifar, cari, edit, padam, Safe-to-Spend, baki tunai; bajet (melebihi had); bil tanda bayar/batal/bayar semula = 1 rekod; sandaran memuatkan lejar; matlamat (tarik > simpanan ditolak), hutang (bayar → 1 rekod, batal → dipadam), langganan (bayar sekali, tarikh maju), kalendar; laporan (kadar simpanan, bulan kosong tanpa peratus rekaan, CSV neutralisasi formula); set semula/gate (t2). Tiada ralat konsol.
+**Belum diuji**: iPhone/Safari sebenar; lebar 375/430/768/1024/1440; luar talian/SW penuh; sync Firebase sebenar untuk lejar & rancang; migrasi daripada DB v1 sebenar; kebolehcapaian (pembaca skrin); prestasi dengan data besar; PDF hanya melalui dialog cetak penyemak imbas.

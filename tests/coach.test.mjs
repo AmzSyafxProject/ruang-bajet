@@ -19,7 +19,7 @@ test('coach only simulates discretionary categories; excludes essential spending
 });
 test('optional native AI uses only provided aggregate facts and releases session',async()=>{
   let disposed=false;
-  const model={availability:async()=> 'available',create:async()=>({prompt:async p=>{assert.match(p,/dailyCapRm/);return 'Test summary';},destroy:()=>{disposed=true;}})};
-  assert.equal(await localAiSummary(model,{dailyCapRm:10},'en'),'Test summary');assert.equal(disposed,true);
+  const model={availability:async()=> 'available',create:async()=>({prompt:async p=>{assert.match(p,/dailyCapRm/);return 'Test summary; check records.';},destroy:()=>{disposed=true;}})};
+  assert.equal(await localAiSummary(model,{dailyCapRm:10},'en'),'Test summary. check records.');assert.equal(disposed,true);
   await assert.rejects(()=>localAiSummary({availability:async()=> 'unavailable'}, {}, 'ms'));
 });

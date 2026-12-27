@@ -91,3 +91,8 @@ Hari gaji dan amaun pilihan disimpan sebagai jadual (bukan transaksi). Rekod gaj
 - Rekod lama tanpa jenis dianggap tetap; data lama yang tiada sejarah templat kekal anggaran berasaskan angka tersedia, bukan sejarah yang dibina semula.
 - Pembantu Bajet: had belanja hingga gaji berdasarkan tunai yang direkod selepas komitmen dan dana, termasuk bil awal bulan berikutnya jika relevan; simulasi pengurangan 10/20/30% pada kategori belanja pilihan, semakan bil, kategori terbesar dan had bajet.
 - Analisis matematik berjalan secara setempat dan percuma pada semua pelayar; pilihan ringkasan generatif menggunakan Prompt API model peranti jika pelayar/bahasa serasi (tiada kunci API atau penghantaran rekod kepada servis AI luar). Model sebenar tidak diuji dalam QA pelayar ini; model tidak serasi kekal dengan ringkasan analitik. Rujukan: https://developer.chrome.com/docs/ai/prompt-api
+
+## v5.0.0-rc8 — Bahasa dan salinan paparan
+- Teks antaramuka BM dan English diselaraskan dengan istilah kewangan yang ringkas dan profesional.
+- Semua teks terjemahan bebas daripada tanda semikolon. Ringkasan AI turut ditapis untuk mengelakkannya.
+- Tiada perubahan kepada formula, rekod kewangan, atau skema storan.

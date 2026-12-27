@@ -96,3 +96,8 @@ Hari gaji dan amaun pilihan disimpan sebagai jadual (bukan transaksi). Rekod gaj
 - Teks antaramuka BM dan English diselaraskan dengan istilah kewangan yang ringkas dan profesional.
 - Semua teks terjemahan bebas daripada tanda semikolon. Ringkasan AI turut ditapis untuk mengelakkannya.
 - Tiada perubahan kepada formula, rekod kewangan, atau skema storan.
+
+## v5.0.0-rc9 — Identiti visual Ruang Bajet
+- Monogram RB berwarna putih dan mint pada latar navy. Logo vektor digunakan pada skrin log masuk, splash dan menu.
+- Ikon skrin utama iOS 180×180, ikon PWA 192×192 dan 512×512 serta favicon diperbaharui. PNG pemasangan mempunyai latar penuh supaya tidak terpotong oleh bentuk ikon sistem.
+- URL aset dan cache aplikasi dikemas kini. ID PWA, nama, skop dan rekod kewangan dikekalkan. Ikon shortcut sedia ada mungkin masih dicache oleh sistem.

@@ -998,3 +998,6 @@ html,body{overflow-x:hidden}
   .appbar-in{gap:8px}
   .page-title{font-size:clamp(1.05rem,4.6vw,1.42rem)}
 }
+
+/* RC9 brand mark: the system masks installation icons, the app rounds its own logo. */
+#splash img,.gate-logo,.drawer-brand .brand-logo{border-radius:22%}

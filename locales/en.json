@@ -980,6 +980,13 @@
   "routineLink": "Travel costs",
   "backupLink": "History and backups",
   "quickBills": "Bills",
-  "hubBills": "Bills"
+  "hubBills": "Bills",
+  "prefill": "Fill from code",
+  "prefillLabel": "Private balance code",
+  "prefillApply": "Fill automatically",
+  "prefillInvalid": "Invalid code. Check and try again.",
+  "prefillReady": "Balances filled. Review them and select Save new balances.",
+  "prefillHint": "This code only fills the form. Nothing changes until you save.",
+  "syncCheck": "Make sure you are using the same account as your existing commitments."
  }
 }

@@ -1132,3 +1132,14 @@ html[data-theme=dark] .bank-account[data-bank=bank] .bank-account-numbers>div:la
  #home-bank-slot .bank-account-numbers strong{font-size:.96rem}
 }
 @media(min-width:1024px){.menu-btn{display:grid}.drawer{display:block}.app-nav .nav-label{font-size:.91rem}.app-nav a[aria-current=page]{background:var(--sage-soft)}}
+
+/* Native iOS form controls must stay inside the dialog. */
+#dialog-body label{min-width:0}
+#dialog-body input,#dialog-body select{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;box-sizing:border-box}
+#dialog-body #bank-month{appearance:auto;min-height:48px}
+.bank-prefill{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.bank-prefill summary{font-size:.82rem;font-weight:700;color:var(--accent-text);cursor:pointer}
+.bank-prefill label{margin-top:10px}
+.bank-prefill button{margin-top:8px;width:100%}
+.bank-prefill .fine{margin-top:7px}
+.bank-prefill-status{padding:10px;background:var(--sage-soft);color:var(--accent-text);border-radius:11px}

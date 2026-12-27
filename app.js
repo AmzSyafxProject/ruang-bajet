@@ -1,15 +1,15 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js';
-import * as sync from './js/sync.js';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js';
-import * as F from './js/finance.js';
-import * as P from './js/plans.js';
-import * as R from './js/reports.js';
-import * as C from './js/coach.js';
-import * as S from './js/student.js';
-import * as A from './js/accounts.js';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
+import * as store from './js/store.js?v=5.0.0-rc13';
+import * as sync from './js/sync.js?v=5.0.0-rc13';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc13';
+import * as F from './js/finance.js?v=5.0.0-rc13';
+import * as P from './js/plans.js?v=5.0.0-rc13';
+import * as R from './js/reports.js?v=5.0.0-rc13';
+import * as C from './js/coach.js?v=5.0.0-rc13';
+import * as S from './js/student.js?v=5.0.0-rc13';
+import * as A from './js/accounts.js?v=5.0.0-rc13';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc13';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc13';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -625,7 +625,7 @@ $('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 // ---------- Halaman log masuk (gate) ----------
 const gateEl = $('gate');
 function showGate() { gateEl.hidden = false; document.body.classList.add('gate-open'); }
-function hideGate() { gateEl.hidden = true; document.body.classList.remove('gate-open'); }
+function hideGate() { gateEl.hidden = true; document.body.classList.remove('gate-open'); queueMicrotask(openQueuedBankSetup); }
 const gateDo = fn => async () => {
   const email = $('g-email').value.trim(), pw = $('g-pass').value, err = $('gate-err');
   err.hidden = true;
@@ -777,7 +777,7 @@ function showTab(tab) {
   nav.addEventListener('dragstart', e => e.preventDefault());
 })();
 document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { location.hash = b.dataset.go; }; });
-addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+addEventListener('hashchange', () => { if(takeBankSetupHash()){openQueuedBankSetup();return;} showTab(location.hash.slice(1)); });
 addEventListener('resize', moveIndicator);
 if (document.fonts?.ready) document.fonts.ready.then(moveIndicator);
 // Papan kekunci mobile: sorok nav supaya tidak menutup medan (tidak mengubah susun atur).
@@ -1068,19 +1068,47 @@ $('quick-expense').onclick=()=>openTx(null,'expense');
 $('quick-income').onclick=()=>openTx(null,'income');
 $('quick-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';};
 $('bank-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';const v=accountPlan();if(v&&v.allocation.ryt>v.balances.ryt)$('tx-amount').value=String((v.allocation.ryt-v.balances.ryt)/100);};
+let queuedBankSetup=null;
+function takeBankSetupHash(){
+  if(!location.hash.startsWith('#setup='))return false;
+  const raw=location.hash.slice(7);
+  try{queuedBankSetup=A.parseBalanceCode(decodeURIComponent(raw));}catch{queuedBankSetup=null;}
+  history.replaceState(null,'',location.pathname+location.search+'#akaun');
+  if(!queuedBankSetup)toast(t('bank.prefillInvalid'),{kind:'error'});
+  return true;
+}
+function openQueuedBankSetup(){
+  if(!queuedBankSetup||!store.state.ready||dialogResolve||!gateEl.hidden)return;
+  showTab('akaun');$('bank-edit').click();
+}
+function fillBankSetup(fields){
+  if(!$('bank-month').querySelector('option[value="'+fields.month+'"]')){
+    const opt=document.createElement('option');opt.value=fields.month;opt.textContent=ymLabel(fields.month);$('bank-month').append(opt);
+  }
+  $('bank-month').value=fields.month;$('bank-allowance-input').value=(fields.allowanceSen/100).toFixed(2);
+  for(const k of A.BANKS)$('bank-in-'+k).value=(fields.opening[k]/100).toFixed(2);
+  $('bank-error').hidden=true;$('bank-prefill-status').textContent=t('bank.prefillReady');$('bank-prefill-status').hidden=false;
+}
 $('bank-edit').onclick=async()=>{
   if(dialogResolve)return;
-  const v=accountPlan(),today=F.dateStr(),current=F.monthKey(today);
-  const month=v?.plan.month||(+today.slice(8)>=F.daysInMonth(current)-6?F.shiftMonth(current,1):current);
+  const v=accountPlan(),today=F.dateStr(),current=F.monthKey(today),prefill=queuedBankSetup;
+  queuedBankSetup=null;
+  const month=prefill?.month||v?.plan.month||(+today.slice(8)>=F.daysInMonth(current)-6?F.shiftMonth(current,1):current);
+  const months=[...new Set([month,...Array.from({length:25},(_,i)=>F.shiftMonth(current,i-12))])].sort();
+  const options=months.map(m=>'<option value="'+esc(m)+'" '+(m===month?'selected':'')+'>'+esc(ymLabel(m))+'</option>').join('');
   const field=(id,label,value)=>'<label>'+esc(label)+'<input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" value="'+esc(value)+'"></label>';
+  const codeUI='<details class="bank-prefill"><summary>'+esc(t('bank.prefill'))+'</summary><label>'+esc(t('bank.prefillLabel'))+'<input id="bank-prefill-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="150"></label><button type="button" id="bank-use-code" class="secondary-btn">'+esc(t('bank.prefillApply'))+'</button><p class="fine">'+esc(t('bank.prefillHint'))+'</p></details><p id="bank-prefill-status" class="fine bank-prefill-status" role="status" hidden></p>';
   let fields;
-  const ok=await ask({title:t('bank.start'),eyebrow:t('bank.title'),body:'<label>'+esc(t('bank.month'))+'<input type="month" id="bank-month" value="'+esc(month)+'"></label>'+field('bank-allowance-input',t('bank.allowanceField'),v?.plan.allowanceSen?String(v.plan.allowanceSen/100):'')+'<p class="fine">'+esc(t('bank.balanceField'))+'</p>'+A.BANKS.map(k=>field('bank-in-'+k,t('bank.'+bankTitles[k]),v?String(Math.max(0,v.balances[k])/100):k==='bank'?'':'0')).join('')+'<p class="fine">'+esc(t('bank.resetNote'))+'</p><p class="form-error" id="bank-error" role="alert" hidden></p>',actions:[{label:t('common.cancel'),value:false},{label:t('bank.confirm'),value:true,kind:'add-btn'}],validate(yes){
+  const pending=ask({title:t('bank.start'),eyebrow:t('bank.title'),body:'<label>'+esc(t('bank.month'))+'<select id="bank-month">'+options+'</select></label>'+field('bank-allowance-input',t('bank.allowanceField'),v?.plan.allowanceSen?String(v.plan.allowanceSen/100):'')+'<p class="fine">'+esc(t('bank.balanceField'))+'</p>'+A.BANKS.map(k=>field('bank-in-'+k,t('bank.'+bankTitles[k]),v?String(Math.max(0,v.balances[k])/100):k==='bank'?'':'0')).join('')+codeUI+'<p class="fine">'+esc(t('bank.syncCheck'))+' '+esc(t('bank.resetNote'))+'</p><p class="form-error" id="bank-error" role="alert" hidden></p>',actions:[{label:t('common.cancel'),value:false},{label:t('bank.confirm'),value:true,kind:'add-btn'}],validate(yes){
     if(!yes)return true;
     const opening=Object.fromEntries(A.BANKS.map(k=>[k,F.parseBillAmount($('bank-in-'+k).value)]));
     const allowanceSen=F.parseBillAmount($('bank-allowance-input').value||'0'),m=$('bank-month').value;
     if(allowanceSen===null||!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||Object.values(opening).some(x=>x===null)){$('bank-error').hidden=false;$('bank-error').textContent=t('bank.invalid');return false;}
     fields={month:m,allowanceSen,opening};return true;
   }});
+  $('bank-use-code').onclick=()=>{const p=A.parseBalanceCode($('bank-prefill-code').value);if(!p){$('bank-error').hidden=false;$('bank-error').textContent=t('bank.prefillInvalid');return;}fillBankSetup(p);$('bank-prefill-code').value='';};
+  if(prefill)fillBankSetup(prefill);
+  const ok=await pending;
   if(ok)try{await store.resetBankBalances(fields);ui.dm=fields.month;render();toast(t('bank.success'),{kind:'ok'});}catch(e){fail(e);}
 };
 function renderDash(list) {
@@ -1500,6 +1528,7 @@ loadLang().catch(e => console.warn('[i18n]', e)).then(() => {
   document.body.classList.remove('is-loading');
   showBanner();
   if(bankPlan()?.month>THIS_YM())ui.dm=bankPlan().month;
+  takeBankSetupHash();
   showTab(location.hash.slice(1));
   render();
   setTimeout(() => $('splash')?.classList.add('hide'), 250);
@@ -1508,6 +1537,7 @@ loadLang().catch(e => console.warn('[i18n]', e)).then(() => {
   if (msg) { sessionStorage.removeItem('rb-reset-msg'); toast(t(msg === 'ok' ? 'reset.done' : 'reset.cloudFail'), { kind: msg === 'ok' ? 'ok' : 'error', ms: 9000 }); }
   if (prefGet('rb-acct') !== '1' && prefGet('rb-skip') !== '1') showGate();
   if (store.state.storageOk) sync.start();
+  if(gateEl.hidden)openQueuedBankSetup();
 });
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(e => console.warn('[sw]', e)));

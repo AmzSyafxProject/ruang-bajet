@@ -1,7 +1,7 @@
 // Balances are recorded, not read from a bank. The baseline excludes old cash
 // movements without deleting bills, transaction history or debt plans.
-import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js';
-import {normalizeStudentProfile,distribute} from './student.js';
+import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc13';
+import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc13';
 export const BANKS=['bank','maybank_savings','ryt'];
 const validSen=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
 export function normalizeBankPlan(p){
@@ -38,4 +38,16 @@ export function bankAllocation({plan,balances,bills,previousBills=[],profile,tod
   const allocation={bank:cash-food-savings,maybank_savings:savings,ryt:food};
   const required=commitments+targets.food+targets.transport+targets.essential+extra;
   return {ym,days,available,allocation,commitments,billReserve,targets,food,transport,essential,reserve,savings,buffer:room-savings,shortfall:Math.max(0,required-available),estimated,foodPerDay:Math.floor(food/days),previousDue:outstandingCommitments(previousBills)};
+}
+
+
+// Portable setup code carries only amounts and month. It does not authenticate,
+// access a bank or write any data. The user must confirm the populated form.
+export function parseBalanceCode(raw) {
+  if(typeof raw!=='string'||raw.length>150)return null;
+  const m=raw.trim().match(/^RB1:(\d{4}-(?:0[1-9]|1[0-2])):(\d{1,13}):(\d{1,13}):(\d{1,13}):(\d{1,13})$/);
+  if(!m)return null;
+  const [allowanceSen,bank,maybank_savings,ryt]=m.slice(2).map(Number);
+  if(![allowanceSen,bank,maybank_savings,ryt].every(validSen))return null;
+  return {month:m[1],allowanceSen,opening:{bank,maybank_savings,ryt}};
 }

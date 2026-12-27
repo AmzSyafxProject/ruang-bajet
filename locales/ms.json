@@ -980,6 +980,13 @@
   "routineLink": "Kos perjalanan",
   "backupLink": "Sejarah dan sandaran",
   "quickBills": "Bil",
-  "hubBills": "Bil"
+  "hubBills": "Bil",
+  "prefill": "Isi daripada kod",
+  "prefillLabel": "Kod baki peribadi",
+  "prefillApply": "Isi automatik",
+  "prefillInvalid": "Kod tidak sah. Semak dan cuba lagi.",
+  "prefillReady": "Maklumat diisi. Semak baki dan tekan Simpan baki baharu.",
+  "prefillHint": "Kod ini hanya mengisi borang. Tiada rekod diubah sehingga anda menyimpan.",
+  "syncCheck": "Pastikan anda menggunakan akaun yang sama dengan rekod komitmen sedia ada."
  }
 }

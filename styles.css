@@ -808,3 +808,99 @@ html,body{overflow-x:hidden}
 @media(min-width:768px){#actual-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:380px){.month-emblem{width:45px;height:45px}.month-emblem svg{width:29px;height:29px}.month-after{flex-wrap:wrap}.month-income .panel-head{flex-wrap:wrap}.income-row{padding:11px}.monthly-due li{gap:8px}}
 .due-symbol svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* RC6 — Payday plan: satu pandangan, tindakan seterusnya, dan butiran bila diperlukan. */
+#view-utama{max-width:1260px;margin-inline:auto}
+#view-utama>*+*{margin-top:14px}
+#view-utama .hero{padding:4px 0 0}
+#view-utama .hero .eyebrow{display:none}
+#view-utama .hero-title{font-size:clamp(1.6rem,4vw,2.4rem);letter-spacing:-.045em;margin:2px 0}
+#view-utama .greeting{color:var(--muted);font-size:.83rem}
+#view-utama .dash-month{padding:3px 5px;background:var(--surface);border:var(--card-edge);border-radius:14px;box-shadow:none}
+#view-utama .dash-month button{width:34px;height:34px}
+.payday-layout{display:grid;grid-template-columns:1fr;gap:12px}
+.payday-layout>article{min-width:0}
+.payday-card{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:13px;padding:20px;border-radius:23px;background:radial-gradient(ellipse at 92% 0%,#355c98 0,transparent 63%),linear-gradient(145deg,#172C53,#1B4867);color:#fff;box-shadow:0 10px 27px -18px #17325C}
+.payday-card:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;border:1px solid #ffffff1e;border-radius:50%;top:-125px;right:-80px;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06;pointer-events:none}
+.payday-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.payday-kicker{font-size:.7rem;font-weight:800;letter-spacing:.125em;color:#BDD5F6;margin:0 0 5px}
+#payday-heading{font-size:clamp(1.35rem,5.5vw,2.15rem);line-height:1.1;letter-spacing:-.04em;margin:0 0 7px;font-weight:800;overflow-wrap:anywhere}
+.payday-status{font-size:.76rem;line-height:1.2;border-radius:999px;color:#B4F7DE;background:#51D0B126;padding:4px 9px;display:inline-block;font-weight:750}
+.payday-status[data-late=true]{color:#FFD2B0;background:#F9A36326}
+.payday-edit,.payday-add{background:#FFFFFF16;border:1px solid #FFFFFF38;color:#fff;border-radius:12px;min-height:40px;font:700 .76rem var(--font);padding:8px 12px;cursor:pointer;text-align:center;flex-shrink:0}
+.payday-add{background:#B5F0DD;color:#12374B;border-color:transparent}
+.payday-figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0;border-top:1px solid #FFFFFF25;border-bottom:1px solid #FFFFFF25}
+.payday-figs>div{min-width:0;display:grid;gap:5px}
+.payday-figs>div+div{border-left:1px solid #FFFFFF25;padding-left:12px}
+.payday-figs span{font-size:.75rem;color:#D9E7F9;line-height:1.3}
+.payday-figs strong{font-size:clamp(1.1rem,3.7vw,1.5rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.payday-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.payday-foot .fine{font-size:.71rem;line-height:1.35;color:#D9E7F9;max-width:55%}
+.month-hero{background:var(--surface);color:var(--ink);border:1px solid var(--edge);box-shadow:none;border-radius:23px;padding:18px 20px;gap:11px}
+.month-hero h2{color:var(--muted);font-weight:650;font-size:.85rem}
+.month-kicker{color:var(--accent-text);font-size:.68rem;margin:0 0 4px}
+.month-big{font-size:clamp(1.65rem,6vw,2.45rem);color:var(--warn);margin-top:3px;line-height:1.1}
+.month-emblem{background:color-mix(in srgb,var(--warn) 11%,var(--surface));border:0;color:var(--warn);width:48px;height:48px;border-radius:15px}
+.month-emblem svg{width:31px;height:31px}
+.month-track{height:7px;background:var(--surface-2)}
+.month-track i{background:var(--positive)}
+.month-split{gap:8px}
+.month-split span,.month-after span{color:var(--muted);font-size:.73rem}
+.month-split b{font-size:1rem}
+.month-after{border-top:1px solid var(--line);padding-top:10px;gap:10px}
+.month-after strong{font-size:clamp(1.1rem,3vw,1.6rem);color:var(--positive)}
+.month-after strong[data-neg=true]{color:var(--danger)}
+.month-button{color:var(--accent-text);background:var(--sage-soft);border:1px solid var(--edge);min-height:38px;font-size:.76rem;padding:7px 11px}
+.pay-finances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.finance-tile{display:flex;align-items:flex-start;gap:10px;min-width:0;background:var(--surface);border:1px solid var(--edge);border-radius:18px;padding:13px 12px}
+.finance-tile>div{display:grid;gap:4px;flex:1;min-width:0}
+.finance-tile>div>span{color:var(--muted);font-size:.72rem;line-height:1.25;font-weight:650}
+.finance-tile strong{font-size:clamp(1rem,3.55vw,1.42rem);letter-spacing:-.026em;font-variant-numeric:tabular-nums;line-height:1.18;overflow-wrap:anywhere}
+.finance-tile strong[data-neg=true]{color:var(--danger)}
+.finance-tile small,.finance-tile button{font-size:.66rem;line-height:1.2;color:var(--muted)}
+.finance-tile button{color:var(--accent-text);padding:3px 0;min-height:27px}
+.finance-icon{width:33px;height:33px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;color:var(--accent-text);flex:none}
+.finance-icon svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cash-icon,.saving-icon{background:color-mix(in srgb,var(--positive) 15%,var(--surface));color:var(--positive)}
+.debt-icon{background:color-mix(in srgb,var(--danger) 14%,var(--surface));color:var(--danger)}
+#d-debt{color:var(--danger)}
+.priority-panel{padding:18px 16px;box-shadow:none}
+.priority-panel .panel-head{align-items:flex-start;gap:8px}
+.priority-kicker{font-size:.65rem;font-weight:800;letter-spacing:.11em;color:var(--accent-text);margin:0 0 4px}
+.priority-panel h2{font-size:1.23rem;letter-spacing:-.03em;line-height:1.13}
+.priority-panel .panel-head .fine{font-size:.75rem;margin-top:4px}
+.priority-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.priority-totals>div{border-radius:13px;padding:10px 12px;display:grid;gap:4px;background:var(--surface-2)}
+.priority-totals>div:only-of-type,.priority-totals>div:has(+[hidden]){grid-column:1/-1}
+.priority-totals span{font-size:.73rem;line-height:1.2}
+.priority-totals strong{font-size:1.1rem;font-weight:800}
+.priority-urgent{color:var(--danger)!important;background:color-mix(in srgb,var(--danger) 9%,var(--surface))!important}
+.priority-totals .priority-before{color:var(--warn)!important;background:color-mix(in srgb,var(--warn) 11%,var(--surface))!important}
+.priority-list li{padding:11px 0;gap:9px}
+.priority-order{width:33px;height:33px;display:grid;place-items:center;border-radius:10px;font-weight:800;font-size:.78rem;background:var(--surface-2);color:var(--accent-text);flex:none}
+.priority-late .priority-order,.priority-today .priority-order{background:color-mix(in srgb,var(--danger) 14%,var(--surface));color:var(--danger)}
+.priority-before .priority-order{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}
+.priority-tag{display:inline-block;font-size:.65rem;padding:2px 5px;margin-left:3px;border-radius:6px;background:var(--surface-2);color:var(--muted);line-height:1.2}
+.priority-late .priority-tag,.priority-today .priority-tag{color:var(--danger);background:color-mix(in srgb,var(--danger) 11%,var(--surface))}
+.priority-list .due-info b{font-size:.85rem}.priority-list .due-info small{font-size:.7rem;line-height:1.4}
+.priority-amount{display:grid;justify-items:end;gap:4px;flex:none;max-width:44%}.priority-amount strong{font-size:.94rem;overflow-wrap:anywhere}
+.priority-paid{border:1px solid var(--edge);border-radius:9px;background:var(--sage-soft);color:var(--accent-text);font:700 .7rem var(--font);min-height:36px;padding:5px 8px;cursor:pointer}
+.priority-panel>.fine{font-size:.7rem;margin-top:6px}
+#actual-grid.period-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#actual-grid.period-grid .metric{padding:12px 10px;box-shadow:none;border-radius:14px}
+#actual-grid.period-grid .metric strong{font-size:clamp(.88rem,2.9vw,1.2rem)}
+#actual-grid.period-grid .label,#actual-grid.period-grid .metric-note{font-size:.66rem;line-height:1.2}
+.detail-fold{background:var(--surface);border:var(--card-edge);border-radius:15px;padding:13px;font-size:.85rem}
+.detail-fold summary{font-weight:700;cursor:pointer;padding:7px 4px}
+.detail-fold #sts{margin-top:10px}
+@media(min-width:850px){.payday-layout{grid-template-columns:1.12fr 1fr;align-items:stretch}.payday-card,.month-hero{padding:24px;align-content:space-between}.pay-finances{grid-template-columns:repeat(4,minmax(0,1fr))}.finance-tile{padding:15px}.priority-panel{padding:20px 24px}}
+@media(max-width:380px){.finance-tile{padding:11px 9px;gap:7px}.finance-icon{width:29px;height:29px}.finance-icon svg{width:17px;height:17px}.finance-tile strong{font-size:.98rem}.payday-foot .fine{max-width:52%}.priority-totals{grid-template-columns:1fr 1fr}.priority-list .due-info small{display:flex;flex-wrap:wrap;gap:3px}.priority-tag{margin:0}}
+@media(hover:hover){.finance-tile:hover,.priority-panel:hover{transform:none;box-shadow:none}}
+.first-bill{background:color-mix(in srgb,var(--warn) 9%,var(--surface));color:var(--ink);display:flex;align-items:center;gap:9px;text-align:left;padding:9px 10px;border:1px solid color-mix(in srgb,var(--warn) 17%,var(--edge));border-radius:13px;font:inherit;cursor:pointer;width:100%;min-width:0}
+.first-bill-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:9px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
+.first-bill-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.first-bill>span:nth-child(2){min-width:0;flex:1;display:grid;gap:2px}
+.first-bill small{color:var(--warn);font-size:.65rem;font-weight:700;line-height:1.2}
+.first-bill b{font-size:.83rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.first-bill strong{font-size:.87rem;color:var(--warn);white-space:nowrap}
+.priority-panel{scroll-margin-top:90px}

@@ -768,23 +768,87 @@ const catName = (kind, c) => (kind === 'income' ? tr(`src.${c}`, c) : tr(`lc.${c
 const KIND_ICON = { income: '↑', expense: '↓', transfer: '⇄', refund: '↺', adjustment: '±' };
 const signed = x => (x.kind === 'income' || x.kind === 'refund' || (x.kind === 'adjustment' && x.sign > 0) ? '+' : x.kind === 'transfer' ? '' : '−');
 const ledger = () => store.liveLedger();
-const monthStep = (key, el, d) => { ui[key] = F.shiftMonth(ui[key], d); render(); };
+const monthStep = (key, el, d) => { ui[key] = F.shiftMonth(ui[key], d); if(key==='dm')expandedBills=false; render(); };
 [['dm', 'dm'], ['tm', 'tx'], ['bm', 'bud']].forEach(([key, p]) => { $(`${p}-prev`).onclick = () => monthStep(key, null, -1); $(`${p}-next`).onclick = () => monthStep(key, null, 1); });
 
-let renderedMonth = THIS_YM();
+let renderedMonth = THIS_YM(), renderedDay = F.dateStr();
 function checkMonth() {
   const next = THIS_YM();
-  if (next === renderedMonth) return;
+  const day = F.dateStr();
+  if (next === renderedMonth && day === renderedDay) return;
+  renderedDay = day;
   for (const k of ['dm','tm','bm','cm','rm']) if (ui[k] === renderedMonth) ui[k] = next;
   renderedMonth = next; render();
 }
 setInterval(checkMonth, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkMonth(); });
 $('d-add-income').onclick = () => openTx(null, 'income');
+let expandedBills = false, priorityBusy = false;
+$('payday-edit').onclick = async () => {
+  const p = store.getSetting('payday') || {};
+  const ok = await ask({title:t('pay.editTitle'),eyebrow:t('pay.title'),body:`<div class="field-grid"><label>${esc(t('pay.dayField'))}<input id="payday-day" type="number" inputmode="numeric" min="1" max="31" step="1" value="${esc(p.day || '')}"></label><label>${esc(t('pay.amountField'))}<input id="payday-amount" type="number" inputmode="decimal" min="0" step=".01" value="${esc(senToInput(p.amountSen))}"></label></div><p class="fine">${esc(t('pay.editHint'))}</p>`,actions:[{label:t('common.cancel'),value:false},{label:t('common.save'),kind:'add-btn',value:true}]});
+  if (!ok) return;
+  const raw=$('payday-day').value.trim(), day=raw===''?0:Number(raw), amount=Number($('payday-amount').value || 0);
+  if (!Number.isInteger(day)||day<0||day>31||!Number.isFinite(amount)||amount<0||amount>1e10) return toast(t('pay.invalid'),{kind:'error'});
+  try { await store.setSetting('payday',{day,amountSen:toSen(amount)}); toast(t('toast.figSaved'),{kind:'ok'}); } catch(e){fail(e);}
+};
+$('salary-add').onclick = () => {
+  const today=F.dateStr(), expected=ledger().filter(x=>x.kind==='income'&&x.category==='gaji'&&(x.status==='expected'||x.date>today)&&x.date>=THIS_YM()+'-01').sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(expected){openTx(expected.id);$('tx-status').value='received';$('tx-date').value=today;}
+  else {openTx(null,'income');setTxKind('income','gaji');}
+};
+$('d-debt-link').onclick = () => {ui.pt='debts'; location.hash='rancang'; renderPlan();};
+$('d-goal-link').onclick = () => {ui.pt='goals'; location.hash='rancang'; renderPlan();};
+$('first-bill').onclick=()=>document.querySelector('.priority-panel').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth',block:'start'});
+$('priority-toggle').onclick=()=>{expandedBills=!expandedBills;renderDash(store.monthlyExpenses(ui.dm,true));};
+$('monthly-due').onclick=async e=>{
+  const b=e.target.closest('button[data-priority-id]');
+  if(!b||priorityBusy||ui.dm!==THIS_YM())return;
+  const rec=store.state.expenses.get(b.dataset.priorityId);
+  if(!rec||rec.deleted||F.billPaidInMonth(rec,[...store.state.ledger.values()],THIS_YM()))return;
+  // Confirm explicit recording; no actual bank transfer is initiated.
+  priorityBusy=true;
+  try {
+    const ok=await ask({title:t('pay.markTitle'),body:`<p>${esc(rec.name)} · <b>${fmt(rec.amountSen)}</b></p><p class="fine">${esc(t('pay.markNote'))}</p>`,actions:[{label:t('common.cancel'),value:false},{label:t('pay.mark'),kind:'add-btn',value:true}]});
+    if(!ok)return;
+    if(ui.dm!==THIS_YM())return;
+    const period=THIS_YM(); await store.setBillPaid(rec.id,true,period);
+    toast(t('pay.marked'),{kind:'ok',action:{label:t('common.undo'),fn:()=>guard(store.setBillPaid(rec.id,false,period))}});
+  }catch(x){fail(x);}finally{priorityBusy=false;}
+};
+function renderPayday(all,list,ym,today,current){
+  const p=F.paydayInfo(all,store.getSetting('payday'),today);
+  const dateLabel=p.date?new Intl.DateTimeFormat(getLang()==='ms'?'ms-MY':'en-MY',{day:'numeric',month:'long',...(p.date.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})}).format(new Date(p.date+'T00:00:00')):t('pay.noDate');
+  $('payday-heading').textContent=dateLabel;
+  $('payday-status').textContent=p.days===null?t('pay.setDate'):p.days<0?t('pay.late',{n:-p.days}):p.days===0?t('pay.today'):t('pay.days',{n:p.days});
+  $('payday-status').dataset.late=String(p.days<0);
+  $('payday-expected').textContent=p.amountSen===null?'—':fmt(p.amountSen);
+  $('payday-received').textContent=fmt(p.receivedSen);
+  $('payday-source').textContent=t(p.source==='ledger'?'pay.sourceLedger':p.source==='schedule'?'pay.sourcePlan':'pay.sourceNone');
+  $('payday-card').hidden=!current;
+  $('d-view-all').hidden=!current;
+  $('priority-totals').hidden=!current;
+  $('pay-finances').hidden=!current;
+  $('sts-fold').hidden=!current;
+  const pr=F.prioritizeBills(list,ym,today,current?p.date:'');
+  const first=pr.rows[0]; $('first-bill').hidden=!current||!first;
+  $('first-bill-name').textContent=first?.name||'—'; $('first-bill-amount').textContent=first?fmt(first.amountSen):'—';
+  $('priority-urgent').textContent=fmt(pr.overdueSen);
+  $('priority-before-card').hidden=pr.beforePaySen===null;
+  $('priority-before').textContent=pr.beforePaySen===null?'—':fmt(pr.beforePaySen);
+  const rows=expandedBills?pr.rows:pr.rows.slice(0,4);
+  const toggle=$('priority-toggle');toggle.hidden=pr.rows.length<=4;
+  toggle.textContent=expandedBills?t('pay.showLess'):t('pay.showMore',{n:pr.rows.length-4});
+  $('monthly-due').innerHTML=rows.length?rows.map((b,i)=>{
+    const tag=current?t('pay.'+(b.status==='late'?'lateBill':b.status)):b.date?t('pay.scheduled'):t('pay.undated');
+    const date=b.date?fmtDate(new Date(b.date+'T00:00:00')):t('pay.undated');
+    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${esc(date)} <span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid" data-priority-id="${esc(b.id)}" aria-label="${esc(t('pay.mark')+': '+b.name)}">${esc(t('pay.mark'))}</button>`:''}</div></li>`;
+  }).join(''):`<li class="muted">${esc(t('month.noBills'))}</li>`;
+}
 function renderDash(list) {
   const all = ledger(), today = F.dateStr(), ym = ui.dm;
   const current = ym === THIS_YM(), target = store.getSetting('targetSen'), plan = store.getSetting('incomeSen');
-  const mt = F.monthlyOverview(all, list, ym, today, store.getSetting('openingSen'), plan, target);
+  const mt = F.monthlyOverview(all, list, ym, today, store.getSetting('openingSen'), plan, target, store.getSetting('payday'));
   const cash = mt.cashSen, out = mt.outstandingSen, res = store.getSetting('reserve') || {};
   $('d-plan-income').textContent = fmt(plan);
   $('d-total-bills').textContent = fmt(mt.totalSen);
@@ -796,7 +860,12 @@ function renderDash(list) {
   $('d-after-label').textContent = t(current ? 'month.afterCash' : 'month.forecast');
   $('d-forecast').textContent = fmt(mt.forecastSen);
   $('d-after-target').textContent = fmt(mt.afterTargetSen);
-  $('d-goal-saved').textContent = fmt((P.normalizePlans(store.getSetting('plans')).goals).reduce((n,g) => n + P.goalSaved(g),0));
+  const plans=P.normalizePlans(store.getSetting('plans'));
+  $('d-goal-saved').textContent = fmt(plans.goals.reduce((n,g) => n + P.goalSaved({...g,entries:g.entries.filter(e=>e.date<=today)}),0));
+  const debtRows=plans.debts.map(d=>({ ...d, balance:P.debtRemaining({...d,payments:d.payments.filter(p=>p.date<=today)}) })).filter(d=>d.balance>0);
+  $('d-debt').textContent=fmt(debtRows.reduce((n,d)=>n+d.balance,0));
+  $('d-debt-note').textContent=t('pay.debtCount',{n:debtRows.length});
+  renderPayday(all,list,ym,today,current);
   $('d-current-note').hidden = current;
   document.querySelector('.legacy-details').hidden = !current;
   $('d-legacy-note').hidden = !mt.legacyPaidSen;
@@ -807,11 +876,10 @@ function renderDash(list) {
   $('d-cash-current').hidden = !current;
   $('d-goal-card').hidden = !current;
   $('commit-month').textContent = ymLabel(THIS_YM());
-  const due = list.filter(b => !b.paid).sort((a,b) => (a.dueDay ?? 99) - (b.dueDay ?? 99));
-  $('monthly-due').innerHTML = due.length ? due.map(b => `<li><span class="due-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span><div class="due-info"><b>${esc(b.name)}</b><small>${esc(b.dueDay ? t('card.dueDay',{d:Math.min(b.dueDay,F.daysInMonth(ym))}) : t('routine.noDay'))}</small></div><strong>${fmt(b.amountSen)}</strong></li>`).join('') : `<li class="muted">${esc(t('month.noBills'))}</li>`;
   const planned = res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
   const s = F.safeToSpend({ cashSen: cash, outstandingSen: out, plannedSavingsSen: planned, reservedSen: extra });
   $('dm-label').textContent = ymLabel(ym);
+  $('d-available').textContent=fmt(s.safeSen); $('d-available').dataset.neg=String(s.safeSen<0);
   $('sts-fig').textContent = fmt(s.safeSen);
   $('sts-fig').dataset.neg = String(s.safeSen < 0);
   $('sts-cash').textContent = fmt(s.cashSen); $('sts-out').textContent = fmt(s.outstandingSen);

@@ -117,3 +117,28 @@ test('ringkasan belanja bulanan: income target bukan duit diterima, bil dibayar 
 test('baki pembukaan besar tidak overflow integer 32-bit', () => {
   assert.equal(F.cashBalance([],3_000_000_000,TODAY),3_000_000_000);
 });
+
+test('payday: explicit expected salary beats recurring date; expected is not received cash',()=>{
+  const txs=[T({kind:'income',category:'gaji',status:'received',amountSen:160000,date:'2026-12-01'},1),T({kind:'income',category:'gaji',status:'expected',amountSen:190000,date:'2026-12-28'},2)];
+  const p=F.paydayInfo(txs,{day:25,amountSen:180000},'2026-12-27');
+  assert.deepEqual(p,{date:'2026-12-28',source:'ledger',amountSen:190000,days:1,receivedSen:160000});
+  assert.equal(F.cashBalance(txs,0,'2026-12-27'),160000);
+  assert.equal(F.paydayInfo([],{day:31,amountSen:100000},'2027-02-10').date,'2027-02-28');
+  assert.equal(F.paydayInfo([],{day:25},'2026-12-27').date,'2027-01-25');
+  assert.equal(F.paydayInfo([],{day:0},'2026-12-27').date,'');
+  assert.equal(F.paydayInfo(txs.slice(0,1),{day:25},'2026-12-15').date,'2027-01-25');
+});
+test('priority: overdue/today first, then by payday, later, undated; paid excluded',()=>{
+  const rows=[{id:'a',dueDay:28,amountSen:5000},{id:'b',dueDay:1,amountSen:10000},{id:'c',dueDay:27,amountSen:3000},{id:'d',dueDay:31,amountSen:4000},{id:'e',amountSen:9000},{id:'f',dueDay:15,paid:true,amountSen:50000}];
+  const p=F.prioritizeBills(rows,'2026-12','2026-12-27','2026-12-28');
+  assert.deepEqual(p.rows.map(x=>[x.id,x.status]),[['b','late'],['c','today'],['a','before'],['d','later'],['e','undated']]);
+  assert.equal(p.overdueSen,13000);assert.equal(p.beforePaySen,18000);
+  assert.equal(F.prioritizeBills(rows,'2026-12','2026-12-27').beforePaySen,null);
+});
+test('anggaran gaji belum direkod masuk hanya dalam unjuran, bukan tunai sebenar',()=>{
+  const ss={day:30,amountSen:180000}, list=[{id:'a',paid:false,amountSen:60000}], today='2026-12-27';
+  const a=F.monthlyOverview([],list,'2026-12',today,0,0,0,ss);
+  assert.equal(a.forecastSen,120000);assert.equal(a.cashSen,0);assert.equal(a.afterCommitmentsSen,-60000);
+  const tx=[T({kind:'income',category:'gaji',status:'expected',amountSen:180000,date:'2026-12-30'},1)];
+  assert.equal(F.monthlyOverview(tx,list,'2026-12',today,0,0,0,ss).forecastSen,120000);
+});

@@ -142,3 +142,42 @@ test('anggaran gaji belum direkod masuk hanya dalam unjuran, bukan tunai sebenar
   const tx=[T({kind:'income',category:'gaji',status:'expected',amountSen:180000,date:'2026-12-30'},1)];
   assert.equal(F.monthlyOverview(tx,list,'2026-12',today,0,0,0,ss).forecastSen,120000);
 });
+
+test('variable: default estimate, separate monthly confirmation, paid ledger wins, next month resets',()=>{
+  const b={id:'electric',name:'Electric',mode:'variable',amountSen:10000,monthlyAmounts:{'2026-12':12500,'2027-01':8500},createdAt:'2026-11-01T12:00:00Z'};
+  assert.deepEqual(F.billTerms(b,'2026-11'),{ mode:'variable',estimateSen:10000,amountSen:10000,estimated:true });
+  assert.equal(F.commitmentsForMonth([b],[],'2026-12')[0].amountSen,12500);
+  assert.equal(F.commitmentsForMonth([b],[],'2027-01')[0].amountSen,8500);
+  assert.equal(F.commitmentsForMonth([b],[],'2027-02')[0].estimated,true);
+  const pay=T({kind:'expense',amountSen:12500,ref:'bill:electric:2026-12'});
+  const r=F.commitmentsForMonth([{...b,amountSen:20000}],[pay],'2026-12')[0];
+  assert.equal(r.paid,true);assert.equal(r.amountSen,12500);assert.equal(r.estimated,false);
+  assert.equal(F.commitmentsForMonth([b],[pay],'2027-01')[0].paid,false);
+});
+test('effective-dated type/estimate changes do not rewrite earlier months',()=>{
+  const b={id:'b',amountSen:9000,createdAt:'2026-10-01T12:00:00Z'};
+  const fields={mode:'variable',amountSen:11000};
+  const next={...b,...fields,revisions:F.reviseBill(b,fields,'2026-12'),monthlyAmounts:{'2026-12':13000}};
+  assert.equal(F.billTerms(next,'2026-11').mode,'fixed');
+  assert.equal(F.billTerms(next,'2026-11').amountSen,9000);
+  assert.equal(F.billTerms(next,'2026-12').amountSen,13000);
+  const fields2={mode:'fixed',amountSen:15000};
+  const final={...next,...fields2,revisions:F.reviseBill(next,fields2,'2027-01')};
+  assert.equal(F.billTerms(final,'2026-12').amountSen,13000);
+  assert.equal(F.billTerms(final,'2027-01').amountSen,15000);
+});
+test('zero confirmed and settled survives next month',()=>{
+  const b={id:'b',mode:'variable',amountSen:10000,monthlyAmounts:{'2026-12':0},zeroSettled:{'2026-12':true},createdAt:'2026-11-01T12:00:00Z'};
+  assert.equal(F.commitmentsForMonth([b],[],'2026-12')[0].paid,true);
+  assert.equal(F.commitmentsForMonth([b],[],'2026-12')[0].amountSen,0);
+  assert.equal(F.commitmentsForMonth([b],[],'2027-01')[0].estimated,true);
+});
+
+test('normalization preserves monthly overrides, template revisions and settled zero months',async()=>{
+  const {normalizeExpense}=await import('../js/utils.js');
+  const b=normalizeExpense({id:'b',name:'Bil',amountSen:10000,mode:'variable',monthlyAmounts:{'2026-12':12345,'2027-01':0,'2027-14':1,'2027-02':-2},zeroSettled:{'2027-01':true},revisions:{'2026-12':{mode:'variable',amountSen:10000}},createdAt:'2026-12-01T00:00:00Z'});
+  assert.deepEqual(b.monthlyAmounts,{'2026-12':12345,'2027-01':0});
+  assert.deepEqual(b.zeroSettled,{'2027-01':true});
+  assert.deepEqual(b.revisions,{'2026-12':{mode:'variable',amountSen:10000}});
+  assert.equal(normalizeExpense({id:'old',name:'Old',amountSen:1000}).mode,'fixed');
+});

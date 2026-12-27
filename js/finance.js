@@ -98,6 +98,7 @@ export function recordMonth(timestamp) {
   return Number.isNaN(d.getTime()) ? '' : monthKey(dateStr(d));
 }
 export function billPaidInMonth(bill, txs, ym) {
+  if (bill.zeroSettled?.[ym]) return true;
   const prefix = `bill:${bill.id}:`;
   const refs = txs.filter(x => x.kind === 'expense' && x.ref?.startsWith(prefix));
   const match = refs.filter(x => x.ref === prefix + ym);
@@ -106,13 +107,31 @@ export function billPaidInMonth(bill, txs, ym) {
   if (bill.paidMonth) return bill.paidMonth === ym && (!refs.length || bill.amountSen === 0);
   return !refs.length && bill.paid && recordMonth(bill.updatedAt) === ym;
 }
+export function billTerms(bill, ym) {
+  const revision = Object.keys(bill.revisions || {}).filter(k => k <= ym).sort().pop();
+  const terms = revision ? bill.revisions[revision] : bill;
+  const mode = terms.mode === 'variable' ? 'variable' : 'fixed';
+  const actual = bill.monthlyAmounts?.[ym];
+  const confirmed = mode === 'fixed' || Number.isSafeInteger(actual) && actual >= 0;
+  return { mode, estimateSen: terms.amountSen, amountSen: mode === 'variable' && confirmed ? actual : terms.amountSen, estimated: !confirmed };
+}
+// Preserve previous template amounts when a recurring amount or type is changed.
+export function reviseBill(bill, fields, ym) {
+  const revisions = {...bill.revisions};
+  const start = recordMonth(bill.createdAt) || ym;
+  if (!Object.keys(revisions).length && start < ym) revisions[start] = {mode:bill.mode === 'variable' ? 'variable' : 'fixed', amountSen:bill.amountSen};
+  revisions[ym] = {mode:fields.mode === 'variable' ? 'variable' : 'fixed', amountSen:fields.amountSen};
+  return revisions;
+}
 export function commitmentsForMonth(bills, txs, ym) {
   const result = [];
   for (const b of bills) {
     const payment = txs.find(x => x.kind === 'expense' && !x.deleted && x.ref === `bill:${b.id}:${ym}`);
     if (b.deleted && !payment) continue;
     if (recordMonth(b.createdAt) > ym && !payment) continue;
-    result.push({ ...b, paid: !!billPaidInMonth(b, txs, ym), amountSen: payment?.amountSen ?? b.amountSen });
+    const terms = billTerms(b, ym);
+    const paid = !!billPaidInMonth({...b, amountSen:terms.amountSen}, txs, ym);
+    result.push({ ...b, ...terms, paid, amountSen: payment?.amountSen ?? (b.zeroSettled?.[ym] ? 0 : terms.amountSen), estimated: !paid && terms.estimated });
   }
   // Import sandaran / pemadaman templat tidak sepatutnya menghilangkan sejarah bayaran.
   const ids = new Set(result.map(b => b.id));

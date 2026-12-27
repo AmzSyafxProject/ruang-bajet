@@ -1,6 +1,6 @@
 // Utiliti kecil yang dikongsi semua modul.
 import { t, moneyFmt, fmtDateTimeL } from './i18n.js';
-export const APP_VERSION = '5.0.0-rc6';
+export const APP_VERSION = '5.0.0-rc7';
 export const SCHEMA_VERSION = 3;
 
 // Wang disimpan sebagai integer sen supaya tiada ralat titik apung.
@@ -51,6 +51,17 @@ export function normalizeExpense(r) {
     updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : now(),
   };
   if (typeof r.paidMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.paidMonth)) out.paidMonth = r.paidMonth;
+  // Monthly overrides and effective-dated templates travel with the same expense
+  // record through IndexedDB, sync and backups. Legacy records default to fixed.
+  out.mode = r.mode === 'variable' ? 'variable' : 'fixed';
+  const validMonth = k => /^\d{4}-(0[1-9]|1[0-2])$/.test(k);
+  const validSen = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e12;
+  const amounts = Object.fromEntries(Object.entries(r.monthlyAmounts || {}).filter(([k,v]) => validMonth(k) && validSen(v)));
+  if (Object.keys(amounts).length) out.monthlyAmounts = amounts;
+  const zeroSettled = Object.fromEntries(Object.entries(r.zeroSettled || {}).filter(([k,v]) => validMonth(k) && v === true));
+  if (Object.keys(zeroSettled).length) out.zeroSettled = zeroSettled;
+  const revisions = Object.fromEntries(Object.entries(r.revisions || {}).filter(([k,v]) => validMonth(k) && v && validSen(v.amountSen) && ['fixed','variable'].includes(v.mode)).map(([k,v]) => [k, {amountSen:v.amountSen, mode:v.mode}]));
+  if (Object.keys(revisions).length) out.revisions = revisions;
   if (r.deleted) out.deleted = true;
   return out;
 }

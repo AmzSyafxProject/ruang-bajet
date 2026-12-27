@@ -5,6 +5,7 @@ import { exportBackup, parseBackup, downloadText } from './js/backup.js';
 import * as F from './js/finance.js';
 import * as P from './js/plans.js';
 import * as R from './js/reports.js';
+import * as C from './js/coach.js';
 import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
 import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
 
@@ -321,7 +322,7 @@ function renderExpenses(list) {
   const seen = ui.seen;
   $('expense-list').innerHTML = rows.map((e, i) => `<div class="expense-row${e.paid ? ' paid' : ''}${seen && !seen.has(e.id) ? ' row-new' : ''}${ui.pulse === e.id ? ' pulse' : ''}" style="--i:${Math.min(i, 12)}">
     <button type="button" class="tick-btn" data-act="tick" data-id="${esc(e.id)}" aria-pressed="${e.paid}" aria-label="${esc(e.paid ? t('commit.markUnpaid') : t('commit.markPaid'))}: ${esc(e.name)}">${e.paid ? '✓' : ''}</button>
-    <span class="expense-name">${esc(e.name)}</span><span class="expense-category">${esc(catLabel(e.category))}</span><span class="expense-amount">${fmt(e.amountSen)}</span>
+    <span class="expense-name">${esc(e.name)}</span><span class="expense-category">${esc(catLabel(e.category))} <span class="mode-badge ${e.mode==='variable'?'variable':'fixed'}">${esc(t(e.mode==='variable'?'variable.variable':'variable.fixed'))}</span></span><span class="expense-amount">${e.estimated?'≈ ':''}${fmt(e.amountSen)}${e.mode==='variable'&&!e.paid?`<button type="button" class="amount-edit" data-act="amount" data-id="${esc(e.id)}">${esc(t(e.estimated?'variable.confirm':'variable.editMonth'))}</button>`:''}</span>
     <span class="row-actions"><button type="button" data-act="edit" data-id="${esc(e.id)}" aria-label="${esc(t('commit.editAria', { name: e.name }))}">✎</button><button type="button" data-act="delete" data-id="${esc(e.id)}" aria-label="${esc(t('commit.deleteAria', { name: e.name }))}">×</button></span></div>`).join('');
   ui.seen = new Set(list.map(e => e.id));
 
@@ -335,11 +336,12 @@ function renderExpenses(list) {
     empty.innerHTML = `<p class="empty-title">${esc(t('commit.noMatchTitle'))}</p><p>${esc(t('commit.noMatchBody'))}</p><div class="btn-row"><button type="button" class="secondary-btn" data-act="clear">${esc(t('commit.clearFilters'))}</button></div>`;
   }
   const rt = $('receipt-total');
+  const approx=n=>(list.some(e=>e.estimated)?'≈ ':'')+fmt(n);
   rt.hidden = !list.length;
-  rt.innerHTML = `<div><dt>${esc(t('commit.totalLine', { n: list.length }))}</dt><dd>${fmt(total)}</dd></div>
+  rt.innerHTML = `<div><dt>${esc(t('commit.totalLine', { n: list.length }))}</dt><dd>${approx(total)}</dd></div>
     <div><dt>${esc(t('commit.paid'))}</dt><dd>${fmt(total - sum(unpaid))}</dd></div>
-    <div><dt>${esc(t('commit.unpaid'))}</dt><dd>${fmt(sum(unpaid))}</dd></div>
-    <div class="grand"><dt>${esc(t('commit.after'))}</dt><dd>${fmt(bal)}</dd></div>`;
+    <div><dt>${esc(t('commit.unpaid'))}</dt><dd>${approx(sum(unpaid))}</dd></div>
+    <div class="grand"><dt>${esc(t('commit.after'))}</dt><dd>${approx(bal)}</dd></div>`;
 }
 
 // ---------- Jadual (navigasi bulan) ----------
@@ -501,7 +503,14 @@ $('expense-empty').onclick = e => {
 function rowAction(b) {
   const id = b.dataset.id, rec = store.state.expenses.get(id);
   if (!rec) return;
-  if (b.dataset.act === 'tick') { ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900); guard(store.setBillPaid(id, !F.billPaidInMonth(rec, [...store.state.ledger.values()], F.monthKey(F.dateStr())))); }
+  if (b.dataset.act === 'amount') { editMonthAmount(id); return; }
+  if (b.dataset.act === 'tick') {
+    const row=store.monthlyExpenses().find(x=>x.id===id);
+    if(!row)return;
+    if(row.estimated){editMonthAmount(id);return;}
+    ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900);
+    guard(store.setBillPaid(id, !row.paid));
+  }
   if (b.dataset.act === 'edit') openModal(id);
   if (b.dataset.act === 'delete') store.deleteExpense(id).then(() => toast(t('commit.deleted', { name: rec.name }), { action: { label: t('common.undo'), fn: () => guard(store.restoreExpense(id)) } })).catch(fail);
 }
@@ -517,6 +526,21 @@ function fillCategorySelect() {
   if (cur) sel.value = cur;
 }
 function setupSelects() { /* <option data-i18n> sudah diterjemah oleh applyI18n */ }
+function updateModeForm(){
+  const variable=document.querySelector('input[name="bill-mode"]:checked')?.value==='variable';
+  $('expense-amount-label').textContent=t(variable?'variable.estimate':'form.amount');
+  $('bill-mode-hint').textContent=t(variable?'variable.templateNote':'variable.fixedNote');
+}
+document.querySelectorAll('input[name="bill-mode"]').forEach(el=>el.onchange=updateModeForm);
+async function editMonthAmount(id){
+  const ym=F.monthKey(F.dateStr()),row=store.monthlyExpenses(ym).find(x=>x.id===id);
+  if(!row||row.mode!=='variable'||row.paid)return;
+  const ok=await ask({title:t('variable.monthTitle'),eyebrow:ymLabel(ym),body:`<p><b>${esc(row.name)}</b></p><label>${esc(t('variable.actual'))}<input id="month-actual" type="number" inputmode="decimal" min="0" max="10000000000" step=".01" value="${row.estimated?'':row.amountSen/100}" placeholder="${row.estimateSen/100}"></label><p class="fine">${esc(t('variable.monthNote'))}</p>`,actions:[{label:t('common.cancel'),value:false},{label:t('common.save'),kind:'add-btn',value:true}]});
+  if(!ok)return;
+  const raw=$('month-actual')?.value.trim()||'',n=Number(raw);
+  if(!raw||!Number.isFinite(n)||n<0||n>1e10)return toast(t('form.errAmount'),{kind:'error'});
+  try{await store.setBillMonthAmount(id,ym,toSen(n));toast(t('variable.saved'),{kind:'ok'});}catch(e){fail(e);}
+}
 function openModal(id = null) {
   const rec = id ? store.state.expenses.get(id) : null;
   ui.editing = rec ? id : null;
@@ -526,6 +550,8 @@ function openModal(id = null) {
   const sel = $('expense-category'), cat = rec?.category ?? 'Lain-lain';
   if (![...sel.options].some(o => o.value === cat)) sel.add(new Option(catLabel(cat), cat));
   sel.value = cat;
+  document.querySelector(`input[name="bill-mode"][value="${rec?.mode==='variable'?'variable':'fixed'}"]`).checked=true;
+  updateModeForm();
   $('expense-amount').value = rec ? rec.amountSen / 100 : '';
   $('expense-dueday').value = rec?.dueDay ?? '';
   $('expense-error').hidden = true;
@@ -543,9 +569,9 @@ $('expense-form').onsubmit = async e => {
   const amountRaw = $('expense-amount').value.trim(), dueRaw = $('expense-dueday').value.trim();
   const amount = Number(amountRaw), due = dueRaw === '' ? null : Number(dueRaw);
   if (!name) return err(t('form.errName'));
-  if (amountRaw === '' || !Number.isFinite(amount) || amount < 0) return err(t('form.errAmount'));
+  if (amountRaw === '' || !Number.isFinite(amount) || amount < 0 || amount > 1e10) return err(t('form.errAmount'));
   if (due !== null && !(Number.isInteger(due) && due >= 1 && due <= 31)) return err(t('form.errDay'));
-  const fields = { name, category: $('expense-category').value, amountSen: toSen(amount), dueDay: due };
+  const fields = { name, category: $('expense-category').value, amountSen: toSen(amount), dueDay: due, mode:document.querySelector('input[name="bill-mode"]:checked').value };
   // Elak pendua (nama + kategori + jumlah sama) — termasuk bayaran berulang.
   const key = f => `${f.name.toLowerCase()}|${f.category}|${f.amountSen}`;
   if (store.liveExpenses().some(x => x.id !== ui.editing && key(x) === key(fields))) return err(t('form.errDup'));
@@ -804,8 +830,9 @@ $('priority-toggle').onclick=()=>{expandedBills=!expandedBills;renderDash(store.
 $('monthly-due').onclick=async e=>{
   const b=e.target.closest('button[data-priority-id]');
   if(!b||priorityBusy||ui.dm!==THIS_YM())return;
-  const rec=store.state.expenses.get(b.dataset.priorityId);
-  if(!rec||rec.deleted||F.billPaidInMonth(rec,[...store.state.ledger.values()],THIS_YM()))return;
+  const rec=store.monthlyExpenses(ui.dm).find(x=>x.id===b.dataset.priorityId);
+  if(!rec||rec.deleted||rec.paid)return;
+  if(rec.estimated){await editMonthAmount(rec.id);return;}
   // Confirm explicit recording; no actual bank transfer is initiated.
   priorityBusy=true;
   try {
@@ -834,34 +861,96 @@ function renderPayday(all,list,ym,today,current){
   $('sts-fold').hidden=!current;
   const pr=F.prioritizeBills(list,ym,today,current?p.date:'');
   const first=pr.rows[0]; $('first-bill').hidden=!current||!first;
-  $('first-bill-name').textContent=first?.name||'—'; $('first-bill-amount').textContent=first?fmt(first.amountSen):'—';
-  $('priority-urgent').textContent=fmt(pr.overdueSen);
+  $('first-bill-name').textContent=first?.name||'—'; $('first-bill-amount').textContent=first?(first.estimated?'≈ ':'')+fmt(first.amountSen):'—';
+  $('priority-urgent').textContent=(pr.rows.some(b=>b.estimated&&['late','today'].includes(b.status))?'≈ ':'')+fmt(pr.overdueSen);
   $('priority-before-card').hidden=pr.beforePaySen===null;
-  $('priority-before').textContent=pr.beforePaySen===null?'—':fmt(pr.beforePaySen);
+  $('priority-before').textContent=pr.beforePaySen===null?'—':(pr.rows.some(b=>b.estimated&&b.date&&b.date<=p.date)?'≈ ':'')+fmt(pr.beforePaySen);
   const rows=expandedBills?pr.rows:pr.rows.slice(0,4);
   const toggle=$('priority-toggle');toggle.hidden=pr.rows.length<=4;
   toggle.textContent=expandedBills?t('pay.showLess'):t('pay.showMore',{n:pr.rows.length-4});
   $('monthly-due').innerHTML=rows.length?rows.map((b,i)=>{
     const tag=current?t('pay.'+(b.status==='late'?'lateBill':b.status)):b.date?t('pay.scheduled'):t('pay.undated');
     const date=b.date?fmtDate(new Date(b.date+'T00:00:00')):t('pay.undated');
-    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${b.date?esc(date)+' ':''}<span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid" data-priority-id="${esc(b.id)}" aria-label="${esc(t('pay.mark')+': '+b.name)}">${esc(t('pay.mark'))}</button>`:''}</div></li>`;
+    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${b.date?esc(date)+' ':''}<span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${b.estimated?'≈ ':''}${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid${b.estimated?' estimate-action':''}" data-priority-id="${esc(b.id)}" aria-label="${esc(t(b.estimated?'variable.confirm':'pay.mark')+': '+b.name)}">${esc(t(b.estimated?'variable.confirm':'pay.mark'))}</button>`:''}</div></li>`;
   }).join(''):`<li class="muted">${esc(t('month.noBills'))}</li>`;
 }
+function renderBillVisual(list,current){
+  const fixed=list.filter(b=>b.mode!=='variable'),variable=list.filter(b=>b.mode==='variable'),pending=variable.filter(b=>b.estimated);
+  const fs=sum(fixed),vs=sum(variable),total=fs+vs,ratio=total?fs/total*100:0;
+  const chart=$('bill-visual');
+  chart.style.setProperty('--fixed-pct',ratio);
+  chart.style.setProperty('--variable-pct',total?100-ratio:0);
+  tween($('bill-ring-count'),list.length,n=>String(Math.round(n)));
+  tween($('bill-fixed-total'),fs);tween($('bill-variable-total'),vs,n=>(pending.length?'≈ ':'')+fmt(n));
+  $('variable-manage').hidden=!current;
+  $('bill-estimate-row').hidden=!pending.length;
+  $('bill-estimate-note').hidden=!pending.length;
+  $('bill-estimate-count').textContent=t('variable.pending',{n:pending.length});
+  $('bill-estimate-total').textContent='≈ '+fmt(sum(pending));
+  $('d-bills-left').closest('.month-hero').classList.toggle('has-estimates',!!pending.length);
+}
+let coachCut=10,coachFacts=null,coachSignature='',coachRunning=false;
+$('coach-cut').onclick=e=>{const b=e.target.closest('button[data-cut]');if(!b)return;coachCut=Number(b.dataset.cut);renderDash(store.monthlyExpenses(ui.dm,true));};
+function renderCoach(all,list,today,safe,current){
+  $('coach-panel').hidden=!current;
+  if(!current)return;
+  const p=F.paydayInfo(all,store.getSetting('payday'),today),next=p.date?F.monthKey(p.date):'';
+  const nextBills=next&&next!==THIS_YM()?store.monthlyExpenses(next,true):[];
+  const cashData=store.state.settings.has('openingSen')||all.some(x=>F.isActual(x,today)&&x.kind!=='transfer');
+  const v=C.budgetCoach({txs:all,bills:list,nextBills,today,payday:p,safeSen:safe.safeSen,budgets:store.getSetting('budgets'),cutPct:coachCut,hasCashData:cashData});
+  $('coach-daily').textContent=v.dailySen===null?'—':(v.estimates?'≈ ':'')+fmt(v.dailySen);
+  $('coach-daily-note').textContent=!cashData?t('coach.needCash'):v.dailySen===null?t('coach.needPay'):t('coach.dailyNote',{n:v.days});
+  const tips=[];
+  if(v.uncertain)tips.push(['!','coach.confirmBills',{n:v.uncertain}]);
+  if(v.urgentSen>0)tips.push(['!','coach.urgent',{amt:(v.estimates?'≈ ':'')+fmt(v.urgentSen)}]);
+  if(!cashData)tips.push(['+','coach.record',{}]);
+  else if(v.availableSen<0)tips.push(['!','coach.short',{amt:(v.estimates?'≈ ':'')+fmt(-v.availableSen)}]);
+  if(v.nextDueSen>0)tips.push(['+','coach.nextDue',{amt:(v.estimates?'≈ ':'')+fmt(v.nextDueSen)}]);
+  if(v.over)tips.push(['!','coach.over',{n:v.over}]);
+  if(v.top)tips.push(['•','coach.top',{cat:catName('expense',v.top[0]),amt:fmt(v.top[1])}]);
+  else tips.push(['+','coach.noSpending',{}]);
+  if(v.discretionarySen>0)tips.push(['✓','coach.review',{}]);
+  $('coach-tips').innerHTML=tips.map(([ic,k,p])=>`<li><i aria-hidden="true">${ic}</i><span>${esc(t(k,p))}</span></li>`).join('');
+  tween($('coach-saving'),v.possibleSen);
+  $('coach-saving-note').textContent=t('coach.base',{amt:fmt(v.discretionarySen)});
+  $('coach-bar').style.width=v.discretionarySen?v.cut+'%':'0%';
+  $('coach-cut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cut===coachCut)));
+  // Never give the model free-text categories or transaction details. The numeric summary is authoritative.
+  const facts={dailyCapRm:v.dailySen===null?null:v.dailySen/100,days:v.days,estimated:v.estimates,unconfirmedBills:v.uncertain,urgentRm:v.urgentSen/100,shortfallRm:cashData?Math.max(0,-v.availableSen)/100:null,discretionaryRm:v.discretionarySen/100,simulatedReductionRm:v.possibleSen/100,cutPercent:v.cut,budgetLimitsExceeded:v.over,hasCashData:cashData};
+  const signature=JSON.stringify([facts,getLang()]);
+  if(signature!==coachSignature){coachSignature=signature;coachFacts=facts;$('coach-ai-result').hidden=true;$('coach-ai-result').textContent='';}
+  $('coach-ai-btn').hidden=!globalThis.LanguageModel;
+  if(!coachRunning)$('coach-ai-status').textContent=t(globalThis.LanguageModel?'coach.aiReady':'coach.aiUnavailable');
+}
+$('coach-ai-btn').onclick=async()=>{
+  if(coachRunning||!coachFacts)return;
+  const signature=coachSignature,lang=getLang();
+  coachRunning=true;$('coach-ai-btn').disabled=true;$('coach-ai-status').textContent=t('coach.aiWorking');
+  try{
+    const result=await C.localAiSummary(globalThis.LanguageModel,coachFacts,lang);
+    if(signature===coachSignature&&result){$('coach-ai-result').textContent=result;$('coach-ai-result').hidden=false;}
+    $('coach-ai-status').textContent=t('coach.aiDone');
+  }catch(e){$('coach-ai-status').textContent=t('coach.aiUnavailable');}
+  finally{coachRunning=false;$('coach-ai-btn').disabled=false;}
+};
 function renderDash(list) {
   const all = ledger(), today = F.dateStr(), ym = ui.dm;
   const current = ym === THIS_YM(), target = store.getSetting('targetSen'), plan = store.getSetting('incomeSen');
   const mt = F.monthlyOverview(all, list, ym, today, store.getSetting('openingSen'), plan, target, store.getSetting('payday'));
   const cash = mt.cashSen, out = mt.outstandingSen, res = store.getSetting('reserve') || {};
+  const estimates=list.some(b=>b.estimated);
+  const plannedFmt=n=>(estimates?'≈ ':'')+fmt(n);
+  renderBillVisual(list,current);
   $('d-plan-income').textContent = fmt(plan);
-  $('d-total-bills').textContent = fmt(mt.totalSen);
+  tween($('d-total-bills'), mt.totalSen, plannedFmt);
   $('d-paid-bills').textContent = fmt(mt.paidSen);
-  $('d-bills-left').textContent = fmt(out);
+  tween($('d-bills-left'), out, plannedFmt);
   $('d-bills-progress').style.width = (mt.totalSen ? Math.round(mt.paidSen / mt.totalSen * 100) : 0) + '%';
-  $('d-after').textContent = fmt(current ? mt.afterCommitmentsSen : mt.forecastSen);
+  tween($('d-after'), current ? mt.afterCommitmentsSen : mt.forecastSen, plannedFmt);
   $('d-after').dataset.neg = String((current ? mt.afterCommitmentsSen : mt.forecastSen) < 0);
   $('d-after-label').textContent = t(current ? 'month.afterCash' : 'month.forecast');
-  $('d-forecast').textContent = fmt(mt.forecastSen);
-  $('d-after-target').textContent = fmt(mt.afterTargetSen);
+  $('d-forecast').textContent = plannedFmt(mt.forecastSen);
+  $('d-after-target').textContent = plannedFmt(mt.afterTargetSen);
   const plans=P.normalizePlans(store.getSetting('plans'));
   $('d-goal-saved').textContent = fmt(plans.goals.reduce((n,g) => n + P.goalSaved({...g,entries:g.entries.filter(e=>e.date<=today)}),0));
   const debtRows=plans.debts.map(d=>({ ...d, balance:P.debtRemaining({...d,payments:d.payments.filter(p=>p.date<=today)}) })).filter(d=>d.balance>0);
@@ -880,18 +969,19 @@ function renderDash(list) {
   $('commit-month').textContent = ymLabel(THIS_YM());
   const planned = res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
   const s = F.safeToSpend({ cashSen: cash, outstandingSen: out, plannedSavingsSen: planned, reservedSen: extra });
+  renderCoach(all,list,today,s,current);
   $('dm-label').textContent = ymLabel(ym);
-  $('d-available').textContent=fmt(s.safeSen); $('d-available').dataset.neg=String(s.safeSen<0);
-  $('sts-fig').textContent = fmt(s.safeSen);
+  tween($('d-available'), s.safeSen, plannedFmt); $('d-available').dataset.neg=String(s.safeSen<0);
+  $('sts-fig').textContent = plannedFmt(s.safeSen);
   $('sts-fig').dataset.neg = String(s.safeSen < 0);
-  $('sts-cash').textContent = fmt(s.cashSen); $('sts-out').textContent = fmt(s.outstandingSen);
+  $('sts-cash').textContent = fmt(s.cashSen); $('sts-out').textContent = plannedFmt(s.outstandingSen);
   $('sts-sav').textContent = fmt(s.plannedSavingsSen); $('sts-res').textContent = fmt(s.reservedSen);
   $('sts-sav-row').hidden = !res.savings; $('sts-res-row').hidden = !extra;
-  $('sts-total').textContent = fmt(s.safeSen); $('sts-warn').hidden = s.safeSen >= 0;
+  $('sts-total').textContent = plannedFmt(s.safeSen); $('sts-warn').hidden = s.safeSen >= 0;
   $('d-cash').textContent = fmt(cash);
   $('d-income').textContent = fmt(mt.incomeSen); $('d-income-note').textContent = mt.expectedIncomeSen ? t('dash.incomeNote', { amt: fmt(mt.expectedIncomeSen) }) : t('month.actualOnly');
   $('d-expense').textContent = fmt(mt.expenseSen); $('d-expense-note').textContent = mt.refundSen ? t('dash.expenseNote') : ' ';
-  $('d-out').textContent = fmt(out); $('d-out-note').textContent = t('dash.outNote', { n: list.filter(e => !e.paid).length });
+  $('d-out').textContent = plannedFmt(out); $('d-out-note').textContent = t('dash.outNote', { n: list.filter(e => !e.paid).length });
   $('dash-empty').hidden = mt.count > 0 || list.length > 0 || plan > 0 || store.getSetting('openingSen') !== 0;
   // bajet ringkas
   const st = F.budgetStatus(store.getSetting('budgets'), F.categoryTotals(all, ym, today), mt.expenseSen);

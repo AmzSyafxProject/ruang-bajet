@@ -82,3 +82,12 @@ Reka bentuk baharu: header (menu, tajuk, +), bar bawah 4 tab + butang + tengah, 
 
 ## v5.0.0-rc6 — Payday plan
 Hari gaji dan amaun pilihan disimpan sebagai jadual (bukan transaksi). Rekod gaji dijangka mengatasi jadual anggaran; gaji sebenar hanya dikira apabila diterima. Dashboard membezakan baki boleh belanja, hutang direkod, simpanan dan tunai. Senarai komitmen mengutamakan tarikh lewat/hari ini, kemudian tarikh sebelum/pada hari gaji; tindakan "Dah bayar" hanya merekod bayaran selepas pengesahan pengguna. Hutang penuh tidak dicampur dengan komitmen bulanan.
+
+## v5.0.0-rc7 — Komitmen fleksibel
+- Tetap: jumlah yang sama setiap bulan. Berubah: anggaran berulang dengan jumlah sebenar untuk bulan semasa.
+- Jumlah bulan sebenar disimpan berasingan; penukaran templat berkuat kuasa pada bulan semasa dan seterusnya. Rekod bayaran lejar diutamakan untuk sejarah.
+- Anggaran bulan belum disahkan menggunakan simbol ≈. Sahkan jumlah sebenar sebelum menanda bil berubah dibayar.
+- Pecahan komitmen tetap dan berubah, graf cincin, peralihan halus serta sokongan reduced motion.
+- Rekod lama tanpa jenis dianggap tetap; data lama yang tiada sejarah templat kekal anggaran berasaskan angka tersedia, bukan sejarah yang dibina semula.
+- Pembantu Bajet: had belanja hingga gaji berdasarkan tunai yang direkod selepas komitmen dan dana, termasuk bil awal bulan berikutnya jika relevan; simulasi pengurangan 10/20/30% pada kategori belanja pilihan, semakan bil, kategori terbesar dan had bajet.
+- Analisis matematik berjalan secara setempat dan percuma pada semua pelayar; pilihan ringkasan generatif menggunakan Prompt API model peranti jika pelayar/bahasa serasi (tiada kunci API atau penghantaran rekod kepada servis AI luar). Model sebenar tidak diuji dalam QA pelayar ini; model tidak serasi kekal dengan ringkasan analitik. Rujukan: https://developer.chrome.com/docs/ai/prompt-api

@@ -3,7 +3,7 @@ import { t } from './i18n.js';
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
 import { tx, all, openDb } from './db.js';
 import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js';
-import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth } from './finance.js';
+import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
@@ -183,10 +183,24 @@ export function updateExpense(id, patch) {
   return commit(s => {
     const cur = state.expenses.get(id);
     if (!cur) throw new Error(t('err.notFound'));
-    const rec = normalizeExpense({ ...cur, paidMonth: cur.paidMonth || (cur.paid ? recordMonth(cur.updatedAt) : undefined), ...patch, id, updatedAt: after(cur.updatedAt) });
+    const ym = monthKey(dateStr());
+    const fields = {...cur, ...patch};
+    const changingTerms = fields.amountSen !== cur.amountSen || (fields.mode || 'fixed') !== (cur.mode || 'fixed');
+    const revisions = changingTerms ? reviseBill(cur, fields, ym) : cur.revisions;
+    const rec = normalizeExpense({ ...cur, paidMonth: cur.paidMonth || (cur.paid ? recordMonth(cur.updatedAt) : undefined), ...patch, revisions, id, updatedAt: after(cur.updatedAt) });
     if (!rec) throw new Error(t('err.invalidItem'));
     putExp(s, rec);
     return () => { memExp(rec); return rec; };
+  });
+}
+// Confirm only one month; do not replace the recurring estimate or any paid amount.
+export function setBillMonthAmount(id, ym, amountSen) {
+  return commit(s => {
+    const cur = state.expenses.get(id);
+    if (!cur || cur.deleted || ym !== monthKey(dateStr()) || billTerms(cur, ym).mode !== 'variable' ||
+        billPaidInMonth(cur, [...state.ledger.values()], ym) || !Number.isSafeInteger(amountSen) || amountSen < 0 || amountSen > 1e12) throw new Error(t('err.invalidItem'));
+    const rec = normalizeExpense({...cur, monthlyAmounts:{...cur.monthlyAmounts,[ym]:amountSen}, updatedAt:after(cur.updatedAt)});
+    putExp(s,rec); return () => {memExp(rec); return rec;};
   });
 }
 export const deleteExpense = id => updateExpense(id, { deleted: true }); // "tombstone" — boleh diundur & disegerak
@@ -218,14 +232,20 @@ export function setBillPaid(id, paid, ym = monthKey(dateStr())) {
   return commit(s => {
     const cur = state.expenses.get(id);
     if (!cur || cur.deleted || ym !== monthKey(dateStr())) throw new Error(t('err.notFound'));
-    const exp = normalizeExpense({ ...cur, paid: !!paid, paidMonth: paid ? ym : null, id, updatedAt: after(cur.updatedAt) });
+    const terms = billTerms(cur, ym);
+    if (paid && terms.estimated) throw new Error(t('variable.confirmFirst'));
+    const zeroSettled = {...cur.zeroSettled};
+    if (paid && terms.amountSen === 0) zeroSettled[ym] = true;
+    else delete zeroSettled[ym];
+    const exp = normalizeExpense({ ...cur, zeroSettled, paid: !!paid, paidMonth: paid ? ym : null, id, updatedAt: after(cur.updatedAt) });
     if (!exp) throw new Error(t('err.invalidItem'));
     const ref = `bill:${id}:${ym}`;
     const prev = [...state.ledger.values()].find(x => x.ref === ref);
     let led = null;
     if (paid) {
-      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: cur.amountSen, date: dateStr(), category: cur.category, note: cur.name } : {}) } : { id: uid(), kind: 'expense', amountSen: cur.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: now() };
-      if (cur.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
+      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name } : {}) } : { id: uid(), kind: 'expense', amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: now() };
+      if (terms.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
+      else if (prev && !prev.deleted) throw new Error(t('err.invalidItem'));
     } else if (prev && !prev.deleted) led = normalizeTx({ ...prev, deleted: true, updatedAt: after(prev.updatedAt) });
     putExp(s, exp); if (led) putLed(s, led);
     return () => { memExp(exp); if (led) memLed(led); return exp; };

@@ -990,3 +990,11 @@ html,body{overflow-x:hidden}
 .coach-ai-result{white-space:pre-wrap;font-size:.84rem;background:var(--surface-2);padding:12px;border-radius:10px}
 @media(max-width:380px){.coach-panel{padding:14px}.coach-emblem{width:34px;height:34px}.coach-heading h2{font-size:1rem}.coach-private{max-width:67px;font-size:.6rem}.coach-daily{grid-template-columns:1fr 62px;padding:13px}}
 @media(prefers-reduced-motion:reduce){.coach-pulse svg{animation:none!important}.coach-bar i,.cut-options button{transition:none!important}}
+@media(max-width:639px){
+  .bill-visual-body{grid-template-columns:minmax(82px,32%) minmax(0,1fr);gap:12px}
+  .bill-legend>div{grid-template-columns:9px minmax(0,1fr) auto;gap:5px}
+  .bill-legend span{overflow-wrap:anywhere}
+  .bill-legend b{font-size:.82rem;max-width:112px;text-align:right}
+  .appbar-in{gap:8px}
+  .page-title{font-size:clamp(1.05rem,4.6vw,1.42rem)}
+}

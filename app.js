@@ -828,6 +828,8 @@ function renderPayday(all,list,ym,today,current){
   $('payday-card').hidden=!current;
   $('d-view-all').hidden=!current;
   $('priority-totals').hidden=!current;
+  $('priority-kicker').textContent=t(current?'pay.action':'pay.selected');
+  $('priority-heading').textContent=t(current?'pay.priority':'pay.selectedTitle');
   $('pay-finances').hidden=!current;
   $('sts-fold').hidden=!current;
   const pr=F.prioritizeBills(list,ym,today,current?p.date:'');
@@ -842,7 +844,7 @@ function renderPayday(all,list,ym,today,current){
   $('monthly-due').innerHTML=rows.length?rows.map((b,i)=>{
     const tag=current?t('pay.'+(b.status==='late'?'lateBill':b.status)):b.date?t('pay.scheduled'):t('pay.undated');
     const date=b.date?fmtDate(new Date(b.date+'T00:00:00')):t('pay.undated');
-    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${esc(date)} <span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid" data-priority-id="${esc(b.id)}" aria-label="${esc(t('pay.mark')+': '+b.name)}">${esc(t('pay.mark'))}</button>`:''}</div></li>`;
+    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${b.date?esc(date)+' ':''}<span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid" data-priority-id="${esc(b.id)}" aria-label="${esc(t('pay.mark')+': '+b.name)}">${esc(t('pay.mark'))}</button>`:''}</div></li>`;
   }).join(''):`<li class="muted">${esc(t('month.noBills'))}</li>`;
 }
 function renderDash(list) {

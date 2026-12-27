@@ -904,3 +904,4 @@ html,body{overflow-x:hidden}
 .first-bill b{font-size:.83rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .first-bill strong{font-size:.87rem;color:var(--warn);white-space:nowrap}
 .priority-panel{scroll-margin-top:90px}
+@media(min-width:850px){#flow-section .trend-svg{max-height:280px;max-width:640px;margin-inline:auto}.priority-panel .priority-list li{gap:12px}.priority-amount{display:flex;align-items:center;gap:12px}.priority-paid{min-height:40px}}

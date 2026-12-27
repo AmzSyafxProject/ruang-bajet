@@ -802,6 +802,8 @@
   "details": "Pecahan baki selamat dibelanjakan",
   "lateBill": "Lewat",
   "debtCount": "{n} hutang berbaki",
-  "firstBill": "Bayar dahulu"
+  "firstBill": "Bayar dahulu",
+  "selected": "BULAN DIPILIH",
+  "selectedTitle": "Jadual komitmen"
  }
 }

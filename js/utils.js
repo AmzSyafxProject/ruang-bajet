@@ -1,6 +1,6 @@
 // Utiliti kecil yang dikongsi semua modul.
 import { t, moneyFmt, fmtDateTimeL } from './i18n.js';
-export const APP_VERSION = '5.0.0-rc4';
+export const APP_VERSION = '5.0.0-rc5';
 export const SCHEMA_VERSION = 3;
 
 // Wang disimpan sebagai integer sen supaya tiada ralat titik apung.
@@ -50,6 +50,7 @@ export function normalizeExpense(r) {
     createdAt: typeof r.createdAt === 'string' ? r.createdAt : now(),
     updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : now(),
   };
+  if (typeof r.paidMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.paidMonth)) out.paidMonth = r.paidMonth;
   if (r.deleted) out.deleted = true;
   return out;
 }

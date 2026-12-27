@@ -3,7 +3,7 @@ import { t } from './i18n.js';
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
 import { tx, all, openDb } from './db.js';
 import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js';
-import { normalizeTx, dateStr, monthKey } from './finance.js';
+import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth } from './finance.js';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
@@ -39,6 +39,10 @@ const setLocal = (s, error = null, retry = null) => { state.local = { state: s, 
 // ---------- Bacaan ----------
 export const liveExpenses = () =>
   [...state.expenses.values()].filter(e => !e.deleted).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
+export const monthlyExpenses = (ym = monthKey(dateStr()), includeHistory = false) =>
+  commitmentsForMonth([...state.expenses.values()], [...state.ledger.values()], ym)
+    .filter(e => includeHistory || (state.expenses.has(e.id) && !state.expenses.get(e.id).deleted))
+    .sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
 export const liveLedger = () =>
   [...state.ledger.values()].filter(e => !e.deleted).sort((a, b) => (a.date === b.date ? (a.createdAt < b.createdAt ? 1 : -1) : a.date < b.date ? 1 : -1));
 export const getSetting = key => (state.settings.has(key) ? state.settings.get(key).value : DEFAULTS[key]);
@@ -179,7 +183,7 @@ export function updateExpense(id, patch) {
   return commit(s => {
     const cur = state.expenses.get(id);
     if (!cur) throw new Error(t('err.notFound'));
-    const rec = normalizeExpense({ ...cur, ...patch, id, updatedAt: after(cur.updatedAt) });
+    const rec = normalizeExpense({ ...cur, paidMonth: cur.paidMonth || (cur.paid ? recordMonth(cur.updatedAt) : undefined), ...patch, id, updatedAt: after(cur.updatedAt) });
     if (!rec) throw new Error(t('err.invalidItem'));
     putExp(s, rec);
     return () => { memExp(rec); return rec; };
@@ -213,14 +217,14 @@ export const restoreTx = id => updateTx(id, { deleted: false });
 export function setBillPaid(id, paid, ym = monthKey(dateStr())) {
   return commit(s => {
     const cur = state.expenses.get(id);
-    if (!cur) throw new Error(t('err.notFound'));
-    const exp = normalizeExpense({ ...cur, paid: !!paid, id, updatedAt: after(cur.updatedAt) });
+    if (!cur || cur.deleted || ym !== monthKey(dateStr())) throw new Error(t('err.notFound'));
+    const exp = normalizeExpense({ ...cur, paid: !!paid, paidMonth: paid ? ym : null, id, updatedAt: after(cur.updatedAt) });
     if (!exp) throw new Error(t('err.invalidItem'));
     const ref = `bill:${id}:${ym}`;
     const prev = [...state.ledger.values()].find(x => x.ref === ref);
     let led = null;
     if (paid) {
-      const base = prev ? { ...prev, deleted: false } : { id: uid(), kind: 'expense', amountSen: cur.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: now() };
+      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: cur.amountSen, date: dateStr(), category: cur.category, note: cur.name } : {}) } : { id: uid(), kind: 'expense', amountSen: cur.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: now() };
       if (cur.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
     } else if (prev && !prev.deleted) led = normalizeTx({ ...prev, deleted: true, updatedAt: after(prev.updatedAt) });
     putExp(s, exp); if (led) putLed(s, led);

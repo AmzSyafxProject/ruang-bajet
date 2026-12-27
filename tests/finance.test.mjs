@@ -85,3 +85,35 @@ test('kadar simpanan, nisbah komitmen, kemajuan matlamat', () => {
   assert.equal(F.commitmentRatio(25000, 100000), 0.25);
   assert.equal(F.goalProgress(1000, 250), 0.25); assert.equal(F.goalProgress(1000, 5000), 1); assert.equal(F.goalProgress(0, 5), 0);
 });
+
+test('komitmen berulang: bulan baharu belum bayar, bulan lepas kekal', () => {
+  const bill = {id:'sewa', name:'Sewa', amountSen:60000, paid:true, paidMonth:'2026-12', createdAt:'2026-10-01T00:00:00Z', updatedAt:'2026-12-01T03:00:00Z'};
+  const pay=T({kind:'expense',amountSen:60000,ref:'bill:sewa:2026-12'},1);
+  assert.equal(F.commitmentsForMonth([bill],[pay],'2026-12')[0].paid,true);
+  assert.equal(F.commitmentsForMonth([bill],[pay],'2027-01')[0].paid,false);
+  assert.equal(F.outstandingCommitments(F.commitmentsForMonth([bill],[pay],'2027-01')),60000);
+  assert.equal(F.commitmentsForMonth([bill],[{...pay,deleted:true}],'2026-12')[0].paid,false);
+  assert.equal(F.commitmentsForMonth([{...bill,amountSen:80000}],[pay],'2026-12')[0].amountSen,60000);
+  assert.equal(F.commitmentsForMonth([{...bill,deleted:true}],[pay],'2026-12')[0].paid,true);
+  assert.equal(F.commitmentsForMonth([{...bill,deleted:true}],[pay],'2027-01').length,0);
+  assert.equal(F.commitmentsForMonth([],[pay],'2026-12')[0].paid,true);
+});
+test('rekod pra-lejar kekal sebulan sahaja, rekod baharu tidak muncul sebelum diwujudkan', () => {
+  const b={id:'b',name:'Bil',amountSen:3000,paid:true,updatedAt:'2026-12-10T00:00:00Z',createdAt:'2026-12-01T00:00:00Z'};
+  assert.equal(F.commitmentsForMonth([b],[],'2026-12')[0].paid,true);
+  assert.equal(F.commitmentsForMonth([b],[],'2027-01')[0].paid,false);
+  assert.equal(F.commitmentsForMonth([b],[],'2026-11').length,0);
+});
+test('ringkasan belanja bulanan: income target bukan duit diterima, bil dibayar bukan ditolak dua kali', () => {
+  const bills=[{id:'a',paid:false,amountSen:60000},{id:'b',paid:true,amountSen:10000}];
+  const txs=[T({kind:'income',amountSen:150000},1),T({kind:'income',status:'expected',amountSen:50000},2),T({kind:'expense',amountSen:10000,ref:'bill:b:2026-12'},3)];
+  const r=F.monthlyOverview(txs,bills,'2026-12',TODAY,0,200000,20000);
+  assert.equal(r.incomeSen,150000);assert.equal(r.expectedIncomeSen,50000);
+  assert.equal(r.cashSen,140000);assert.equal(r.totalSen,70000);assert.equal(r.paidSen,10000);assert.equal(r.outstandingSen,60000);
+  assert.equal(r.afterCommitmentsSen,80000);assert.equal(r.forecastSen,130000);assert.equal(r.afterTargetSen,110000);
+  assert.equal(F.monthlyOverview(txs,bills,'2026-12',TODAY,0,0,0).forecastSen,130000);
+  assert.equal(F.monthlyOverview(txs.filter(x=>x.kind==='income'),bills,'2026-12',TODAY,0,200000,20000).forecastSen,130000);
+});
+test('baki pembukaan besar tidak overflow integer 32-bit', () => {
+  assert.equal(F.cashBalance([],3_000_000_000,TODAY),3_000_000_000);
+});

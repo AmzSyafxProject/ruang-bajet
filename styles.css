@@ -746,3 +746,65 @@ html,body{overflow-x:hidden}
   .nav-fab{position:static;margin:0;align-self:center;justify-self:center;flex:none;width:48px;height:48px;border:0;border-radius:16px;box-shadow:none}
   .nav-fab svg{width:24px;height:24px}
 }
+
+/* Ruang Bajet — Ocean Ledger. Indigo untuk navigasi, teal positif, amber untuk bil. */
+:root{
+  --lime:#3057B7;--lime-ink:#fff;--on-pri:#fff;--bg:#F4F7FA;--surface:#fff;--surface-2:#EAF0F8;
+  --ink:#182841;--muted:#52647C;--line:#DBE4EE;--edge:#DAE4EE;--card-edge:1px solid var(--edge);
+  --accent:#3057B7;--accent-ink:#fff;--accent-text:#274B9E;--sage:#A7C6F8;--sage-soft:#E7EFFC;
+  --positive:#087D6B;--warn:#9B560B;--danger:#B33B45;--inv-bg:#182E52;--inv-text:#fff;
+  --inv-muted:#D1DEF0;--inv-track:rgba(255,255,255,.25);--nav-bg:#fff;
+  --c1:#3057B7;--c2:#D49D59;--c3:#087D6B;--c4:#7195D6;--c5:#182E52;--c6:#B9D7D1;
+}
+:root[data-theme=dark]{
+  --lime:#9DBAFC;--lime-ink:#14274E;--on-pri:#14274E;--bg:#111B2D;--surface:#19273C;--surface-2:#22334D;
+  --ink:#EDF3FD;--muted:#B7C6DC;--line:#34465E;--edge:#34465E;--card-edge:1px solid var(--edge);
+  --accent:#9DBAFC;--accent-ink:#102346;--accent-text:#B3CCFF;--sage:#527CBF;--sage-soft:#263B5D;
+  --positive:#69D6B8;--warn:#FFD093;--danger:#FFB3B7;--inv-bg:#243B61;--inv-text:#F5F8FF;--inv-muted:#D6E3F7;
+  --nav-bg:#19273C;--dot-edge:#111B2D;--c1:#9DBAFC;--c2:#DAA35E;--c3:#69D6B8;--c4:#7195D6;--c5:#B3CCFF;--c6:#52647C;
+}
+[hidden]{display:none!important}
+#view-utama .hero{padding-block:8px 0}
+#view-utama .hero-title{font-size:clamp(1.6rem,1.15rem + 2vw,2.65rem);line-height:1.12;margin:5px 0 0}
+#view-utama .greeting{font-size:.93rem}
+.month-hero{background:linear-gradient(130deg,#192D52,#274D85 67%,#126D83);color:#fff;border-radius:26px;padding:clamp(20px,4vw,32px);box-shadow:0 13px 36px -20px #224B86;display:grid;gap:15px}
+.month-hero-top{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.month-kicker{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#C7DDFF;margin:0 0 9px}
+.month-hero h2{font-size:clamp(.95rem,2.6vw,1.12rem);font-weight:650;color:#DFECFF;margin:0}
+.month-big{font-size:clamp(1.85rem,6vw,3.2rem);font-variant-numeric:tabular-nums;letter-spacing:-.045em;line-height:1.14;display:block;margin-top:6px;color:#FFDA9F;overflow-wrap:anywhere}
+.month-emblem{width:62px;height:62px;border-radius:19px;flex:none;display:grid;place-items:center;background:#FFFFFF1C;border:1px solid #FFFFFF28;color:#F4D09D}
+.month-emblem svg{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.month-track{height:8px;border-radius:999px;background:#FFFFFF30;overflow:hidden}
+.month-track i{display:block;height:100%;background:#6DDCC3;border-radius:inherit;transition:width .3s ease}
+.month-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.month-split>div,.month-after>div{display:grid;gap:3px;min-width:0}
+.month-split span,.month-after span{font-size:.78rem;color:#D5E4F9}
+.month-split b{font-size:clamp(.92rem,2.7vw,1.25rem);font-weight:700;overflow-wrap:anywhere}
+.month-after{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #FFFFFF38;padding-top:14px}
+.month-after strong{font-size:clamp(1.2rem,4vw,1.8rem);color:#A5F5DC;overflow-wrap:anywhere}
+.month-after strong[data-neg=true]{color:#FFBFC4}
+.month-button{min-height:42px;border:1px solid #FFFFFF50;padding:8px 12px;border-radius:15px;background:#FFFFFF1F;color:#fff;font:700 .8rem var(--font);cursor:pointer;flex:none}
+.month-income{display:grid;gap:12px}
+.income-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface-2);padding:13px 15px;border-radius:15px}
+.income-row>div{display:grid;gap:4px;min-width:0}.income-row strong{font-size:clamp(1rem,3vw,1.45rem);overflow-wrap:anywhere;line-height:1.2}
+.forecast-row{display:grid;grid-template-columns:1fr 1fr;background:var(--sage-soft);color:var(--accent-text)}
+.forecast-row>div+div{border-left:1px solid var(--line);padding-left:12px}
+#actual-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#actual-grid .metric{padding:15px;min-width:0;gap:5px}
+#actual-grid .tile{margin-bottom:4px;width:38px;height:38px;border-radius:12px}
+#actual-grid .metric:has(#d-income) .tile{background:color-mix(in srgb,var(--positive) 17%,var(--surface));color:var(--positive)}
+#actual-grid .metric:has(#d-out) .tile{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}
+#actual-grid .metric:has(#d-expense) .tile{background:color-mix(in srgb,var(--danger) 15%,var(--surface));color:var(--danger)}
+#actual-grid .metric strong{font-size:clamp(1.05rem,3.5vw,1.65rem)}
+.savings-mini{display:flex;align-items:center;gap:12px}
+.savings-mini .tile{margin:0;background:color-mix(in srgb,var(--positive) 16%,var(--surface));color:var(--positive)}
+.savings-mini>div{display:grid;gap:4px;flex:1;min-width:0}.savings-mini strong{font-size:1.25rem;overflow-wrap:anywhere}
+.monthly-due{list-style:none;margin:0;padding:0;display:grid}
+.monthly-due li{display:flex;gap:12px;align-items:center;min-width:0;padding:12px 0;border-top:1px solid var(--line)}
+.monthly-due li:first-child{border-top:0}.due-symbol{width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--warn) 13%,var(--surface));color:var(--warn);display:grid;place-items:center;flex:none;font-weight:800}
+.due-info{display:grid;flex:1;min-width:0;gap:2px}.due-info b{overflow-wrap:anywhere}.due-info small{color:var(--muted)}.monthly-due li>strong{color:var(--warn);flex:none;white-space:nowrap}
+.legacy-details{display:grid;border:1px solid var(--line);border-radius:18px;padding:14px;color:var(--ink)}
+.legacy-details[open]{display:grid;gap:var(--s3)}.legacy-details summary{font-weight:700;cursor:pointer;min-height:32px}
+@media(min-width:768px){#actual-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){.month-emblem{width:45px;height:45px}.month-emblem svg{width:29px;height:29px}.month-after{flex-wrap:wrap}.month-income .panel-head{flex-wrap:wrap}.income-row{padding:11px}.monthly-due li{gap:8px}}
+.due-symbol svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}

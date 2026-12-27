@@ -38,7 +38,7 @@ const setP = (el, r) => el.style.setProperty('--p', clamp01(r));
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 
 // ---------- Tema ----------
-const THEME_BG = { light: '#FAF6F3', dark: '#1A1415' };
+const THEME_BG = { light: '#F4F7FA', dark: '#111B2D' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(pref = prefGet('rb-theme') || 'system') {
   if (!['light', 'dark', 'system'].includes(pref)) pref = 'system';
@@ -54,7 +54,7 @@ $('lang-seg').onclick = e => { const b = e.target.closest('[data-lang]'); if (b 
 document.addEventListener('langchange', () => { fillCategorySelect(); setupSelects(); render(); renderStatus(); showBanner(); $('footer-note').textContent = t('footer.note'); markLang(); });
 function markLang() { document.querySelectorAll('#lang-seg [data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === getLang()))); }
 $('display-name').value = getName();
-$('display-name').oninput = e => { prefSet('rb-name', e.target.value); renderHome(store.liveExpenses()); };
+$('display-name').oninput = e => { prefSet('rb-name', e.target.value); renderHome(store.monthlyExpenses()); };
 
 // ---------- Toast & dialog ----------
 function toast(msg, { action, kind = 'info', ms = 4500 } = {}) {
@@ -131,9 +131,9 @@ function activity() {
 // ---------- Render ----------
 function render() {
   if (!store.state.ready) return;
-  const list = store.liveExpenses();
+  const list = store.monthlyExpenses();
   renderHome(list);
-  renderDash(list);
+  renderDash(store.monthlyExpenses(ui.dm, true));
   renderTx();
   renderBudget();
   renderPlan();
@@ -207,7 +207,7 @@ function renderTrend(list, animate = false) {
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('trend.title'))}" class="trend-svg${anim ? ' anim' : ''}"><defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lime)" stop-opacity=".55"/><stop offset="1" stop-color="var(--lime)" stop-opacity=".05"/></linearGradient></defs>${grid}${labels}<path d="${d} L${X(4)},${T + ph} L${X(0)},${T + ph} Z" fill="url(#tgrad)"/><path d="${d}" class="tl2" pathLength="1"/>${dots}</svg>`
     + (nodate ? `<p class="fine">${esc(t('trend.nodate', { amt: fmt(nodate) }))}</p>` : '');
 }
-$('trend-chips').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; trendUi.f = b.dataset.f; renderTrend(store.liveExpenses(), true); };
+$('trend-chips').onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; trendUi.f = b.dataset.f; renderTrend(store.monthlyExpenses(), true); };
 
 function renderHealth(list, income, total, bal) {
   const savingsRatio = income > 0 ? Math.max(0, bal / income) : 0;
@@ -345,6 +345,7 @@ function renderExpenses(list) {
 // ---------- Jadual (navigasi bulan) ----------
 function renderTimeline(list) {
   const today = new Date(), base = new Date(today.getFullYear(), today.getMonth() + ui.month, 1);
+  list = store.monthlyExpenses(F.monthKey(F.dateStr(base)), true);
   const y = base.getFullYear(), m = base.getMonth(), dim = daysIn(y, m), cur = ui.month === 0;
   $('tl-month-label').textContent = monthYear(base);
   $('tl-desc').textContent = t(cur ? 'sched.desc' : 'sched.otherMonth');
@@ -352,17 +353,17 @@ function renderTimeline(list) {
   const dated = list.filter(e => e.dueDay).sort((a, b) => Math.min(a.dueDay, dim) - Math.min(b.dueDay, dim) || a.name.localeCompare(b.name));
   const rows = dated.map((e, idx) => {
     const day = Math.min(e.dueDay, dim), diff = day - today.getDate();
-    const status = !cur ? 'later' : e.paid ? 'paid' : diff < 0 ? 'overdue' : diff <= 3 ? 'soon' : diff <= 7 ? 'week' : 'later';
-    const badge = !cur ? '' : e.paid ? t('sched.paid') : diff < 0 ? t('sched.late', { n: -diff }) : diff === 0 ? t('sched.today') : diff === 1 ? t('sched.tomorrow') : t('sched.inDays', { n: diff });
+    const status = e.paid ? 'paid' : !cur ? 'later' : diff < 0 ? 'overdue' : diff <= 3 ? 'soon' : diff <= 7 ? 'week' : 'later';
+    const badge = e.paid ? t('sched.paid') : !cur ? '' : diff < 0 ? t('sched.late', { n: -diff }) : diff === 0 ? t('sched.today') : diff === 1 ? t('sched.tomorrow') : t('sched.inDays', { n: diff });
     return `<div class="tl-item tl-${status}" style="--i:${Math.min(idx, 12)}"><div class="tl-day"><span class="tl-day-num">${day}</span><span class="tl-month">${esc(mon)}</span></div><div class="tl-connector"><div class="tl-dot"></div><div class="tl-line"></div></div><div class="tl-content"><span class="tl-name">${esc(e.name)}</span><span class="tl-cat">${esc(catLabel(e.category))}${e.dueDay > dim ? ` · ${esc(t('sched.clamped'))}` : ''}</span><span class="tl-amt">${fmt(e.amountSen)}</span></div>${badge ? `<span class="tl-badge tl-badge-${status}">${esc(badge)}</span>` : ''}</div>`;
   }).join('');
   const undated = list.filter(e => !e.dueDay);
   const rest = undated.length ? `<div class="tl-nodate"><span class="tl-nodate-label">${esc(t('sched.noDate'))}</span>${undated.map(e => `<div class="tl-nodate-item"><span>${esc(e.name)}</span><span class="tl-amt">${fmt(e.amountSen)}</span></div>`).join('')}</div>` : '';
   $('timeline-list').innerHTML = rows + rest || `<div class="empty-state"><p class="empty-title">${esc(t('sched.emptyTitle'))}</p><p>${esc(t('sched.emptyBody'))}</p></div>`;
 }
-$('tl-prev').onclick = () => { ui.month--; renderTimeline(store.liveExpenses()); };
-$('tl-next').onclick = () => { ui.month++; renderTimeline(store.liveExpenses()); };
-$('tl-now').onclick = () => { ui.month = 0; renderTimeline(store.liveExpenses()); };
+$('tl-prev').onclick = () => { ui.month--; renderTimeline(store.monthlyExpenses()); };
+$('tl-next').onclick = () => { ui.month++; renderTimeline(store.monthlyExpenses()); };
+$('tl-now').onclick = () => { ui.month = 0; renderTimeline(store.monthlyExpenses()); };
 
 // ---------- Sejarah (Data) ----------
 function renderHistory() {
@@ -382,10 +383,10 @@ const SYNC_KEY = { off: 'off', connecting: 'connecting', idle: 'idle', syncing: 
 const renderSettings = debounce(async () => {
   const st = store.state;
   markLang(); applyTheme();
-  const income = store.getSetting('incomeSen'), bal = income - sum(store.liveExpenses());
+  const income = store.getSetting('incomeSen'), bal = income - sum(store.monthlyExpenses());
   $('preview-fig').textContent = fmt(bal);
   $('preview-note').textContent = `${monthYear(new Date())} · ${t('home.pctIncome', { pct: (income > 0 ? bal / income * 100 : 0).toFixed(1) })}`;
-  $('record-count').textContent = t('common.items', { n: store.liveExpenses().length });
+  $('record-count').textContent = t('common.items', { n: store.monthlyExpenses().length });
   $('last-backup').textContent = fmtDateTimeL(st.settings.get('_lastBackupAt')?.value);
   const stamps = [...st.expenses.values(), ...[...st.settings.values()].filter(s => !s.key.startsWith('_'))].map(r => r.updatedAt).filter(Boolean).sort();
   $('last-save').textContent = fmtDateTimeL(stamps[stamps.length - 1]);
@@ -488,19 +489,19 @@ $('acct-out').onclick = () => sync.signOutAccount().then(() => { try { localStor
 $('sync-btn').onclick = () => sync.syncNow().then(() => toast(sync.status.phase === 'idle' ? t('toast.syncOk') : t('toast.syncFail'), { kind: sync.status.phase === 'idle' ? 'ok' : 'error' }));
 
 // ---------- Senarai komitmen ----------
-$('category-summary').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { ui.filter = b.dataset.cat; renderExpenses(store.liveExpenses()); } };
-$('expense-search').oninput = e => { ui.query = e.target.value; renderExpenses(store.liveExpenses()); };
-$('expense-sort').onchange = e => { ui.sort = e.target.value; renderExpenses(store.liveExpenses()); };
+$('category-summary').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { ui.filter = b.dataset.cat; renderExpenses(store.monthlyExpenses()); } };
+$('expense-search').oninput = e => { ui.query = e.target.value; renderExpenses(store.monthlyExpenses()); };
+$('expense-sort').onchange = e => { ui.sort = e.target.value; renderExpenses(store.monthlyExpenses()); };
 $('expense-empty').onclick = e => {
   const act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'add') openModal();
   if (act === 'seed') loadSeed(t('commit.seeded'));
-  if (act === 'clear') { ui.filter = ALL; ui.query = ''; $('expense-search').value = ''; renderExpenses(store.liveExpenses()); }
+  if (act === 'clear') { ui.filter = ALL; ui.query = ''; $('expense-search').value = ''; renderExpenses(store.monthlyExpenses()); }
 };
 function rowAction(b) {
   const id = b.dataset.id, rec = store.state.expenses.get(id);
   if (!rec) return;
-  if (b.dataset.act === 'tick') { ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900); guard(store.setBillPaid(id, !rec.paid)); }
+  if (b.dataset.act === 'tick') { ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900); guard(store.setBillPaid(id, !F.billPaidInMonth(rec, [...store.state.ledger.values()], F.monthKey(F.dateStr())))); }
   if (b.dataset.act === 'edit') openModal(id);
   if (b.dataset.act === 'delete') store.deleteExpense(id).then(() => toast(t('commit.deleted', { name: rec.name }), { action: { label: t('common.undo'), fn: () => guard(store.restoreExpense(id)) } })).catch(fail);
 }
@@ -637,7 +638,7 @@ function replayHome() {
   requestAnimationFrame(() => {
     all.forEach(el => { el.style.transition = ''; });
     if (curTab !== 'utama') return;
-    ui.replay = true; renderHome(store.liveExpenses()); ui.replay = false;
+    ui.replay = true; renderHome(store.monthlyExpenses()); ui.replay = false;
   });
 }
 const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', laporan: 'nav.report', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
@@ -770,11 +771,44 @@ const ledger = () => store.liveLedger();
 const monthStep = (key, el, d) => { ui[key] = F.shiftMonth(ui[key], d); render(); };
 [['dm', 'dm'], ['tm', 'tx'], ['bm', 'bud']].forEach(([key, p]) => { $(`${p}-prev`).onclick = () => monthStep(key, null, -1); $(`${p}-next`).onclick = () => monthStep(key, null, 1); });
 
+let renderedMonth = THIS_YM();
+function checkMonth() {
+  const next = THIS_YM();
+  if (next === renderedMonth) return;
+  for (const k of ['dm','tm','bm','cm','rm']) if (ui[k] === renderedMonth) ui[k] = next;
+  renderedMonth = next; render();
+}
+setInterval(checkMonth, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkMonth(); });
+$('d-add-income').onclick = () => openTx(null, 'income');
 function renderDash(list) {
   const all = ledger(), today = F.dateStr(), ym = ui.dm;
-  const mt = F.monthTotals(all, ym, today);
-  const cash = F.cashBalance(all, store.getSetting('openingSen'), today);
-  const out = F.outstandingCommitments(list), res = store.getSetting('reserve') || {};
+  const current = ym === THIS_YM(), target = store.getSetting('targetSen'), plan = store.getSetting('incomeSen');
+  const mt = F.monthlyOverview(all, list, ym, today, store.getSetting('openingSen'), plan, target);
+  const cash = mt.cashSen, out = mt.outstandingSen, res = store.getSetting('reserve') || {};
+  $('d-plan-income').textContent = fmt(plan);
+  $('d-total-bills').textContent = fmt(mt.totalSen);
+  $('d-paid-bills').textContent = fmt(mt.paidSen);
+  $('d-bills-left').textContent = fmt(out);
+  $('d-bills-progress').style.width = (mt.totalSen ? Math.round(mt.paidSen / mt.totalSen * 100) : 0) + '%';
+  $('d-after').textContent = fmt(current ? mt.afterCommitmentsSen : mt.forecastSen);
+  $('d-after').dataset.neg = String((current ? mt.afterCommitmentsSen : mt.forecastSen) < 0);
+  $('d-after-label').textContent = t(current ? 'month.afterCash' : 'month.forecast');
+  $('d-forecast').textContent = fmt(mt.forecastSen);
+  $('d-after-target').textContent = fmt(mt.afterTargetSen);
+  $('d-goal-saved').textContent = fmt((P.normalizePlans(store.getSetting('plans')).goals).reduce((n,g) => n + P.goalSaved(g),0));
+  $('d-current-note').hidden = current;
+  document.querySelector('.legacy-details').hidden = !current;
+  $('d-legacy-note').hidden = !mt.legacyPaidSen;
+  $('sts').hidden = !current;
+  $('d-cash-card').hidden = !current;
+  $('d-add-income').hidden = !current;
+  $('d-open-bills').hidden = !current;
+  $('d-cash-current').hidden = !current;
+  $('d-goal-card').hidden = !current;
+  $('commit-month').textContent = ymLabel(THIS_YM());
+  const due = list.filter(b => !b.paid).sort((a,b) => (a.dueDay ?? 99) - (b.dueDay ?? 99));
+  $('monthly-due').innerHTML = due.length ? due.map(b => `<li><span class="due-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></span><div class="due-info"><b>${esc(b.name)}</b><small>${esc(b.dueDay ? t('card.dueDay',{d:Math.min(b.dueDay,F.daysInMonth(ym))}) : t('routine.noDay'))}</small></div><strong>${fmt(b.amountSen)}</strong></li>`).join('') : `<li class="muted">${esc(t('month.noBills'))}</li>`;
   const planned = res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
   const s = F.safeToSpend({ cashSen: cash, outstandingSen: out, plannedSavingsSen: planned, reservedSen: extra });
   $('dm-label').textContent = ymLabel(ym);
@@ -785,10 +819,10 @@ function renderDash(list) {
   $('sts-sav-row').hidden = !res.savings; $('sts-res-row').hidden = !extra;
   $('sts-total').textContent = fmt(s.safeSen); $('sts-warn').hidden = s.safeSen >= 0;
   $('d-cash').textContent = fmt(cash);
-  $('d-income').textContent = fmt(mt.incomeSen); $('d-income-note').textContent = mt.expectedIncomeSen ? t('dash.incomeNote', { amt: fmt(mt.expectedIncomeSen) }) : ' ';
+  $('d-income').textContent = fmt(mt.incomeSen); $('d-income-note').textContent = mt.expectedIncomeSen ? t('dash.incomeNote', { amt: fmt(mt.expectedIncomeSen) }) : t('month.actualOnly');
   $('d-expense').textContent = fmt(mt.expenseSen); $('d-expense-note').textContent = mt.refundSen ? t('dash.expenseNote') : ' ';
   $('d-out').textContent = fmt(out); $('d-out-note').textContent = t('dash.outNote', { n: list.filter(e => !e.paid).length });
-  $('dash-empty').hidden = all.length > 0 || store.getSetting('openingSen') !== 0;
+  $('dash-empty').hidden = mt.count > 0 || list.length > 0 || plan > 0 || store.getSetting('openingSen') !== 0;
   // bajet ringkas
   const st = F.budgetStatus(store.getSetting('budgets'), F.categoryTotals(all, ym, today), mt.expenseSen);
   const rows = [st.overall, ...st.cats.sort((x, y) => y.pct - x.pct).slice(0, 3)].filter(r => r.limitSen > 0);
@@ -796,8 +830,8 @@ function renderDash(list) {
   // aliran mingguan
   renderFlow(F.weeklyFlow(all, ym, today));
   // terkini
-  const rec = all.slice(0, 5);
-  $('recent-tx').innerHTML = rec.length ? rec.map(x => `<li><span class="t">${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</span><span class="s">${esc(fmtDate(new Date(`${x.date}T00:00:00`)))} · ${esc(t(`kind.${x.kind}`))}</span><span class="v k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</span></li>`).join('') : `<li><span class="empty">${esc(t('tx.empty'))}</span></li>`;
+  const rec = all.filter(x => F.monthKey(x.date) === ym).slice(0, 5);
+  $('recent-tx').innerHTML = rec.length ? rec.map(x => `<li><span class="t">${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</span><span class="s">${esc(fmtDate(new Date(`${x.date}T00:00:00`)))} · ${esc(t(`kind.${x.kind}`))}${x.kind === 'income' && (x.status === 'expected' || x.date > today) ? ' · ' + esc(t('tx.expected')) : ''}</span><span class="v k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</span></li>`).join('') : `<li><span class="empty">${esc(t('tx.empty'))}</span></li>`;
 }
 
 function renderFlow(w) {
@@ -1001,7 +1035,7 @@ function renderPlan() {
         <div class="pl-acts">${s.active ? btn('s-paid', s.id, t('plan.markPaid'), 'pri') : ''}${btn('s-toggle', s.id, s.active ? t('plan.pause') : t('plan.resume'))}${btn('s-edit', s.id, t('plan.edit'))}${btn('s-del', s.id, t('plan.delete'), 'danger')}</div></article>`);
     body.innerHTML = `<button type="button" class="add-btn pl-add" data-pa="s-new">${esc(t('plan.addSub'))}</button><p class="fine">${esc(t('plan.subNote'))}</p>${p.subs.length ? `<div class="pl-sum">${esc(t('plan.subSum', { n: tot.count, m: fmt(tot.monthlySen), y: fmt(tot.yearlySen) }))}</div>` : ''}${rows.join('') || `<p class="muted pl-empty">${esc(t('plan.emptySubs'))}</p>`}`;
   } else {
-    const ym = ui.cm, ev = P.calendarEvents(ym, { commitments: store.liveExpenses(), plans: p, ledger: ledger() });
+    const ym = ui.cm, ev = P.calendarEvents(ym, { commitments: store.monthlyExpenses(ym, true), plans: p, ledger: ledger() });
     const out = ev.filter(e => ['commitment', 'sub'].includes(e.type) && !e.paid).reduce((a, e) => a + e.amountSen, 0);
     let last = '';
     const rows = ev.map(e => { const head = e.date === last ? '' : `<h3 class="tx-day">${esc(fmtDate(new Date(`${e.date}T00:00:00`)))}</h3>`; last = e.date;

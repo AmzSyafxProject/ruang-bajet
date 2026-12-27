@@ -106,3 +106,9 @@ Hari gaji dan amaun pilihan disimpan sebagai jadual (bukan transaksi). Rekod gaj
 - Tick komitmen berubah yang belum disahkan membuka jumlah anggaran yang sudah diisi. Semak atau ubah jumlah, kemudian sahkan dan rekod bayaran dalam satu tindakan.
 - Sokongan jumlah RM0 dan input perpuluhan koma/titik. Input tidak sah kekal dalam dialog supaya pengguna boleh membetulkannya.
 - Pengesahan jumlah dan transaksi bayaran disimpan secara atomik dengan rujukan bulanan sedia ada. Anggaran bulan berikutnya serta sejarah tidak berubah.
+
+## v5.0.0-rc11 — Mod Pelajar dan peruntukan harian
+- Profil perbelanjaan boleh diubah (pelajar, bekerja, peribadi), termasuk kawasan belajar/bekerja dan sasaran harian untuk makanan, pengangkutan dan keperluan lain.
+- Pelan visual di Utama mengira had harian daripada baki sebenar selepas komitmen, dana dan bil hingga gaji. Peruntukan mendahulukan makanan dan pengangkutan. Kekurangan dipaparkan jelas dan bukan cadangan mengurangkan keperluan asas.
+- Sasaran makan dan kos permulaan ialah konfigurasi boleh ubah, bukan harga setempat yang disahkan. Tiada GPS atau API luar digunakan, tiada transaksi atau had bajet sedia ada ditukar secara automatik.
+- Graf liputan, pecahan peruntukan dan kad makanan dianimasikan, termasuk sokongan reduced motion. Analisis serta simulasi penjimatan masih tersedia di bawah perincian.

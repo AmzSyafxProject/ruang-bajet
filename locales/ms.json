@@ -858,5 +858,59 @@
   "aiUnavailable": "Ringkasan AI tidak tersedia pada pelayar atau bahasa ini. Analisis bajet masih boleh digunakan.",
   "aiWorking": "Menyediakan ringkasan…",
   "aiDone": "Semak ringkasan AI berdasarkan angka sebenar di atas."
+ },
+ "student": {
+  "title": "Pelan belanja harian",
+  "edit": "Profil",
+  "coverage": "Keperluan",
+  "allocation": "Peruntukan sehari",
+  "targetNote": "Sasaran keperluan",
+  "food": "Makan",
+  "transport": "Pengangkutan",
+  "essential": "Keperluan lain",
+  "surplus": "Baki fleksibel",
+  "optional": "Simpanan atau belanja pilihan",
+  "meals": "Pecahan makan",
+  "mealNote": "Sasaran mengikut profil",
+  "breakfast": "Sarapan",
+  "lunch": "Tengah hari",
+  "dinner": "Malam",
+  "details": "Analisis lanjut dan simulasi",
+  "setCash": "Tetapkan baki",
+  "profileTitle": "Profil perbelanjaan",
+  "profileMode": "Status",
+  "area": "Kawasan belajar atau bekerja",
+  "areaUnset": "Kawasan belum ditetapkan",
+  "profileNote": "Sasaran harian boleh diubah mengikut kos sebenar. Jumlah lalai ialah anggaran permulaan, bukan harga di kawasan ini.",
+  "transportNote": "Jika petrol atau pengangkutan sudah termasuk dalam komitmen, masukkan RM0 untuk mengelakkan kiraan berganda.",
+  "invalid": "Masukkan jumlah harian yang sah (RM0 atau lebih, sehingga RM100,000).",
+  "saved": "Profil disimpan.",
+  "target": "Sasaran {amt}",
+  "needTitle": "Lengkapkan maklumat kewangan",
+  "needPay": "Tetapkan hari gaji untuk membahagikan baki mengikut jumlah hari.",
+  "needCash": "Tetapkan baki tunai sebenar untuk mengira peruntukan secara automatik.",
+  "gapTitle": "Kekurangan {amt} sehari",
+  "gapBody": "Baki tidak mencukupi untuk sasaran keperluan. Jangan anggap peruntukan makan yang lebih rendah mencukupi. Semak belanja pilihan dan kos sebenar.",
+  "confirmTitle": "{n} bil belum disahkan",
+  "confirmBody": "Peruntukan masih anggaran sehingga jumlah bil sebenar disahkan.",
+  "coveredTitle": "Keperluan harian diperuntukkan",
+  "studentTip": "Utamakan makanan di kafeteria kampus dan perjalanan kelas. Simpan lebihan jika tidak diperlukan.",
+  "generalTip": "Utamakan keperluan harian. Simpan lebihan jika tidak diperlukan.",
+  "mode": {
+   "student": "Pelajar",
+   "working": "Bekerja",
+   "personal": "Peribadi"
+  },
+  "modeLabel": {
+   "student": "MOD PELAJAR",
+   "working": "MOD BEKERJA",
+   "personal": "PELAN PERIBADI"
+  },
+  "state": {
+   "pending": "Belum dikira",
+   "short": "Baki tidak cukup",
+   "covered": "Diperuntukkan"
+  },
+  "foodNearby": "Cari makanan bajet sekitar kawasan →"
  }
 }

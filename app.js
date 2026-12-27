@@ -6,6 +6,7 @@ import * as F from './js/finance.js';
 import * as P from './js/plans.js';
 import * as R from './js/reports.js';
 import * as C from './js/coach.js';
+import * as S from './js/student.js';
 import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
 import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
 
@@ -922,6 +923,57 @@ function renderBillVisual(list,current){
   $('d-bills-left').closest('.month-hero').classList.toggle('has-estimates',!!pending.length);
 }
 let coachCut=10,coachFacts=null,coachSignature='',coachRunning=false;
+function studentProfile(){return S.normalizeStudentProfile(store.getSetting('studentProfile'));}
+const studentFields=['breakfast','lunch','dinner','transport','essential'];
+$('student-edit').onclick=async()=>{
+  if(dialogResolve)return;
+  const p=studentProfile();
+  let newProfile=null;
+  const ok=await ask({title:t('student.profileTitle'),body:`<label>${esc(t('student.profileMode'))}<select id="student-profile-mode">${['student','working','personal'].map(k=>`<option value="${k}" ${p.mode===k?'selected':''}>${esc(t('student.mode.'+k))}</option>`).join('')}</select></label><label>${esc(t('student.area'))}<input id="student-profile-area" type="text" maxlength="80" value="${esc(p.area)}"></label><p class="fine">${esc(t('student.profileNote'))}</p><div class="student-form-grid">${studentFields.map(k=>`<label>${esc(t('student.'+k))} (RM)<input id="student-profile-${k}" type="text" inputmode="decimal" autocomplete="off" value="${(p[k+'Sen']/100).toFixed(2)}"></label>`).join('')}</div><p class="fine">${esc(t('student.transportNote'))}</p><p class="form-error" id="student-profile-error" role="alert" hidden></p>`,actions:[{label:t('common.cancel'),value:false},{label:t('common.save'),kind:'add-btn',value:true}],validate(value){
+    if(!value)return true;
+    const profile={mode:$('student-profile-mode').value,area:$('student-profile-area').value.trim()};
+    for(const k of studentFields){
+      const n=F.parseBillAmount($('student-profile-'+k).value);
+      if(n===null||n>1e7){$('student-profile-error').hidden=false;$('student-profile-error').textContent=t('student.invalid');$('student-profile-'+k).focus();return false;}
+      profile[k+'Sen']=n;
+    }
+    newProfile=S.normalizeStudentProfile(profile);return true;
+  }});
+  if(ok)try{await store.setSetting('studentProfile',newProfile);toast(t('student.saved'),{kind:'ok'});}catch(e){fail(e);}
+};
+$('student-setup-cash').onclick=()=>$('sts-setup').click();
+$('student-setup-pay').onclick=()=>$('payday-edit').click();
+function renderStudent(v){
+  const p=studentProfile(),plan=S.studentPlan(p,v.dailySen,v.days),a=plan.allocation;
+  $('student-mode').textContent=t('student.modeLabel.'+p.mode);
+  $('student-area').textContent=p.area||t('student.areaUnset');
+  $('student-food-link').hidden=!p.area;
+  if(p.area)$('student-food-link').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.mode==='student'?'kafeteria dan makanan bajet ':'makanan bajet ')+p.area);
+  $('student-target').textContent=fmt(plan.targetSen);
+  $('student-coverage').textContent=a?(Math.round(plan.targetSen===0?100:Math.min(100,plan.capSen/plan.targetSen*100))+'%'):'—';
+  $('coach-panel').style.setProperty('--student-cover',a?plan.targetSen===0?100:Math.min(100,plan.capSen/plan.targetSen*100):0);
+  const state=!a?'pending':plan.gapSen>0?'short':'covered';
+  $('student-status').dataset.state=state;$('student-status').textContent=t('student.state.'+state);
+  const amt=(id,n)=>{if(n===null||n===undefined){cancelAnimationFrame($(id)._raf);delete $(id)._v;$(id).textContent='—';}else tween($(id),n,x=>(v.estimates?'≈ ':'')+fmt(x));};
+  for(const [key,target] of [['food',plan.foodTarget],['transport',p.transportSen],['essential',p.essentialSen]]){
+    amt('student-'+key,a?.[key]);$('student-'+key+'-target').textContent=t('student.target',{amt:fmt(target)});
+  }
+  amt('student-surplus',a?.surplus);
+  const total=a?Math.max(plan.capSen,plan.targetSen):0;
+  for(const k of ['food','transport','essential','surplus'])$('seg-'+k).style.width=total?(a[k]/total*100)+'%':'0%';
+  $('seg-gap').style.width=total?(plan.gapSen/total*100)+'%':'0%';
+  // Meal amounts are targets, not a claim an inadequate allocation is enough.
+  ['breakfast','lunch','dinner'].forEach((k,i)=>{$('student-'+k).textContent=fmt(plan.mealTargets[i]);});
+  $('student-setup').hidden=!!a;$('student-setup-cash').hidden=v.hasCashData;$('student-setup-pay').hidden=!!v.days;
+  let title,body;
+  if(!a){title=t('student.needTitle');body=t(v.hasCashData?'student.needPay':'student.needCash');}
+  else if(plan.gapSen>0){title=t('student.gapTitle',{amt:fmt(plan.gapSen)});body=t('student.gapBody');}
+  else if(v.uncertain){title=t('student.confirmTitle',{n:v.uncertain});body=t('student.confirmBody');}
+  else {title=t('student.coveredTitle');body=t(p.mode==='student'?'student.studentTip':'student.generalTip');}
+  $('student-guidance').dataset.state=state;$('student-guide-title').textContent=title;$('student-guide').textContent=body;
+  return {mode:p.mode,foodTargetRm:plan.foodTarget/100,foodAllocatedRm:a?a.food/100:null,transportAllocatedRm:a?a.transport/100:null,essentialAllocatedRm:a?a.essential/100:null,flexibleRm:a?a.surplus/100:null,dailyEssentialShortfallRm:plan.gapSen===null?null:plan.gapSen/100};
+}
+
 $('coach-cut').onclick=e=>{const b=e.target.closest('button[data-cut]');if(!b)return;coachCut=Number(b.dataset.cut);renderDash(store.monthlyExpenses(ui.dm,true));};
 function renderCoach(all,list,today,safe,current){
   $('coach-panel').hidden=!current;
@@ -932,6 +984,7 @@ function renderCoach(all,list,today,safe,current){
   const v=C.budgetCoach({txs:all,bills:list,nextBills,today,payday:p,safeSen:safe.safeSen,budgets:store.getSetting('budgets'),cutPct:coachCut,hasCashData:cashData});
   $('coach-daily').textContent=v.dailySen===null?'—':(v.estimates?'≈ ':'')+fmt(v.dailySen);
   $('coach-daily-note').textContent=!cashData?t('coach.needCash'):v.dailySen===null?t('coach.needPay'):t('coach.dailyNote',{n:v.days});
+  const studentFacts=renderStudent(v);
   const tips=[];
   if(v.uncertain)tips.push(['!','coach.confirmBills',{n:v.uncertain}]);
   if(v.urgentSen>0)tips.push(['!','coach.urgent',{amt:(v.estimates?'≈ ':'')+fmt(v.urgentSen)}]);
@@ -948,7 +1001,7 @@ function renderCoach(all,list,today,safe,current){
   $('coach-bar').style.width=v.discretionarySen?v.cut+'%':'0%';
   $('coach-cut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cut===coachCut)));
   // Never give the model free-text categories or transaction details. The numeric summary is authoritative.
-  const facts={dailyCapRm:v.dailySen===null?null:v.dailySen/100,days:v.days,estimated:v.estimates,unconfirmedBills:v.uncertain,urgentRm:v.urgentSen/100,shortfallRm:cashData?Math.max(0,-v.availableSen)/100:null,discretionaryRm:v.discretionarySen/100,simulatedReductionRm:v.possibleSen/100,cutPercent:v.cut,budgetLimitsExceeded:v.over,hasCashData:cashData};
+  const facts={...studentFacts,dailyCapRm:v.dailySen===null?null:v.dailySen/100,days:v.days,estimated:v.estimates,unconfirmedBills:v.uncertain,urgentRm:v.urgentSen/100,shortfallRm:cashData?Math.max(0,-v.availableSen)/100:null,discretionaryRm:v.discretionarySen/100,simulatedReductionRm:v.possibleSen/100,cutPercent:v.cut,budgetLimitsExceeded:v.over,hasCashData:cashData};
   const signature=JSON.stringify([facts,getLang()]);
   if(signature!==coachSignature){coachSignature=signature;coachFacts=facts;$('coach-ai-result').hidden=true;$('coach-ai-result').textContent='';}
   $('coach-ai-btn').hidden=!globalThis.LanguageModel;

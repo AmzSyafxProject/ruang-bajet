@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc10" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc11" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -88,6 +88,30 @@
         </div>
         <p id="d-current-note" class="fine" hidden data-i18n="month.historyNote">Jumlah bulan lampau adalah berdasarkan jadual komitmen dan rekod bayaran. Komitmen lama tanpa rekod bayaran ialah anggaran, bukan baki bank.</p>
         <p id="d-legacy-note" class="fine" hidden data-i18n="month.legacyNote">Bil lama bertanda bayar tanpa transaksi lejar.</p>
+        <article class="panel coach-panel student-panel" id="coach-panel">
+          <div class="coach-heading">
+            <div class="coach-emblem" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 12l13-7 13 7-13 7L3 12zM8 15v8q8 5 16 0v-8M29 12v8"/></svg></div>
+            <div><p class="priority-kicker" id="student-mode">MOD PELAJAR</p><h2 data-i18n="student.title">Pelan belanja harian</h2><p class="student-area" id="student-area">Pasir Gudang, Johor</p></div>
+            <button type="button" id="student-edit" class="student-edit" data-i18n="student.edit">Profil</button>
+          </div>
+          <div class="coach-daily student-hero"><div><span data-i18n="coach.daily">Had belanja harian hingga gaji</span><strong id="coach-daily">—</strong><small id="coach-daily-note">—</small></div><div class="student-gauge" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="student-track" cx="56" cy="56" r="44"/><circle class="student-progress" cx="56" cy="56" r="44" pathLength="100"/></svg><div><strong id="student-coverage">—</strong><small data-i18n="student.coverage">Keperluan</small></div></div></div>
+          <div class="student-alloc-head"><div><p class="label" data-i18n="student.allocation">Peruntukan sehari</p><b id="student-target">—</b><small id="student-target-label" data-i18n="student.targetNote">Sasaran keperluan</small></div><span id="student-status" class="student-status">—</span></div>
+          <div class="student-segment" aria-hidden="true"><i id="seg-food" class="seg-food"></i><i id="seg-transport" class="seg-transport"></i><i id="seg-essential" class="seg-essential"></i><i id="seg-surplus" class="seg-surplus"></i><i id="seg-gap" class="seg-gap"></i></div>
+          <div class="student-grid">
+            <div class="student-tile food-tile"><span class="student-symbol"><svg viewBox="0 0 24 24"><path d="M4 3v6c0 3 4 3 4 0V3M6 3v18M16 3c-2 3-3 6-3 9h4v9M17 3v9"/></svg></span><div><span data-i18n="student.food">Makan</span><strong id="student-food">—</strong><small id="student-food-target">—</small></div></div>
+            <div class="student-tile transport-tile"><span class="student-symbol"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 18v3M16 18v3M7 15h2M15 15h2"/></svg></span><div><span data-i18n="student.transport">Pengangkutan</span><strong id="student-transport">—</strong><small id="student-transport-target">—</small></div></div>
+            <div class="student-tile essential-tile"><span class="student-symbol"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M8 10l2 2 5-5M8 15h7"/></svg></span><div><span data-i18n="student.essential">Keperluan lain</span><strong id="student-essential">—</strong><small id="student-essential-target">—</small></div></div>
+            <div class="student-tile surplus-tile"><span class="student-symbol"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM4 7l12-4v4M15 13h5"/><circle cx="15" cy="13" r="1"/></svg></span><div><span data-i18n="student.surplus">Baki fleksibel</span><strong id="student-surplus">—</strong><small data-i18n="student.optional">Simpanan atau belanja pilihan</small></div></div>
+          </div>
+          <div class="student-meal"><div class="student-meal-head"><b data-i18n="student.meals">Pecahan makan</b><small data-i18n="student.mealNote">Sasaran mengikut profil</small></div><div class="student-meal-grid"><div><span data-i18n="student.breakfast">Sarapan</span><strong id="student-breakfast">—</strong></div><div><span data-i18n="student.lunch">Tengah hari</span><strong id="student-lunch">—</strong></div><div><span data-i18n="student.dinner">Malam</span><strong id="student-dinner">—</strong></div></div><a id="student-food-link" class="student-food-link" href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer" hidden data-i18n="student.foodNearby">Cari makanan bajet sekitar kawasan →</a></div>
+          <div class="student-guidance" id="student-guidance" role="status"><span class="student-guide-icon" aria-hidden="true">i</span><div><b id="student-guide-title">—</b><p id="student-guide">—</p></div></div>
+          <div class="student-setup" id="student-setup" hidden><button class="secondary-btn" id="student-setup-cash" type="button" data-i18n="student.setCash">Tetapkan baki</button><button class="secondary-btn" id="student-setup-pay" type="button" data-i18n="pay.edit">Tetapkan</button></div>
+          <details class="student-details"><summary data-i18n="student.details">Analisis lanjut dan simulasi</summary>
+          <ul id="coach-tips" class="coach-tips"></ul>
+          <div class="coach-saving"><div class="coach-saving-top"><div><p class="label" data-i18n="coach.whatIf">Sasaran pengurangan belanja</p><strong id="coach-saving">—</strong><small id="coach-saving-note">—</small></div><div class="cut-options" id="coach-cut" role="group" data-i18n-attr="aria-label:coach.whatIf"><button type="button" data-cut="10" aria-pressed="true">10%</button><button type="button" data-cut="20" aria-pressed="false">20%</button><button type="button" data-cut="30" aria-pressed="false">30%</button></div></div><div class="coach-bar" aria-hidden="true"><i id="coach-bar"></i></div><p class="fine" data-i18n="coach.scenarioNote">Anggaran penjimatan berdasarkan rekod hiburan, pembelian dan langganan. Jumlah sebenar mungkin berbeza.</p></div>
+          <div class="coach-ai"><div><b data-i18n="coach.aiTitle">Ringkasan AI</b><p class="fine" id="coach-ai-status" data-i18n="coach.aiUnavailable">Ringkasan AI tidak tersedia pada pelayar atau bahasa ini. Analisis bajet masih boleh digunakan.</p></div><button type="button" class="secondary-btn" id="coach-ai-btn" hidden data-i18n="coach.aiButton">Jana ringkasan</button></div><p class="coach-ai-result" id="coach-ai-result" aria-live="polite" hidden></p>
+          </details>
+        </article>
         <div id="pay-finances" class="pay-finances">
           <article class="finance-tile" id="d-spend-card"><span class="finance-icon cash-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM4 7l12-4v4M15 13h5"/></svg></span><div><span data-i18n="pay.available">Baki boleh belanja</span><strong id="d-available">—</strong><small data-i18n="pay.availableNote">Selepas komitmen dan dana</small></div></article>
           <article class="finance-tile" id="d-debt-card"><span class="finance-icon debt-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><div><span data-i18n="pay.debt">Jumlah baki hutang</span><strong id="d-debt">—</strong><small id="d-debt-note"></small><button type="button" id="d-debt-link" class="text-action" data-i18n="pay.manageDebts">Urus hutang →</button></div></article>
@@ -106,13 +130,6 @@
           <div class="bill-visual-body"><div class="bill-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="48"/><circle class="ring-fixed" cx="60" cy="60" r="48" pathLength="100"/><circle class="ring-variable" cx="60" cy="60" r="48" pathLength="100"/></svg><div><strong id="bill-ring-count">0</strong><small data-i18n="variable.items">komitmen</small></div></div>
           <div class="bill-legend"><div><i class="fixed-dot"></i><span data-i18n="variable.fixed">Tetap</span><b id="bill-fixed-total">—</b></div><div><i class="variable-dot"></i><span data-i18n="variable.variable">Berubah</span><b id="bill-variable-total">—</b></div><div class="bill-estimate-row" id="bill-estimate-row" hidden><i></i><span id="bill-estimate-count">—</span><b id="bill-estimate-total">—</b></div></div></div>
           <p class="fine" id="bill-estimate-note" hidden data-i18n="variable.estimateNote">≈ Jumlah anggaran termasuk bil yang belum disahkan.</p>
-        </article>
-        <article class="panel coach-panel" id="coach-panel">
-          <div class="coach-heading"><div class="coach-emblem" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3l2.9 9.1L28 15l-9.1 2.9L16 27l-2.9-9.1L4 15l9.1-2.9L16 3zM26 5v6M23 8h6M6 23v5M3.5 25.5h5"/></svg></div><div><p class="priority-kicker" data-i18n="coach.kicker">PEMBANTU BAJET</p><h2 data-i18n="coach.title">Ringkasan perbelanjaan</h2></div><span class="coach-private" data-i18n="coach.local">Pada peranti</span></div>
-          <div class="coach-daily"><div><span data-i18n="coach.daily">Had belanja harian hingga gaji</span><strong id="coach-daily">—</strong><small id="coach-daily-note">—</small></div><div class="coach-pulse" aria-hidden="true"><svg viewBox="0 0 100 72"><circle cx="53" cy="36" r="29"/><circle cx="53" cy="36" r="21"/><path d="M53 25v22M45 30h13q6 0 6 5t-6 5H48q-6 0-6 5M13 11v12M7 17h12M88 48v12M82 54h12"/></svg></div></div>
-          <ul id="coach-tips" class="coach-tips"></ul>
-          <div class="coach-saving"><div class="coach-saving-top"><div><p class="label" data-i18n="coach.whatIf">Sasaran pengurangan belanja</p><strong id="coach-saving">—</strong><small id="coach-saving-note">—</small></div><div class="cut-options" id="coach-cut" role="group" data-i18n-attr="aria-label:coach.whatIf"><button type="button" data-cut="10" aria-pressed="true">10%</button><button type="button" data-cut="20" aria-pressed="false">20%</button><button type="button" data-cut="30" aria-pressed="false">30%</button></div></div><div class="coach-bar" aria-hidden="true"><i id="coach-bar"></i></div><p class="fine" data-i18n="coach.scenarioNote">Anggaran penjimatan berdasarkan rekod hiburan, pembelian dan langganan. Jumlah sebenar mungkin berbeza.</p></div>
-          <div class="coach-ai"><div><b data-i18n="coach.aiTitle">Ringkasan AI</b><p class="fine" id="coach-ai-status" data-i18n="coach.aiUnavailable">Ringkasan AI tidak tersedia pada pelayar atau bahasa ini. Analisis bajet masih boleh digunakan.</p></div><button type="button" class="secondary-btn" id="coach-ai-btn" hidden data-i18n="coach.aiButton">Jana ringkasan</button></div><p class="coach-ai-result" id="coach-ai-result" aria-live="polite" hidden></p>
         </article>
         <div id="actual-grid" class="summary-grid period-grid">
           <article class="metric"><span class="label" data-i18n="dash.income">Pendapatan diterima</span><strong id="d-income">—</strong><span class="metric-note" id="d-income-note">&nbsp;</span></article>
@@ -496,6 +513,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc10"></script>
+  <script type="module" src="app.js?v=5.0.0-rc11"></script>
 </body>
 </html>

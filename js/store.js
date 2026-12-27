@@ -3,14 +3,16 @@ import { t } from './i18n.js';
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
 import { tx, all, openDb } from './db.js';
 import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js';
+import { DEFAULT_STUDENT_PROFILE } from './student.js';
 import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
-const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve', 'plans', 'payday'];
+const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve', 'plans', 'payday', 'studentProfile'];
 const MAX_SNAPSHOTS = 15;
 
 export const DEFAULTS = {
+  studentProfile: DEFAULT_STUDENT_PROFILE,
   incomeSen: 0, targetSen: 0, payday: { day: 0, amountSen: 0 },
   commute: { distance: 0, days: 0, efficiency: 15, fuelPriceSen: 0, roundTrip: true },
   openingSen: 0, budgets: { overallSen: 0, categories: {} }, reserve: { savings: true, extraSen: 0 }, plans: { goals: [], debts: [], subs: [] },

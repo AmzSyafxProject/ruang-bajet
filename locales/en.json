@@ -858,5 +858,59 @@
   "aiUnavailable": "AI summaries are unavailable for this browser or language. Budget analysis remains available.",
   "aiWorking": "Preparing summary…",
   "aiDone": "Check the AI summary against the figures above."
+ },
+ "student": {
+  "title": "Daily spending plan",
+  "edit": "Profile",
+  "coverage": "Essentials",
+  "allocation": "Daily allocation",
+  "targetNote": "Essential spending target",
+  "food": "Food",
+  "transport": "Transport",
+  "essential": "Other essentials",
+  "surplus": "Flexible balance",
+  "optional": "Savings or optional spending",
+  "meals": "Meal breakdown",
+  "mealNote": "Profile targets",
+  "breakfast": "Breakfast",
+  "lunch": "Lunch",
+  "dinner": "Dinner",
+  "details": "More analysis and scenarios",
+  "setCash": "Set balance",
+  "profileTitle": "Spending profile",
+  "profileMode": "Status",
+  "area": "Study or work area",
+  "areaUnset": "Area not set",
+  "profileNote": "Adjust daily targets to your actual costs. Default amounts are starting estimates, not local prices.",
+  "transportNote": "If fuel or transport is already included in commitments, enter RM0 to avoid double counting.",
+  "invalid": "Enter a valid daily amount (RM0 or more, up to RM100,000).",
+  "saved": "Profile saved.",
+  "target": "Target {amt}",
+  "needTitle": "Complete your financial details",
+  "needPay": "Set your payday to divide the remaining balance by days.",
+  "needCash": "Set your actual cash balance to calculate allocations automatically.",
+  "gapTitle": "{amt} daily shortfall",
+  "gapBody": "Your balance does not cover essential targets. A lower food allocation is not necessarily sufficient. Review optional spending and actual costs.",
+  "confirmTitle": "{n} unconfirmed bills",
+  "confirmBody": "Allocations remain estimates until actual bill amounts are confirmed.",
+  "coveredTitle": "Daily essentials allocated",
+  "studentTip": "Prioritise campus meals and class travel. Save any unneeded balance.",
+  "generalTip": "Prioritise daily essentials. Save any unneeded balance.",
+  "mode": {
+   "student": "Student",
+   "working": "Working",
+   "personal": "Personal"
+  },
+  "modeLabel": {
+   "student": "STUDENT MODE",
+   "working": "WORK MODE",
+   "personal": "PERSONAL PLAN"
+  },
+  "state": {
+   "pending": "Not calculated",
+   "short": "Insufficient balance",
+   "covered": "Allocated"
+  },
+  "foodNearby": "Find budget meals in your area →"
  }
 }

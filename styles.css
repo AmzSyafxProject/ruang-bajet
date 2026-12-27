@@ -1001,3 +1001,74 @@ html,body{overflow-x:hidden}
 
 /* RC9 brand mark: the system masks installation icons, the app rounds its own logo. */
 #splash img,.gate-logo,.drawer-brand .brand-logo{border-radius:22%}
+
+/* RC11 • Visual daily plan. Actual amounts come from the local finance engine. */
+.student-panel{gap:12px;padding:18px;border-radius:23px;--food:#159D86;--transport:#4B8DE0;--essential:#D39B4C;--surplus:#8267C8;--gap:#D66C75}
+.student-panel .coach-heading{align-items:center}
+.student-panel .coach-heading h2{font-size:1.18rem}
+.student-area{font-size:.72rem;color:var(--muted);margin:4px 0 0;line-height:1.25;overflow-wrap:anywhere}
+.student-edit{background:var(--surface-2);border:1px solid var(--line);border-radius:11px;color:var(--accent-text);font:700 .74rem var(--font);min-height:38px;padding:6px 11px;cursor:pointer;flex:none}
+.student-hero{grid-template-columns:minmax(0,1fr) 100px;background:radial-gradient(ellipse at 98% 10%,#277B79 0,transparent 65%),linear-gradient(135deg,#193A55,#14575D);padding:15px;border-radius:18px;gap:8px;min-height:124px}
+.student-hero>div:first-child>strong{font-size:clamp(1.45rem,6vw,2.1rem);overflow-wrap:anywhere}
+.student-gauge{position:relative;width:100%;aspect-ratio:1}
+.student-gauge svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.student-gauge circle{fill:none;stroke-width:9}
+.student-track{stroke:#ffffff29}
+.student-progress{stroke:#A0F1D6;stroke-dasharray:var(--student-cover,0) 100;stroke-linecap:round;transition:stroke-dasharray 700ms cubic-bezier(.2,.8,.2,1)}
+.student-gauge>div{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:2px;text-align:center}
+.student-gauge>div>strong{font-size:1.25rem;line-height:1.1;color:white;font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+.student-gauge>div>small{font-size:.64rem;color:#DAF8F2}
+.student-alloc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.student-alloc-head>div{display:grid;gap:2px;min-width:0}.student-alloc-head .label{font-weight:650;font-size:.74rem;color:var(--muted);margin:0}
+.student-alloc-head b{font-size:1.15rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.student-alloc-head small{font-size:.67rem;color:var(--muted)}
+.student-status{font-size:.68rem;font-weight:750;padding:6px 8px;border-radius:9px;background:var(--surface-2);color:var(--muted);text-align:center;max-width:120px}
+.student-status[data-state=covered]{color:var(--positive);background:color-mix(in srgb,var(--positive) 12%,var(--surface))}
+.student-status[data-state=short]{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--surface))}
+.student-segment{display:flex;height:9px;overflow:hidden;background:var(--surface-2);border-radius:99px;gap:0}
+.student-segment i{display:block;height:100%;width:0;transition:width 700ms cubic-bezier(.2,.8,.2,1);flex:none}
+.seg-food{background:var(--food)}.seg-transport{background:var(--transport)}.seg-essential{background:var(--essential)}.seg-surplus{background:var(--surplus)}.seg-gap{background:repeating-linear-gradient(135deg,var(--gap) 0 5px,color-mix(in srgb,var(--gap) 35%,var(--surface)) 5px 10px)}
+.student-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.student-tile{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:11px 9px;border:1px solid var(--line);background:var(--surface-2);border-radius:14px}
+.student-tile>div{display:grid;gap:4px;min-width:0;flex:1}
+.student-tile>div>span{font-size:.72rem;font-weight:700;color:var(--muted);line-height:1.2}
+.student-tile strong{font-size:clamp(.98rem,3.7vw,1.24rem);font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.025em;overflow-wrap:anywhere}
+.student-tile small{font-size:.65rem;color:var(--muted);line-height:1.3}
+.student-symbol{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;flex:none}
+.student-symbol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.food-tile .student-symbol{color:var(--food);background:color-mix(in srgb,var(--food) 13%,var(--surface))}
+.transport-tile .student-symbol{color:var(--transport);background:color-mix(in srgb,var(--transport) 13%,var(--surface))}
+.essential-tile .student-symbol{color:var(--essential);background:color-mix(in srgb,var(--essential) 15%,var(--surface))}
+.surplus-tile .student-symbol{color:var(--surplus);background:color-mix(in srgb,var(--surplus) 13%,var(--surface))}
+.student-meal{border:1px solid var(--line);border-radius:13px;padding:12px}
+.student-meal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin-bottom:9px}
+.student-meal-head b{font-size:.82rem}.student-meal-head small{font-size:.68rem;color:var(--muted)}
+.student-meal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.student-meal-grid>div{display:grid;gap:5px;padding:9px 7px;border-radius:9px;background:var(--surface-2);min-width:0;text-align:center}
+.student-meal-grid span{font-size:.68rem;color:var(--muted);line-height:1.2}
+.student-meal-grid strong{font-size:.89rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.student-guidance{display:flex;gap:9px;padding:11px;border-radius:12px;background:color-mix(in srgb,var(--positive) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--positive) 17%,var(--line));color:var(--ink)}
+.student-guidance[data-state=short]{background:color-mix(in srgb,var(--danger) 9%,var(--surface));border-color:color-mix(in srgb,var(--danger) 19%,var(--line))}
+.student-guidance[data-state=pending]{background:var(--surface-2);border-color:var(--line)}
+.student-guide-icon{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;flex:none;background:var(--surface);color:var(--accent-text);font-weight:800;font-style:normal}
+.student-guidance b{font-size:.82rem;font-weight:750;line-height:1.35}
+.student-guidance p{margin:3px 0 0;font-size:.73rem;line-height:1.45;color:var(--muted)}
+.student-setup{display:flex;gap:7px;flex-wrap:wrap}.student-setup button{font-size:.73rem;padding:8px 12px;min-height:38px}
+.student-details{border-top:1px solid var(--line);padding-top:10px}
+.student-details summary{cursor:pointer;color:var(--accent-text);font-size:.82rem;font-weight:750;padding:5px 0}
+.student-details[open]>summary{margin-bottom:12px}
+.student-details[open]>.coach-tips,.student-details[open]>.coach-saving{margin-bottom:12px}
+.student-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.student-form-grid label{font-size:.75rem;min-width:0}
+.student-form-grid input{min-width:0;width:100%;box-sizing:border-box}
+@media(min-width:850px){.student-panel{padding:22px;gap:15px}.student-hero{grid-template-columns:1fr 112px;padding:20px}.student-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.student-tile{padding:13px 10px}.student-meal-grid{max-width:620px}.student-meal-grid>div{padding:10px}.student-tile strong{font-size:1.24rem}}
+@media(max-width:380px){.student-panel{padding:13px}.student-hero{grid-template-columns:1fr 83px;min-height:112px;padding:12px}.student-gauge>div>strong{font-size:1rem}.student-tile{gap:6px;padding:9px 7px}.student-symbol{width:25px;height:25px}.student-symbol svg{width:16px;height:16px}.student-tile>div>span{font-size:.67rem}.student-tile strong{font-size:.94rem}.student-meal-grid strong{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){.student-progress,.student-segment i{transition:none!important}}
+.student-food-link{display:inline-block;padding-top:10px;font-size:.72rem;font-weight:700;color:var(--accent-text);text-decoration:none}
+.view.entering .student-panel{animation:rise 420ms cubic-bezier(.2,.8,.2,1) both}
+.view.entering .student-tile{animation:rise 380ms cubic-bezier(.2,.8,.2,1) both}
+.view.entering .student-tile:nth-child(2){animation-delay:45ms}
+.view.entering .student-tile:nth-child(3){animation-delay:90ms}
+.view.entering .student-tile:nth-child(4){animation-delay:135ms}
+@media(min-width:850px){.student-meal-grid{max-width:none}}
+@media(prefers-reduced-motion:reduce){.view.entering .student-panel,.view.entering .student-tile{animation:none!important}}

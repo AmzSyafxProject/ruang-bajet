@@ -34,7 +34,7 @@ export async function localAiSummary(model, facts, lang, options={}) {
   let session;
   try{
     session=await model.create(config);
-    const prompt='Write a short supportive summary (max 3 sentences) in '+(lang==='ms'?'Malay':'English')+'. Restate only the supplied verified budgeting observations. Do not invent numbers, give investment advice, or tell the person to skip essential bills. Estimates are not guaranteed. Output plain text only. Observations: '+JSON.stringify(facts);
-    return String(await session.prompt(prompt,options)).trim().slice(0,1200);
+    const prompt='Write a concise, professional financial summary (max 3 sentences). Avoid slogans, emojis, filler and semicolons in '+(lang==='ms'?'Malay':'English')+'. Restate only the supplied verified budgeting observations. Do not invent numbers, give investment advice, or tell the person to skip essential bills. Estimates are not guaranteed. Output plain text only. Observations: '+JSON.stringify(facts);
+    return String(await session.prompt(prompt,options)).trim().replace(/;/g,'.').slice(0,1200);
   }finally{session?.destroy();}
 }

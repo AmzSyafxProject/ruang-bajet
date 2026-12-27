@@ -827,7 +827,10 @@
   "manage": "Manage →",
   "items": "commitments",
   "pending": "{n} unconfirmed",
-  "estimateNote": "≈ Estimated totals include unconfirmed bills."
+  "estimateNote": "≈ Estimated totals include unconfirmed bills.",
+  "prefilled": "The estimate is prefilled. Check or change it to this month’s actual amount.",
+  "confirmPaid": "Confirm payment",
+  "invalidAmount": "Enter RM0 or more with up to two decimal places."
  },
  "coach": {
   "kicker": "BUDGET COACH",

@@ -181,3 +181,8 @@ test('normalization preserves monthly overrides, template revisions and settled 
   assert.deepEqual(b.revisions,{'2026-12':{mode:'variable',amountSen:10000}});
   assert.equal(normalizeExpense({id:'old',name:'Old',amountSen:1000}).mode,'fixed');
 });
+
+test('bill input accepts decimal commas, prefilled values and zero without rounding invalid input',()=>{
+  for(const [s,n] of [['83.11',8311],['83,11',8311],['0.00',0],['0',0],['.5',50],[' 12,4 ',1240],['10000000000',1e12]])assert.equal(F.parseBillAmount(s),n,s);
+  for(const s of ['', ' ', '-', '-1', '1.234', '1,000.50', 'Infinity', '1e2', '10000000000.01','abc'])assert.equal(F.parseBillAmount(s),null,s);
+});

@@ -827,7 +827,10 @@
   "manage": "Urus →",
   "items": "komitmen",
   "pending": "{n} belum disahkan",
-  "estimateNote": "≈ Jumlah anggaran termasuk bil yang belum disahkan."
+  "estimateNote": "≈ Jumlah anggaran termasuk bil yang belum disahkan.",
+  "prefilled": "Anggaran telah diisi. Semak atau ubah kepada jumlah sebenar bulan ini.",
+  "confirmPaid": "Sahkan bayaran",
+  "invalidAmount": "Masukkan jumlah RM0 atau lebih dengan maksimum dua tempat perpuluhan."
  },
  "coach": {
   "kicker": "PEMBANTU BAJET",

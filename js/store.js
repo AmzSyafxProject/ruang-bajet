@@ -228,10 +228,19 @@ export const restoreTx = id => updateTx(id, { deleted: false });
 
 // Tanda bil dibayar/belum: satu transaksi atomik. Bayaran direkod SEKALI dalam lejar (rujukan idempoten
 // 'bill:<id>:<YYYY-MM>') — tanda semula tidak menggandakan; nyahtanda memadam (tombstone) rekod itu.
-export function setBillPaid(id, paid, ym = monthKey(dateStr())) {
+export function setBillPaid(id, paid, ym = monthKey(dateStr()), confirmedSen = undefined) {
   return commit(s => {
-    const cur = state.expenses.get(id);
-    if (!cur || cur.deleted || ym !== monthKey(dateStr())) throw new Error(t('err.notFound'));
+    const existing = state.expenses.get(id);
+    if (!existing || existing.deleted || ym !== monthKey(dateStr())) throw new Error(t('err.notFound'));
+    let cur = existing;
+    // One transaction for confirmation and payment. Never write an amount into an
+    // already-paid record, another month, or a recurring fixed commitment.
+    if (confirmedSen !== undefined) {
+      if (!paid || billTerms(existing, ym).mode !== 'variable' ||
+          !Number.isSafeInteger(confirmedSen) || confirmedSen < 0 || confirmedSen > 1e12 ||
+          billPaidInMonth(existing, [...state.ledger.values()], ym)) throw new Error(t('err.invalidItem'));
+      cur = {...existing, monthlyAmounts:{...existing.monthlyAmounts,[ym]:confirmedSen}};
+    }
     const terms = billTerms(cur, ym);
     if (paid && terms.estimated) throw new Error(t('variable.confirmFirst'));
     const zeroSettled = {...cur.zeroSettled};
@@ -247,6 +256,7 @@ export function setBillPaid(id, paid, ym = monthKey(dateStr())) {
       if (terms.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
       else if (prev && !prev.deleted) throw new Error(t('err.invalidItem'));
     } else if (prev && !prev.deleted) led = normalizeTx({ ...prev, deleted: true, updatedAt: after(prev.updatedAt) });
+    if (paid && terms.amountSen > 0 && !led) throw new Error(t('err.invalidTx'));
     putExp(s, exp); if (led) putLed(s, led);
     return () => { memExp(exp); if (led) memLed(led); return exp; };
   });

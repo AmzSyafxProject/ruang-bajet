@@ -76,7 +76,7 @@ const fail = e => toast(t('err.saveFail', { msg: e?.message || t('err.unknown') 
 const guard = p => p.catch(fail);
 
 let dialogResolve = null;
-function ask({ title, body = '', eyebrow = t('dlg.confirm'), actions }) {
+function ask({ title, body = '', eyebrow = t('dlg.confirm'), actions, validate }) {
   $('dialog-title').textContent = title;
   $('dialog-eyebrow').textContent = eyebrow;
   $('dialog-body').innerHTML = body;
@@ -85,7 +85,12 @@ function ask({ title, body = '', eyebrow = t('dlg.confirm'), actions }) {
   $('dialog-actions').querySelector('button:last-child').focus();
   return new Promise(res => {
     dialogResolve = v => { $('dialog').classList.remove('open'); dialogResolve = null; res(v); };
-    $('dialog-actions').onclick = e => { const b = e.target.closest('button'); if (b) dialogResolve(actions[+b.dataset.i].value); };
+    $('dialog-actions').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b || !dialogResolve) return;
+      const value = actions[+b.dataset.i].value;
+      if (!validate || validate(value)) dialogResolve(value);
+    };
   });
 }
 $('dialog').onclick = e => { if (e.target.id === 'dialog' && dialogResolve) dialogResolve(null); };
@@ -507,7 +512,7 @@ function rowAction(b) {
   if (b.dataset.act === 'tick') {
     const row=store.monthlyExpenses().find(x=>x.id===id);
     if(!row)return;
-    if(row.estimated){editMonthAmount(id);return;}
+    if(row.estimated){editMonthAmount(id,true);return;}
     ui.pulse = id; setTimeout(() => { if (ui.pulse === id) ui.pulse = null; }, 900);
     guard(store.setBillPaid(id, !row.paid));
   }
@@ -532,14 +537,41 @@ function updateModeForm(){
   $('bill-mode-hint').textContent=t(variable?'variable.templateNote':'variable.fixedNote');
 }
 document.querySelectorAll('input[name="bill-mode"]').forEach(el=>el.onchange=updateModeForm);
-async function editMonthAmount(id){
+let monthAmountBusy=false;
+$('dialog-body').addEventListener('input',e=>{
+  if(e.target.id==='month-actual'&&F.parseBillAmount(e.target.value)!==null){
+    $('month-actual-error').hidden=true;
+    e.target.removeAttribute('aria-invalid');
+  }
+});
+async function editMonthAmount(id, recordPaid=false){
   const ym=F.monthKey(F.dateStr()),row=store.monthlyExpenses(ym).find(x=>x.id===id);
-  if(!row||row.mode!=='variable'||row.paid)return;
-  const ok=await ask({title:t('variable.monthTitle'),eyebrow:ymLabel(ym),body:`<p><b>${esc(row.name)}</b></p><label>${esc(t('variable.actual'))}<input id="month-actual" type="number" inputmode="decimal" min="0" max="10000000000" step=".01" value="${row.estimated?'':row.amountSen/100}" placeholder="${row.estimateSen/100}"></label><p class="fine">${esc(t('variable.monthNote'))}</p>`,actions:[{label:t('common.cancel'),value:false},{label:t('common.save'),kind:'add-btn',value:true}]});
-  if(!ok)return;
-  const raw=$('month-actual')?.value.trim()||'',n=Number(raw);
-  if(!raw||!Number.isFinite(n)||n<0||n>1e10)return toast(t('form.errAmount'),{kind:'error'});
-  try{await store.setBillMonthAmount(id,ym,toSen(n));toast(t('variable.saved'),{kind:'ok'});}catch(e){fail(e);}
+  if(monthAmountBusy||dialogResolve||!row||row.mode!=='variable'||row.paid)return;
+  monthAmountBusy=true;
+  let amountSen=null;
+  try {
+    const ok=await ask({
+      title:t(recordPaid?'pay.markTitle':'variable.monthTitle'),eyebrow:ymLabel(ym),
+      body:`<p><b>${esc(row.name)}</b></p><label>${esc(t('variable.actual'))}<input id="month-actual" type="text" inputmode="decimal" autocomplete="off" value="${(row.amountSen/100).toFixed(2)}" aria-describedby="month-actual-hint month-actual-error"></label><p class="fine" id="month-actual-hint">${esc(t(row.estimated?'variable.prefilled':'variable.monthNote'))}</p>${recordPaid?`<p class="fine">${esc(t('pay.markNote'))}</p>`:''}<p class="form-error" id="month-actual-error" role="alert" hidden></p>`,
+      actions:[{label:t('common.cancel'),value:false},{label:t(recordPaid?'variable.confirmPaid':'common.save'),kind:'add-btn',value:true}],
+      validate(value){
+        if(!value)return true;
+        amountSen=F.parseBillAmount($('month-actual').value);
+        $('month-actual-error').hidden=amountSen!==null;
+        if(amountSen===null){$('month-actual-error').textContent=t('variable.invalidAmount');$('month-actual').setAttribute('aria-invalid','true');$('month-actual').focus();return false;}
+        return true;
+      }
+    });
+    if(!ok)return;
+    if(recordPaid){
+      ui.pulse=id;setTimeout(()=>{if(ui.pulse===id)ui.pulse=null;},900);
+      await store.setBillPaid(id,true,ym,amountSen);
+      toast(t('pay.marked'),{kind:'ok',action:{label:t('common.undo'),fn:()=>guard(store.setBillPaid(id,false,ym))}});
+    }else{
+      await store.setBillMonthAmount(id,ym,amountSen);
+      toast(t('variable.saved'),{kind:'ok'});
+    }
+  }catch(e){fail(e);}finally{monthAmountBusy=false;}
 }
 function openModal(id = null) {
   const rec = id ? store.state.expenses.get(id) : null;
@@ -832,7 +864,7 @@ $('monthly-due').onclick=async e=>{
   if(!b||priorityBusy||ui.dm!==THIS_YM())return;
   const rec=store.monthlyExpenses(ui.dm).find(x=>x.id===b.dataset.priorityId);
   if(!rec||rec.deleted||rec.paid)return;
-  if(rec.estimated){await editMonthAmount(rec.id);return;}
+  if(rec.estimated){await editMonthAmount(rec.id,true);return;}
   // Confirm explicit recording; no actual bank transfer is initiated.
   priorityBusy=true;
   try {
@@ -871,7 +903,7 @@ function renderPayday(all,list,ym,today,current){
   $('monthly-due').innerHTML=rows.length?rows.map((b,i)=>{
     const tag=current?t('pay.'+(b.status==='late'?'lateBill':b.status)):b.date?t('pay.scheduled'):t('pay.undated');
     const date=b.date?fmtDate(new Date(b.date+'T00:00:00')):t('pay.undated');
-    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${b.date?esc(date)+' ':''}<span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${b.estimated?'≈ ':''}${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid${b.estimated?' estimate-action':''}" data-priority-id="${esc(b.id)}" aria-label="${esc(t(b.estimated?'variable.confirm':'pay.mark')+': '+b.name)}">${esc(t(b.estimated?'variable.confirm':'pay.mark'))}</button>`:''}</div></li>`;
+    return `<li class="priority-${current?b.status:'later'}"><span class="priority-order" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div class="due-info"><b>${esc(b.name)}</b><small>${b.date?esc(date)+' ':''}<span class="priority-tag">${esc(tag)}</span></small></div><div class="priority-amount"><strong>${b.estimated?'≈ ':''}${fmt(b.amountSen)}</strong>${current?`<button type="button" class="priority-paid${b.estimated?' estimate-action':''}" data-priority-id="${esc(b.id)}" aria-label="${esc(t('pay.mark')+': '+b.name)}">${esc(t('pay.mark'))}</button>`:''}</div></li>`;
   }).join(''):`<li class="muted">${esc(t('month.noBills'))}</li>`;
 }
 function renderBillVisual(list,current){

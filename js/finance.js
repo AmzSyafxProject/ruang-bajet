@@ -1,7 +1,7 @@
 // Enjin kewangan pusat — fungsi tulen (tiada DOM, tiada storan). Semua wang = integer sen.
 // Tarikh disimpan sebagai rentetan tempatan 'YYYY-MM-DD' supaya sempadan bulan ikut masa tempatan (bukan UTC).
 export const KINDS = ['income', 'expense', 'transfer', 'refund', 'adjustment'];
-export const METHODS = ['tunai', 'bank', 'kad', 'ewallet'];
+export const METHODS = ['tunai', 'bank', 'kad', 'ewallet', 'maybank_savings', 'ryt'];
 export const INCOME_SOURCES = ['gaji', 'elaun', 'perniagaan', 'freelance', 'komisen', 'lain'];
 export const EXPENSE_CATS = ['makanan', 'pengangkutan', 'petrol', 'membeli-belah', 'pendidikan', 'sewa', 'utiliti', 'internet', 'hiburan', 'kesihatan', 'langganan', 'keluarga', 'peribadi', 'lain'];
 

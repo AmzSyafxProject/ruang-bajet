@@ -16,7 +16,9 @@
   "transactions": "Transaksi",
   "budget": "Bajet",
   "plan": "Rancang",
-  "report": "Laporan"
+  "report": "Laporan",
+  "accounts": "Akaun",
+  "profile": "Profil"
  },
  "brand": {
   "home": "Ruang Bajet — halaman utama"
@@ -396,7 +398,8 @@
   "pra-set-semula": "Sebelum set semula",
   "konflik-sync": "Versi peranti ini (konflik sync)",
   "data-lama-tak-terbaca": "Data lama tak terbaca",
-  "manual": "Dicipta oleh anda"
+  "manual": "Dicipta oleh anda",
+  "pra-baki-akaun": "Sebelum baki akaun baharu"
  },
  "err": {
   "unknown": "ralat tidak diketahui",
@@ -520,9 +523,11 @@
  },
  "pm": {
   "tunai": "Tunai",
-  "bank": "Akaun bank",
+  "bank": "Maybank · Akaun utama",
   "kad": "Kad",
-  "ewallet": "E-dompet"
+  "ewallet": "E-dompet",
+  "maybank_savings": "Maybank · Akaun 2",
+  "ryt": "Ryt Bank"
  },
  "tx": {
   "title": "Transaksi",
@@ -912,5 +917,69 @@
    "covered": "Diperuntukkan"
   },
   "foodNearby": "Cari makanan bajet sekitar kawasan →"
+ },
+ "bank": {
+  "title": "Akaun saya",
+  "kicker": "PELAN TIGA AKAUN",
+  "setup": "Mula dengan baki sebenar",
+  "edit": "Kemas kini baki",
+  "start": "Mula semula baki",
+  "intro": "Asingkan duit komitmen, simpanan dan makan minum. Tetapkan baki semasa untuk kira cadangan automatik.",
+  "actual": "Baki bank direkod",
+  "target": "Cadangan peruntukan",
+  "plan": "Pelan {month}",
+  "allowance": "Elaun asal",
+  "used": "Digunakan sebelum mula",
+  "opening": "Baki permulaan",
+  "main": "Maybank · Akaun utama",
+  "saving": "Maybank · Akaun 2",
+  "food": "Ryt Bank",
+  "mainPurpose": "Minyak, bil dan hutang",
+  "savingPurpose": "Simpanan",
+  "foodPurpose": "Makan dan minum",
+  "commit": "Komitmen belum dibayar",
+  "transport": "Minyak / pengangkutan",
+  "other": "Keperluan lain",
+  "buffer": "Baki penampan",
+  "foodDay": "Cadangan sehari",
+  "days": "{n} hari hingga akhir bulan",
+  "profile": "Profil kos",
+  "transfer": "Rekod pindahan",
+  "manual": "Cadangan sahaja. Pindahkan wang dalam aplikasi bank, kemudian rekod di sini. Baki bukan data langsung bank.",
+  "short": "Kekurangan {amt}",
+  "shortNote": "Baki belum mencukupi untuk semua sasaran dan komitmen. Semak kos sebenar dan cari tambahan jika perlu. Jangan abaikan makan atau bil penting.",
+  "covered": "Keperluan asas diliputi",
+  "coveredNote": "Simpanan diperuntukkan selepas komitmen dan keperluan harian. Semak semula jika ada perubahan.",
+  "previous": "Termasuk komitmen bulan terdahulu {amt} yang belum dibayar.",
+  "estimate": "Jumlah anggaran sehingga bil berubah disahkan.",
+  "month": "Bulan elaun",
+  "allowanceField": "Elaun diterima asal (RM)",
+  "balanceField": "Baki sebenar setiap akaun (RM)",
+  "resetNote": "Baki baharu menggantikan kiraan tunai lama. Komitmen, status bayaran, pelan hutang dan sejarah transaksi kekal. Salinan pemulihan disimpan sebelum perubahan.",
+  "confirm": "Simpan baki baharu",
+  "success": "Baki baharu disimpan. Komitmen dan sejarah dikekalkan.",
+  "invalid": "Masukkan bulan dan amaun sah (0 atau lebih).",
+  "old": "Sejarah · sebelum baki baharu",
+  "daily": "Had belanja harian hingga akhir bulan",
+  "otherCash": "Baki kaedah lain",
+  "notLinked": "Baki direkod sendiri",
+  "setupFirst": "Tetapkan baki dahulu untuk peruntukan mengikut komitmen.",
+  "actualMain": "Baki direkod",
+  "currentPeriod": "Bulan peruntukan",
+  "source": "Elaun / bantuan keluarga",
+  "quickExpense": "Belanja",
+  "quickIncome": "Masuk",
+  "quickTransfer": "Pindahan",
+  "accountHub": "Pengurusan akaun",
+  "activity": "Aktiviti akaun",
+  "allActivity": "Semua transaksi →",
+  "billLink": "Bil dan ansuran",
+  "planLink": "Simpanan dan hutang",
+  "reportLink": "Analisis perbelanjaan",
+  "profileHub": "PROFIL KEWANGAN",
+  "routineLink": "Kos perjalanan",
+  "backupLink": "Sejarah dan sandaran",
+  "quickBills": "Bil",
+  "hubBills": "Bil"
  }
 }

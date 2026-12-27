@@ -16,7 +16,9 @@
   "transactions": "Transactions",
   "budget": "Budget",
   "plan": "Plan",
-  "report": "Reports"
+  "report": "Reports",
+  "accounts": "Accounts",
+  "profile": "Profile"
  },
  "brand": {
   "home": "Ruang Bajet — home"
@@ -396,7 +398,8 @@
   "pra-set-semula": "Before reset",
   "konflik-sync": "This device's version (sync conflict)",
   "data-lama-tak-terbaca": "Unreadable old data",
-  "manual": "Created by you"
+  "manual": "Created by you",
+  "pra-baki-akaun": "Before new account balances"
  },
  "err": {
   "unknown": "unknown error",
@@ -520,9 +523,11 @@
  },
  "pm": {
   "tunai": "Cash",
-  "bank": "Bank account",
+  "bank": "Maybank · Main account",
   "kad": "Card",
-  "ewallet": "E-wallet"
+  "ewallet": "E-wallet",
+  "maybank_savings": "Maybank · Account 2",
+  "ryt": "Ryt Bank"
  },
  "tx": {
   "title": "Transactions",
@@ -912,5 +917,69 @@
    "covered": "Allocated"
   },
   "foodNearby": "Find budget meals in your area →"
+ },
+ "bank": {
+  "title": "My accounts",
+  "kicker": "THREE-ACCOUNT PLAN",
+  "setup": "Start with actual balances",
+  "edit": "Update balances",
+  "start": "Start a fresh balance",
+  "intro": "Separate bills, savings and food money. Set current balances for automatic allocation.",
+  "actual": "Recorded bank balances",
+  "target": "Suggested allocation",
+  "plan": "{month} plan",
+  "allowance": "Original allowance",
+  "used": "Spent before starting",
+  "opening": "Opening balance",
+  "main": "Maybank · Main account",
+  "saving": "Maybank · Account 2",
+  "food": "Ryt Bank",
+  "mainPurpose": "Fuel, bills and debt",
+  "savingPurpose": "Savings",
+  "foodPurpose": "Food and drinks",
+  "commit": "Unpaid commitments",
+  "transport": "Fuel / transport",
+  "other": "Other essentials",
+  "buffer": "Buffer remaining",
+  "foodDay": "Suggested per day",
+  "days": "{n} days until month end",
+  "profile": "Cost profile",
+  "transfer": "Record transfer",
+  "manual": "Suggestions only. Transfer money in your bank app, then record it here. Balances are not live bank data.",
+  "short": "Shortfall {amt}",
+  "shortNote": "Funds cannot cover all targets and commitments. Review actual costs and seek extra funds if needed. Do not skip meals or essential bills.",
+  "covered": "Essential costs covered",
+  "coveredNote": "Savings are allocated after bills and daily essentials. Review if costs change.",
+  "previous": "Includes {amt} unpaid commitments from an earlier month.",
+  "estimate": "Estimated until variable bills are confirmed.",
+  "month": "Allowance month",
+  "allowanceField": "Original allowance received (RM)",
+  "balanceField": "Actual balance in each account (RM)",
+  "resetNote": "New balances replace previous cash calculations. Commitments, payment status, debt plans and transaction history are retained. A recovery snapshot is saved before changes.",
+  "confirm": "Save new balances",
+  "success": "New balances saved. Commitments and history retained.",
+  "invalid": "Enter a valid month and amounts (0 or more).",
+  "old": "History · before new balance",
+  "daily": "Daily spending limit until month end",
+  "otherCash": "Other recorded payment methods",
+  "notLinked": "Manually recorded",
+  "setupFirst": "Set balances first to allocate funds against commitments.",
+  "actualMain": "Recorded balance",
+  "currentPeriod": "Allocation month",
+  "source": "Allowance / family support",
+  "quickExpense": "Spend",
+  "quickIncome": "Income",
+  "quickTransfer": "Transfer",
+  "accountHub": "Account management",
+  "activity": "Account activity",
+  "allActivity": "All transactions →",
+  "billLink": "Bills and instalments",
+  "planLink": "Savings and debt",
+  "reportLink": "Spending insights",
+  "profileHub": "FINANCIAL PROFILE",
+  "routineLink": "Travel costs",
+  "backupLink": "History and backups",
+  "quickBills": "Bills",
+  "hubBills": "Bills"
  }
 }

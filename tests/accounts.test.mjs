@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as A from '../js/accounts.js';
+import * as F from '../js/finance.js';
+const plan={cutoff:'2026-12-28T00:00:00Z',month:'2027-01',allowanceSen:150000,opening:{bank:100000,maybank_savings:0,ryt:0}};
+const tx=(fields)=>({id:'test',kind:'expense',amountSen:10000,date:'2026-12-28',method:'bank',createdAt:'2026-12-28T01:00:00Z',...fields});
+test('account baseline excludes history and preserves cent totals across transfers',()=>{
+  const old=tx({kind:'income',amountSen:500000,createdAt:'2026-12-27T00:00:00Z'});
+  const move=tx({kind:'transfer',to:'ryt',amountSen:35000});
+  const exp=tx({method:'ryt',amountSen:1500});
+  const future=tx({kind:'income',amountSen:80000,status:'expected'});
+  const data=[old,move,exp,future];
+  assert.equal(A.activeLedger(data,plan).length,3);
+  const b=A.accountBalances(data,plan,'2026-12-28');
+  assert.equal(b.bank,65000);assert.equal(b.ryt,33500);assert.equal(b.maybank_savings,0);
+  assert.equal(Object.values(b).reduce((a,n)=>a+n,0),98500);
+  assert.equal(F.cashBalance(A.activeLedger(data,plan),A.openingTotal(plan),'2026-12-28'),98500);
+});
+test('January allowance horizon and bills protected before savings',()=>{
+  const b=A.accountBalances([],plan,'2026-12-28');
+  const p=A.bankAllocation({plan,balances:b,bills:[{amountSen:40000,paid:false,estimated:true},{amountSen:3000,paid:true}],previousBills:[{amountSen:5000,paid:false}],today:'2026-12-28'});
+  assert.equal(p.ym,'2027-01');assert.equal(p.days,31);assert.equal(p.commitments,45000);assert.equal(p.previousDue,5000);assert.equal(p.savings,0);assert.ok(p.shortfall>0);assert.equal(p.estimated,true);
+  assert.equal(Object.values(p.allocation).reduce((a,n)=>a+n,0),100000);
+});
+test('savings only after all essential targets, with unassigned buffer retained',()=>{
+  const p=A.bankAllocation({plan,balances:{bank:200000,maybank_savings:0,ryt:0},bills:[],today:'2027-01-28',savingTargetSen:0});
+  assert.equal(p.days,4);assert.equal(p.food,11200);assert.equal(p.shortfall,0);assert.ok(p.savings>0);assert.ok(p.buffer>0);
+  assert.equal(Object.values(p.allocation).reduce((a,n)=>a+n,0),200000);
+});
+test('invalid opening and allowance values rejected',()=>{
+  assert.ok(A.normalizeBankPlan(plan));assert.equal(A.normalizeBankPlan({...plan,opening:{...plan.opening,ryt:-1}}),null);
+  assert.equal(A.normalizeBankPlan({...plan,month:'2027-00'}),null);
+  assert.equal(A.normalizeBankPlan({...plan,allowanceSen:NaN}),null);
+});
+test('record transfers to named bank accounts',()=>{
+  const a=F.normalizeTx({...tx({kind:'transfer',to:'maybank_savings'}),updatedAt:plan.cutoff});
+  assert.equal(a.to,'maybank_savings');
+  assert.equal(F.normalizeTx({...tx({kind:'expense',method:'ryt'}),updatedAt:plan.cutoff}).method,'ryt');
+});

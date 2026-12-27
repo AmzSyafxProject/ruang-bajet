@@ -4,8 +4,8 @@
   "description": "Dashboard kewangan peribadi / Personal finance dashboard",
   "start_url": "/ruang-bajet/",
   "display": "standalone",
-  "background_color": "#292b28",
-  "theme_color": "#292b28",
+  "background_color": "#182D54",
+  "theme_color": "#182D54",
   "icons": [
     {
       "src": "icon-192.png",

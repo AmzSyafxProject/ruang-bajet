@@ -74,3 +74,11 @@ Versi sebelum naik taraf ditanda dengan git tag `pre-v2-audit`.
 
 ## v4.0 — gaya lime & hitam
 Reka bentuk baharu: header (menu, tajuk, +), bar bawah 4 tab + butang + tengah, kad statistik berikon, graf lengkung komitmen mengikut minggu, menu sisi (Data & Tetapan), tema cerah/gelap. Logik data & sync tidak berubah.
+
+## v5.0.0-rc5 — Ocean Ledger
+- Dashboard mengutamakan jumlah komitmen, yang selesai & belum bayar, dan baki tunai selepas bil. Sasaran pendapatan berulang tidak dianggap wang diterima; unjuran dikira berasingan. Simpanan matlamat dipaparkan berasingan daripada sasaran.
+- Status bulanan dibaca daripada rujukan lejar `bill:<id>:<YYYY-MM>`. Tiada pemadaman atau set semula rekod pada awal bulan; komitmen berulang muncul belum bayar pada bulan baharu. Bayaran terdahulu kekal dalam lejar. Jadual lama yang belum bayar diunjurkan daripada templat semasa (bukan snapshot bersejarah); ini dilabelkan pada dashboard. Bil pra-lejar menggunakan bulan kemas kini terakhir apabila tiada rujukan bayaran.
+- Ikon aplikasi, favicon, PWA, tema cerah/gelap dan warna status diperbaharui. Versi cache shell dinaikkan; storan, tetapan dan sync asal dikekalkan.
+
+## v5.0.0-rc6 — Payday plan
+Hari gaji dan amaun pilihan disimpan sebagai jadual (bukan transaksi). Rekod gaji dijangka mengatasi jadual anggaran; gaji sebenar hanya dikira apabila diterima. Dashboard membezakan baki boleh belanja, hutang direkod, simpanan dan tunai. Senarai komitmen mengutamakan tarikh lewat/hari ini, kemudian tarikh sebelum/pada hari gaji; tindakan "Dah bayar" hanya merekod bayaran selepas pengesahan pengguna. Hutang penuh tidak dicampur dengan komitmen bulanan.

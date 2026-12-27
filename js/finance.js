@@ -49,7 +49,7 @@ export const cashEffect = x => x.kind === 'income' || x.kind === 'refund' ? x.am
   : x.kind === 'expense' ? -x.amountSen : x.kind === 'adjustment' ? x.sign * x.amountSen : 0;
 
 export function cashBalance(txs, openingSen = 0, today = dateStr()) {
-  return (openingSen | 0) + txs.filter(x => isActual(x, today)).reduce((s, x) => s + cashEffect(x), 0);
+  return (Number.isSafeInteger(openingSen) ? openingSen : 0) + txs.filter(x => isActual(x, today)).reduce((s, x) => s + cashEffect(x), 0);
 }
 // Baki mengikut kaedah/akaun (pindahan mengalih antara akaun; jumlah keseluruhan kekal).
 export function balanceByMethod(txs, today = dateStr()) {
@@ -90,6 +90,85 @@ export function weeklyFlow(txs, ym, today = dateStr()) {
     else if (x.kind === 'refund') w[i].expenseSen -= x.amountSen;
   }
   return w;
+}
+
+// Status komitmen mengikut bulan, bukan boolean global. Lejar ialah sumber bayaran sebenar.
+export function recordMonth(timestamp) {
+  const d = new Date(timestamp);
+  return Number.isNaN(d.getTime()) ? '' : monthKey(dateStr(d));
+}
+export function billPaidInMonth(bill, txs, ym) {
+  const prefix = `bill:${bill.id}:`;
+  const refs = txs.filter(x => x.kind === 'expense' && x.ref?.startsWith(prefix));
+  const match = refs.filter(x => x.ref === prefix + ym);
+  // Tombstone mengatasi status lama; status manual hanya untuk rekod pra-lejar / bil RM0.
+  if (match.length) return match.some(x => !x.deleted);
+  if (bill.paidMonth) return bill.paidMonth === ym && (!refs.length || bill.amountSen === 0);
+  return !refs.length && bill.paid && recordMonth(bill.updatedAt) === ym;
+}
+export function commitmentsForMonth(bills, txs, ym) {
+  const result = [];
+  for (const b of bills) {
+    const payment = txs.find(x => x.kind === 'expense' && !x.deleted && x.ref === `bill:${b.id}:${ym}`);
+    if (b.deleted && !payment) continue;
+    if (recordMonth(b.createdAt) > ym && !payment) continue;
+    result.push({ ...b, paid: !!billPaidInMonth(b, txs, ym), amountSen: payment?.amountSen ?? b.amountSen });
+  }
+  // Import sandaran / pemadaman templat tidak sepatutnya menghilangkan sejarah bayaran.
+  const ids = new Set(result.map(b => b.id));
+  for (const x of txs) {
+    const m = x.ref?.match(/^bill:([A-Za-z0-9_-]+):(\d{4}-\d{2})$/);
+    if (x.kind !== 'expense' || x.deleted || !m || m[2] !== ym || ids.has(m[1])) continue;
+    result.push({ id: m[1], name: x.note || x.category, category: x.category, amountSen: x.amountSen, paid: true, dueDay: null });
+    ids.add(m[1]);
+  }
+  return result;
+}
+export function monthlyOverview(txs, bills, ym, today, openingSen, incomePlanSen, targetSen, paydaySchedule) {
+  const m = monthTotals(txs, ym, today);
+  const totalSen = bills.reduce((n,b) => n + b.amountSen, 0);
+  const outstandingSen = outstandingCommitments(bills);
+  const paidSen = totalSen - outstandingSen;
+  const cashSen = cashBalance(txs, openingSen, today);
+  // Pelan pendapatan ialah sasaran, bukan transaksi tambahan. Jangan tambah dua kali.
+  const salary=paydayInfo(txs,paydaySchedule,today);
+  const scheduledSen=salary.source==='schedule'&&monthKey(salary.date)===ym?(salary.amountSen||0):0;
+  const forecastIncomeSen = Math.max(incomePlanSen || 0, m.incomeSen + m.expectedIncomeSen + scheduledSen);
+  const afterCommitmentsSen = cashSen - outstandingSen;
+  const legacyPaidSen = bills.filter(b => b.paid && !txs.some(x => !x.deleted && x.ref === `bill:${b.id}:${ym}`)).reduce((n,b) => n + b.amountSen,0);
+  const forecastSen = forecastIncomeSen - m.expenseSen - outstandingSen - legacyPaidSen;
+  return { ...m, totalSen, outstandingSen, paidSen, cashSen, afterCommitmentsSen, forecastIncomeSen, forecastSen, afterTargetSen: forecastSen - (targetSen || 0), legacyPaidSen };
+}
+
+// Gaji dirancang tidak menjadi transaksi sebenar. Rekod gaji spesifik diutamakan berbanding anggaran berulang.
+export function paydayInfo(txs, schedule, today = dateStr()) {
+  const ym = monthKey(today);
+  const salary = txs.filter(x => !x.deleted && x.kind === 'income' && x.category === 'gaji');
+  const pending = salary.filter(x => (x.status === 'expected' || x.date > today) && x.date >= ym + '-01').sort((a,b) => a.date.localeCompare(b.date));
+  const receivedSen = salary.filter(x => monthKey(x.date) === ym && isActual(x,today)).reduce((n,x) => n + x.amountSen,0);
+  let date = '', source = '', amountSen = null;
+  if (pending.length) {
+    date = pending[0].date; source = 'ledger';
+    amountSen = pending.filter(x => x.date === date).reduce((n,x) => n + x.amountSen,0);
+  } else if (Number.isInteger(schedule?.day) && schedule.day >= 1 && schedule.day <= 31) {
+    let m = ym;
+    const due = k => `${k}-${pad2(Math.min(schedule.day,daysInMonth(k)))}`;
+    if (due(m) < today || receivedSen > 0) m = shiftMonth(m,1);
+    date = due(m); source = 'schedule';
+    if (Number.isSafeInteger(schedule.amountSen) && schedule.amountSen > 0) amountSen = schedule.amountSen;
+  }
+  const days = date ? Math.round((Date.parse(date+'T00:00:00Z') - Date.parse(today+'T00:00:00Z'))/86400000) : null;
+  return { date, source, amountSen, days, receivedSen };
+}
+// Susunan berdasarkan tarikh, bukan jenis hutang atau nasihat kewangan. Komitmen tanpa tarikh ditanda berasingan.
+export function prioritizeBills(bills, ym, today, payday = '') {
+  const rows = bills.filter(b => !b.paid && !b.deleted).map(b => {
+    const date = b.dueDay ? `${ym}-${pad2(Math.min(b.dueDay,daysInMonth(ym)))}` : '';
+    const status = !date ? 'undated' : date < today ? 'late' : date === today ? 'today' : payday && date <= payday ? 'before' : 'later';
+    return { ...b,date,status };
+  }).sort((a,b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99') || b.amountSen - a.amountSen);
+  const sum = f => rows.filter(f).reduce((n,b)=>n+b.amountSen,0);
+  return {rows, overdueSen:sum(b=>b.status==='late'||b.status==='today'), beforePaySen:payday?sum(b=>b.date && b.date<=payday):null};
 }
 
 // Komitmen belum dibayar (bil/ansuran yang masih tertunggak). Yang sudah dibayar TIDAK dikira lagi (sudah ada dalam lejar).

@@ -107,6 +107,15 @@ export function billPaidInMonth(bill, txs, ym) {
   if (bill.paidMonth) return bill.paidMonth === ym && (!refs.length || bill.amountSen === 0);
   return !refs.length && bill.paid && recordMonth(bill.updatedAt) === ym;
 }
+// Accept a decimal point or comma from mobile keyboards. Empty, negative and
+// more than two decimal places are not amounts. Parse directly into integer sen.
+export function parseBillAmount(raw) {
+  const value=String(raw??'').trim().replace(',','.');
+  if(!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value))return null;
+  const [whole,fraction='']=value.split('.');
+  const sen=Number(whole||0)*100+Number(fraction.padEnd(2,'0'));
+  return Number.isSafeInteger(sen)&&sen>=0&&sen<=1e12?sen:null;
+}
 export function billTerms(bill, ym) {
   const revision = Object.keys(bill.revisions || {}).filter(k => k <= ym).sort().pop();
   const terms = revision ? bill.revisions[revision] : bill;

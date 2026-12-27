@@ -101,3 +101,8 @@ Hari gaji dan amaun pilihan disimpan sebagai jadual (bukan transaksi). Rekod gaj
 - Monogram RB berwarna putih dan mint pada latar navy. Logo vektor digunakan pada skrin log masuk, splash dan menu.
 - Ikon skrin utama iOS 180×180, ikon PWA 192×192 dan 512×512 serta favicon diperbaharui. PNG pemasangan mempunyai latar penuh supaya tidak terpotong oleh bentuk ikon sistem.
 - URL aset dan cache aplikasi dikemas kini. ID PWA, nama, skop dan rekod kewangan dikekalkan. Ikon shortcut sedia ada mungkin masih dicache oleh sistem.
+
+## v5.0.0-rc10 — Pengesahan bayaran berubah
+- Tick komitmen berubah yang belum disahkan membuka jumlah anggaran yang sudah diisi. Semak atau ubah jumlah, kemudian sahkan dan rekod bayaran dalam satu tindakan.
+- Sokongan jumlah RM0 dan input perpuluhan koma/titik. Input tidak sah kekal dalam dialog supaya pengguna boleh membetulkannya.
+- Pengesahan jumlah dan transaksi bayaran disimpan secara atomik dengan rujukan bulanan sedia ada. Anggaran bulan berikutnya serta sejarah tidak berubah.

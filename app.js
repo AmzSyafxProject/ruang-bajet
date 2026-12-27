@@ -7,6 +7,7 @@ import * as P from './js/plans.js';
 import * as R from './js/reports.js';
 import * as C from './js/coach.js';
 import * as S from './js/student.js';
+import * as A from './js/accounts.js';
 import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js';
 import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js';
 
@@ -40,7 +41,7 @@ const setP = (el, r) => el.style.setProperty('--p', clamp01(r));
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 
 // ---------- Tema ----------
-const THEME_BG = { light: '#F4F7FA', dark: '#111B2D' };
+const THEME_BG = { light: '#F1F5F9', dark: '#101A2A' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(pref = prefGet('rb-theme') || 'system') {
   if (!['light', 'dark', 'system'].includes(pref)) pref = 'system';
@@ -56,7 +57,7 @@ $('lang-seg').onclick = e => { const b = e.target.closest('[data-lang]'); if (b 
 document.addEventListener('langchange', () => { fillCategorySelect(); setupSelects(); render(); renderStatus(); showBanner(); $('footer-note').textContent = t('footer.note'); markLang(); });
 function markLang() { document.querySelectorAll('#lang-seg [data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === getLang()))); }
 $('display-name').value = getName();
-$('display-name').oninput = e => { prefSet('rb-name', e.target.value); renderHome(store.monthlyExpenses()); };
+$('display-name').oninput = e => { prefSet('rb-name', e.target.value); renderHome(store.monthlyExpenses()); renderBank(); };
 
 // ---------- Toast & dialog ----------
 function toast(msg, { action, kind = 'info', ms = 4500 } = {}) {
@@ -674,7 +675,7 @@ addEventListener('pagehide', flushAll);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
 
 // ---------- Navigasi (AppShell) ----------
-const TABS = ['utama', 'transaksi', 'bajet', 'komitmen', 'rancang', 'laporan', 'jadual', 'rutin', 'data', 'tetapan'];
+const TABS = ['utama', 'akaun', 'transaksi', 'bajet', 'komitmen', 'rancang', 'laporan', 'jadual', 'rutin', 'data', 'tetapan'];
 const nav = $('app-nav'), navInd = nav.querySelector('.nav-ind');
 const navLinks = [...nav.querySelectorAll('a[data-tab]')];
 const views = [...document.querySelectorAll('.view')];
@@ -700,7 +701,7 @@ function replayHome() {
     ui.replay = true; renderHome(store.monthlyExpenses()); ui.replay = false;
   });
 }
-const TITLE_KEY = { utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', laporan: 'nav.report', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.settings' };
+const TITLE_KEY = { akaun:'nav.accounts', utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', laporan: 'nav.report', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.profile' };
 function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
 document.addEventListener('langchange', setTitle);
 // Menu sisi (Data & Tetapan) + butang tambah
@@ -716,7 +717,7 @@ function showTab(tab) {
   if (!TABS.includes(tab)) tab = 'utama';
   if (tab === curTab) return;
   const first = !curTab;
-  curTab = tab; if (tab === 'rancang') renderPlan(); if (tab === 'laporan') renderReport();
+  curTab = tab; if(tab==='akaun')$('account-bank-slot').appendChild($('bank-panel'));else if(tab==='utama')$('home-bank-slot').appendChild($('bank-panel')); if (tab === 'rancang') renderPlan(); if (tab === 'laporan') renderReport();
   views.forEach(v => {
     const on = v.dataset.tab === tab;
     v.hidden = !on;
@@ -727,7 +728,7 @@ function showTab(tab) {
   navLinks.forEach(a => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('settings-link').toggleAttribute('aria-current', tab === 'tetapan');
   setTitle();
-  $('top-add').hidden = !['utama', 'transaksi', 'bajet', 'komitmen'].includes(tab);
+  $('top-add').hidden = !['utama', 'akaun', 'transaksi', 'bajet', 'komitmen'].includes(tab);
   moveIndicator();
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (tab === 'utama' && !first && store.state.ready) replayHome();
@@ -975,15 +976,17 @@ function renderStudent(v){
 }
 
 $('coach-cut').onclick=e=>{const b=e.target.closest('button[data-cut]');if(!b)return;coachCut=Number(b.dataset.cut);renderDash(store.monthlyExpenses(ui.dm,true));};
-function renderCoach(all,list,today,safe,current){
+function renderCoach(all,list,today,safe,current,bank=null){
   $('coach-panel').hidden=!current;
   if(!current)return;
   const p=F.paydayInfo(all,store.getSetting('payday'),today),next=p.date?F.monthKey(p.date):'';
   const nextBills=next&&next!==THIS_YM()?store.monthlyExpenses(next,true):[];
-  const cashData=store.state.settings.has('openingSen')||all.some(x=>F.isActual(x,today)&&x.kind!=='transfer');
-  const v=C.budgetCoach({txs:all,bills:list,nextBills,today,payday:p,safeSen:safe.safeSen,budgets:store.getSetting('budgets'),cutPct:coachCut,hasCashData:cashData});
+  const cashData=!!bank||store.state.settings.has('openingSen')||all.some(x=>F.isActual(x,today)&&x.kind!=='transfer');
+  const v=C.budgetCoach({txs:all,bills:bank?store.monthlyExpenses(F.monthKey(today),true):list,nextBills,today,payday:p,safeSen:safe.safeSen,budgets:store.getSetting('budgets'),cutPct:coachCut,hasCashData:cashData});
+  if(bank){v.dailySen=Math.floor((bank.food+bank.transport+bank.essential+bank.buffer)/bank.days);v.days=bank.days;v.availableSen=bank.available-bank.commitments;v.nextDueSen=0;v.estimates=bank.estimated;v.uncertain=0;}
+  $('coach-daily').previousElementSibling.textContent=t(bank?'bank.daily':'coach.daily');
   $('coach-daily').textContent=v.dailySen===null?'—':(v.estimates?'≈ ':'')+fmt(v.dailySen);
-  $('coach-daily-note').textContent=!cashData?t('coach.needCash'):v.dailySen===null?t('coach.needPay'):t('coach.dailyNote',{n:v.days});
+  $('coach-daily-note').textContent=!cashData?t('coach.needCash'):v.dailySen===null?t('coach.needPay'):t(bank?'bank.days':'coach.dailyNote',{n:v.days});
   const studentFacts=renderStudent(v);
   const tips=[];
   if(v.uncertain)tips.push(['!','coach.confirmBills',{n:v.uncertain}]);
@@ -1018,10 +1021,78 @@ $('coach-ai-btn').onclick=async()=>{
   }catch(e){$('coach-ai-status').textContent=t('coach.aiUnavailable');}
   finally{coachRunning=false;$('coach-ai-btn').disabled=false;}
 };
+const bankPlan=()=>A.normalizeBankPlan(store.getSetting('bankPlan'));
+const bankTitles={bank:'main',maybank_savings:'saving',ryt:'food'};
+const bankPurpose={bank:'mainPurpose',maybank_savings:'savingPurpose',ryt:'foodPurpose'};
+function accountPlan(today=F.dateStr()){
+  const plan=bankPlan();if(!plan)return null;
+  const current=F.monthKey(today),ym=plan.month<current?current:plan.month;
+  const baselineMonth=F.recordMonth(plan.cutoff),priorMonth=ym>current?current:plan.month===ym&&baselineMonth<ym?baselineMonth:'';
+  const balances=A.accountBalances(ledger(),plan,today),res=store.getSetting('reserve')||{};
+  const result=A.bankAllocation({plan,balances,profile:studentProfile(),today,bills:store.monthlyExpenses(ym,true),previousBills:priorMonth?store.monthlyExpenses(priorMonth,true):[],extraSen:res.extraSen||0,savingTargetSen:store.getSetting('targetSen')||0});
+  return {plan,balances,...result};
+}
+function renderBank(){
+  const v=accountPlan(), b=v?.balances;
+  $('bank-edit').textContent=t(v?'bank.edit':'bank.setup');
+  $('bank-period').textContent=v?t('bank.plan',{month:ymLabel(v.ym)})+' · '+t('bank.days',{n:v.days}):t('bank.notLinked');
+  $('bank-total').textContent=v?fmt(v.available):'—';
+  $('bank-allowance-block').hidden=!v||v.plan.month!==v.ym||!v.plan.allowanceSen;
+  $('bank-allowance').textContent=v?fmt(v.plan.allowanceSen):'—';
+  $('bank-used').textContent=v?fmt(Math.max(0,v.plan.allowanceSen-A.openingTotal(v.plan))):'—';
+  $('bank-intro').hidden=!!v;$('bank-details').hidden=!v;$('bank-bar').hidden=!v;$('bank-transfer').hidden=!v;
+  $('bank-grid').innerHTML=A.BANKS.map((k,i)=>{
+    const logo=k==='ryt'?'<div class="bank-mark ryt"><img src="assets/ryt-bank.png" alt="Ryt Bank"></div>':'<div class="bank-mark maybank"><img src="assets/maybank.png" alt="Maybank"></div>';
+    const actual=v?fmt(b[k]):'—',suggest=v?(v.estimated?'≈ ':'')+fmt(v.allocation[k]):'—';
+    const subtitle=t('bank.'+bankPurpose[k])+(k==='ryt'&&v?' · '+t('bank.foodDay')+' '+fmt(v.foodPerDay):'');
+    return '<div class="bank-account" data-bank="'+k+'" style="--i:'+i+'"><div class="bank-account-top">'+logo+'<div><b>'+esc(t('bank.'+bankTitles[k]))+'</b><small>'+esc(subtitle)+'</small></div></div><div class="bank-account-numbers"><div><span>'+esc(t('bank.actualMain'))+'</span><strong>'+esc(actual)+'</strong></div><div><span>'+esc(t('bank.target'))+'</span><strong>'+esc(suggest)+'</strong></div></div></div>';
+  }).join('');
+  $('profile-name').textContent=getName();
+  $('profile-initials').textContent=getName().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join('')||'RB';
+  const profile=studentProfile();
+  $('profile-location').textContent=t('student.mode.'+profile.mode)+(profile.area?' · '+profile.area:'');
+  const rows=(v?A.activeLedger(ledger(),v.plan):ledger()).slice(0,5);
+  $('bank-activity').innerHTML=rows.length?rows.map(x=>'<div class="account-activity-row"><span class="tx-badge k-'+x.kind+'">'+KIND_ICON[x.kind]+'</span><div><b>'+esc(x.note||catName(x.kind,x.category)||t('kind.'+x.kind))+'</b><small>'+esc(tr('pm.'+x.method,x.method)+(x.kind==='transfer'?' → '+tr('pm.'+x.to,x.to):''))+'</small></div><strong>'+esc(signed(x)+fmt(x.amountSen))+'</strong></div>').join(''):'<p class="muted">'+esc(t('tx.empty'))+'</p>';
+  if(!v)return;
+  const prefix=v.estimated?'≈ ':'';
+  for(const [id,amt] of [['commit',v.commitments],['transport',v.transport],['other',v.essential],['buffer',v.buffer]])$('bank-'+id).textContent=prefix+fmt(amt);
+  for(const [cls,k] of [['main','bank'],['saving','maybank_savings'],['food','ryt']])document.querySelector('.bank-seg-'+cls).style.width=(v.available>0?v.allocation[k]/v.available*100:0)+'%';
+  $('bank-advice').dataset.state=v.shortfall?'short':'covered';
+  $('bank-advice-title').textContent=v.shortfall?t('bank.short',{amt:prefix+fmt(v.shortfall)}):t('bank.covered');
+  $('bank-advice-note').textContent=t(v.shortfall?'bank.shortNote':'bank.coveredNote');
+  const others=b.tunai+b.kad+b.ewallet;
+  $('bank-extra-note').textContent=[v.previousDue?t('bank.previous',{amt:prefix+fmt(v.previousDue)}):'',v.estimated?t('bank.estimate'):'',others?t('bank.otherCash')+': '+fmt(others):''].filter(Boolean).join(' ');
+}
+$('bank-profile').onclick=$('profile-edit').onclick=()=>$('student-edit').click();
+$('quick-expense').onclick=()=>openTx(null,'expense');
+$('quick-income').onclick=()=>openTx(null,'income');
+$('quick-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';};
+$('bank-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';const v=accountPlan();if(v&&v.allocation.ryt>v.balances.ryt)$('tx-amount').value=String((v.allocation.ryt-v.balances.ryt)/100);};
+$('bank-edit').onclick=async()=>{
+  if(dialogResolve)return;
+  const v=accountPlan(),today=F.dateStr(),current=F.monthKey(today);
+  const month=v?.plan.month||(+today.slice(8)>=F.daysInMonth(current)-6?F.shiftMonth(current,1):current);
+  const field=(id,label,value)=>'<label>'+esc(label)+'<input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" value="'+esc(value)+'"></label>';
+  let fields;
+  const ok=await ask({title:t('bank.start'),eyebrow:t('bank.title'),body:'<label>'+esc(t('bank.month'))+'<input type="month" id="bank-month" value="'+esc(month)+'"></label>'+field('bank-allowance-input',t('bank.allowanceField'),v?.plan.allowanceSen?String(v.plan.allowanceSen/100):'')+'<p class="fine">'+esc(t('bank.balanceField'))+'</p>'+A.BANKS.map(k=>field('bank-in-'+k,t('bank.'+bankTitles[k]),v?String(Math.max(0,v.balances[k])/100):k==='bank'?'':'0')).join('')+'<p class="fine">'+esc(t('bank.resetNote'))+'</p><p class="form-error" id="bank-error" role="alert" hidden></p>',actions:[{label:t('common.cancel'),value:false},{label:t('bank.confirm'),value:true,kind:'add-btn'}],validate(yes){
+    if(!yes)return true;
+    const opening=Object.fromEntries(A.BANKS.map(k=>[k,F.parseBillAmount($('bank-in-'+k).value)]));
+    const allowanceSen=F.parseBillAmount($('bank-allowance-input').value||'0'),m=$('bank-month').value;
+    if(allowanceSen===null||!/^\d{4}-(0[1-9]|1[0-2])$/.test(m)||Object.values(opening).some(x=>x===null)){$('bank-error').hidden=false;$('bank-error').textContent=t('bank.invalid');return false;}
+    fields={month:m,allowanceSen,opening};return true;
+  }});
+  if(ok)try{await store.resetBankBalances(fields);ui.dm=fields.month;render();toast(t('bank.success'),{kind:'ok'});}catch(e){fail(e);}
+};
 function renderDash(list) {
-  const all = ledger(), today = F.dateStr(), ym = ui.dm;
-  const current = ym === THIS_YM(), target = store.getSetting('targetSen'), plan = store.getSetting('incomeSen');
-  const mt = F.monthlyOverview(all, list, ym, today, store.getSetting('openingSen'), plan, target, store.getSetting('payday'));
+  const history=ledger(), bp=bankPlan(), all=bp?A.activeLedger(history,bp):history, today=F.dateStr(), ym=ui.dm;
+  const current = ym === THIS_YM(), target = store.getSetting('targetSen'), plan = bp?.month===ym?bp.allowanceSen:store.getSetting('incomeSen');
+  const mt = F.monthlyOverview(all, list, ym, today, bp?A.openingTotal(bp):store.getSetting('openingSen'), plan, target, store.getSetting('payday'));
+  if(bp){
+    const bank=accountPlan(today);
+    mt.legacyPaidSen=list.filter(b=>b.paid&&!history.some(x=>!x.deleted&&x.ref==='bill:'+b.id+':'+ym)).reduce((n,b)=>n+b.amountSen,0);
+    if(ym===bank.ym){mt.forecastSen=mt.cashSen-bank.commitments;mt.afterTargetSen=mt.forecastSen-bank.savings;}
+  }
+  renderBank();
   const cash = mt.cashSen, out = mt.outstandingSen, res = store.getSetting('reserve') || {};
   const estimates=list.some(b=>b.estimated);
   const plannedFmt=n=>(estimates?'≈ ':'')+fmt(n);
@@ -1052,9 +1123,10 @@ function renderDash(list) {
   $('d-cash-current').hidden = !current;
   $('d-goal-card').hidden = !current;
   $('commit-month').textContent = ymLabel(THIS_YM());
-  const planned = res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
+  const planned = bp?Math.max(0,accountPlan(today).balances.maybank_savings):res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
   const s = F.safeToSpend({ cashSen: cash, outstandingSen: out, plannedSavingsSen: planned, reservedSen: extra });
-  renderCoach(all,list,today,s,current);
+  const bank=bp?accountPlan(today):null;
+  renderCoach(all,list,today,s,bank?ym===bank.ym:current,bank);
   $('dm-label').textContent = ymLabel(ym);
   tween($('d-available'), s.safeSen, plannedFmt); $('d-available').dataset.neg=String(s.safeSen<0);
   $('sts-fig').textContent = plannedFmt(s.safeSen);
@@ -1067,7 +1139,7 @@ function renderDash(list) {
   $('d-income').textContent = fmt(mt.incomeSen); $('d-income-note').textContent = mt.expectedIncomeSen ? t('dash.incomeNote', { amt: fmt(mt.expectedIncomeSen) }) : t('month.actualOnly');
   $('d-expense').textContent = fmt(mt.expenseSen); $('d-expense-note').textContent = mt.refundSen ? t('dash.expenseNote') : ' ';
   $('d-out').textContent = plannedFmt(out); $('d-out-note').textContent = t('dash.outNote', { n: list.filter(e => !e.paid).length });
-  $('dash-empty').hidden = mt.count > 0 || list.length > 0 || plan > 0 || store.getSetting('openingSen') !== 0;
+  $('dash-empty').hidden = mt.count > 0 || list.length > 0 || plan > 0 || !!bp || store.getSetting('openingSen') !== 0;
   // bajet ringkas
   const st = F.budgetStatus(store.getSetting('budgets'), F.categoryTotals(all, ym, today), mt.expenseSen);
   const rows = [st.overall, ...st.cats.sort((x, y) => y.pct - x.pct).slice(0, 3)].filter(r => r.limitSen > 0);
@@ -1097,7 +1169,7 @@ function budRow(r) {
 }
 
 function renderBudget() {
-  const all = ledger(), today = F.dateStr(), ym = ui.bm;
+  const all = bankPlan()?A.activeLedger(ledger(),bankPlan()):ledger(), today = F.dateStr(), ym = ui.bm;
   $('bud-month').textContent = ymLabel(ym);
   const mt = F.monthTotals(all, ym, today), by = F.categoryTotals(all, ym, today), prev = F.categoryTotals(all, F.shiftMonth(ym, -1), today);
   const st = F.budgetStatus(store.getSetting('budgets'), by, mt.expenseSen);
@@ -1133,7 +1205,7 @@ function renderTx() {
     const bill = x.ref?.startsWith('bill:');
     const future = x.date > today, exp = x.kind === 'income' && x.status === 'expected';
     const meta = [x.kind === 'transfer' ? `${tr(`pm.${x.method}`, x.method)} → ${tr(`pm.${x.to}`, x.to)}` : `${catName(x.kind, x.category)} · ${tr(`pm.${x.method}`, x.method)}`,
-      bill ? t('tx.billTag') : '', exp ? t('tx.expected') : '', future && !exp ? t('tx.futureNote') : ''].filter(Boolean).join(' · ');
+      A.isBeforeBaseline(x,bankPlan()) ? t('bank.old') : '', bill ? t('tx.billTag') : '', exp ? t('tx.expected') : '', future && !exp ? t('tx.futureNote') : ''].filter(Boolean).join(' · ');
     return `${head}<div class="tx-row${exp || future ? ' pending' : ''}"><span class="tx-badge k-${x.kind}" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="tx-main"><b>${esc(x.note || catName(x.kind, x.category) || t(`kind.${x.kind}`))}</b><span>${esc(meta)}</span></div><div class="tx-amt k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</div><div class="tx-act">${exp ? `<button type="button" data-tx="recv" data-id="${esc(x.id)}">${esc(t('tx.markReceived'))}</button>` : ''}<button type="button" data-tx="edit" data-id="${esc(x.id)}" aria-label="${esc(t('common.edit'))}">✎</button>${bill ? '' : `<button type="button" data-tx="del" data-id="${esc(x.id)}" aria-label="${esc(t('common.delete'))}">×</button>`}</div></div>`;
   }).join('');
 }
@@ -1169,7 +1241,7 @@ function setTxKind(k, keep) {
   $('tx-custom-wrap').hidden = $('tx-cat').value !== '__new';
 }
 txKinds.onclick = e => { const b = e.target.closest('button[data-k]'); if (b) setTxKind(b.dataset.k); };
-$('tx-cat').onchange = () => { $('tx-custom-wrap').hidden = $('tx-cat').value !== '__new'; if (!$('tx-custom-wrap').hidden) $('tx-custom').focus(); };
+$('tx-cat').onchange = () => { if(bankPlan()&&!ui.txEditing&&ui.txKind==='expense')$('tx-method').value=$('tx-cat').value==='makanan'?'ryt':'bank'; $('tx-custom-wrap').hidden = $('tx-cat').value !== '__new'; if (!$('tx-custom-wrap').hidden) $('tx-custom').focus(); };
 function openTx(id = null, kind = 'expense') {
   const rec = id ? store.state.ledger.get(id) : null;
   ui.txEditing = id; $('tx-error').hidden = true; ui.txBusy = false; $('tx-submit').disabled = false;
@@ -1178,7 +1250,7 @@ function openTx(id = null, kind = 'expense') {
   setTxKind(rec ? rec.kind : kind, rec && rec.kind !== 'transfer' && rec.kind !== 'adjustment' ? rec.category : '');
   $('tx-amount').value = rec ? String(rec.amountSen / 100) : '';
   $('tx-date').value = rec ? rec.date : F.dateStr();
-  $('tx-method').value = rec ? rec.method : 'bank'; $('tx-to').value = rec?.to || 'tunai';
+  $('tx-method').value = rec ? rec.method : bankPlan()&&kind==='expense'&&$('tx-cat').value==='makanan'?'ryt':'bank'; $('tx-to').value = rec?.to || 'tunai';
   $('tx-status').value = rec?.status || 'received'; $('tx-sign').value = String(rec?.sign || 1);
   $('tx-note').value = rec?.note || ''; $('tx-custom').value = '';
   $('tx-modal').classList.add('open');
@@ -1224,7 +1296,7 @@ $('bud-form').onsubmit = async e => {
 // ---- Safe-to-Spend: tetapan baki & dana ----
 $('sts-setup').onclick = () => {
   const r = store.getSetting('reserve') || {};
-  $('rs-opening').value = store.getSetting('openingSen') ? String(store.getSetting('openingSen') / 100) : '';
+  $('rs-opening').disabled=!!bankPlan(); $('rs-opening').value = bankPlan()?String(A.openingTotal(bankPlan())/100):store.getSetting('openingSen') ? String(store.getSetting('openingSen') / 100) : '';
   $('rs-savings').checked = !!r.savings; $('rs-extra').value = r.extraSen ? String(r.extraSen / 100) : '';
   $('rs-modal').classList.add('open');
 };
@@ -1233,7 +1305,7 @@ const closeRs = () => $('rs-modal').classList.remove('open');
 $('rs-form').onsubmit = async e => {
   e.preventDefault();
   try {
-    await store.setSetting('openingSen', toSen($('rs-opening').value));
+    if(!bankPlan())await store.setSetting('openingSen', toSen($('rs-opening').value));
     await store.setSetting('reserve', { savings: $('rs-savings').checked, extraSen: Math.max(0, toSen($('rs-extra').value)) });
     closeRs(); toast(t('sts.saved'), { kind: 'ok', ms: 2000 });
   } catch (x) { fail(x); }
@@ -1427,6 +1499,7 @@ loadLang().catch(e => console.warn('[i18n]', e)).then(() => {
 }).then(() => {
   document.body.classList.remove('is-loading');
   showBanner();
+  if(bankPlan()?.month>THIS_YM())ui.dm=bankPlan().month;
   showTab(location.hash.slice(1));
   render();
   setTimeout(() => $('splash')?.classList.add('hide'), 250);

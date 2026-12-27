@@ -4,15 +4,16 @@ import { t } from './i18n.js';
 import { tx, all, openDb } from './db.js';
 import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js';
 import { DEFAULT_STUDENT_PROFILE } from './student.js';
+import { normalizeBankPlan, isBeforeBaseline } from './accounts.js';
 import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
-const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve', 'plans', 'payday', 'studentProfile'];
+const SYNCED_KEYS = ['incomeSen', 'targetSen', 'commute', 'openingSen', 'budgets', 'reserve', 'plans', 'payday', 'studentProfile', 'bankPlan'];
 const MAX_SNAPSHOTS = 15;
 
 export const DEFAULTS = {
-  studentProfile: DEFAULT_STUDENT_PROFILE,
+  studentProfile: DEFAULT_STUDENT_PROFILE, bankPlan: {enabled:false},
   incomeSen: 0, targetSen: 0, payday: { day: 0, amountSen: 0 },
   commute: { distance: 0, days: 0, efficiency: 15, fuelPriceSen: 0, roundTrip: true },
   openingSen: 0, budgets: { overallSen: 0, categories: {} }, reserve: { savings: true, extraSen: 0 }, plans: { goals: [], debts: [], subs: [] },
@@ -210,7 +211,7 @@ export const restoreExpense = id => updateExpense(id, { deleted: false });
 
 // ---------- Lejar transaksi ----------
 export function addTx(fields) {
-  const ts = now();
+  const ts = after(normalizeBankPlan(getSetting('bankPlan'))?.cutoff);
   const rec = normalizeTx({ ...fields, id: uid(), createdAt: ts, updatedAt: ts });
   if (!rec) return Promise.reject(new Error(t('err.invalidTx')));
   return commit(s => { putLed(s, rec); return () => { memLed(rec); return rec; }; });
@@ -219,7 +220,9 @@ export function updateTx(id, patch) {
   return commit(s => {
     const cur = state.ledger.get(id);
     if (!cur) throw new Error(t('err.notFound'));
-    const rec = normalizeTx({ ...cur, ...patch, id, createdAt: cur.createdAt, updatedAt: after(cur.updatedAt) });
+    const baseline = normalizeBankPlan(getSetting('bankPlan'));
+    const receivedNow = isBeforeBaseline(cur,baseline) && cur.kind==='income' && cur.status==='expected' && patch.status==='received';
+    const rec = normalizeTx({ ...cur, ...patch, id, createdAt: receivedNow ? after(baseline.cutoff) : cur.createdAt, updatedAt: after(cur.updatedAt) });
     if (!rec) throw new Error(t('err.invalidTx'));
     putLed(s, rec);
     return () => { memLed(rec); return rec; };
@@ -254,7 +257,7 @@ export function setBillPaid(id, paid, ym = monthKey(dateStr()), confirmedSen = u
     const prev = [...state.ledger.values()].find(x => x.ref === ref);
     let led = null;
     if (paid) {
-      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name } : {}) } : { id: uid(), kind: 'expense', amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: now() };
+      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, createdAt: isBeforeBaseline(prev,normalizeBankPlan(getSetting('bankPlan'))) ? after(normalizeBankPlan(getSetting('bankPlan')).cutoff) : prev.createdAt } : {}) } : { id: uid(), kind: 'expense', amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: after(normalizeBankPlan(getSetting('bankPlan'))?.cutoff) };
       if (terms.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
       else if (prev && !prev.deleted) throw new Error(t('err.invalidItem'));
     } else if (prev && !prev.deleted) led = normalizeTx({ ...prev, deleted: true, updatedAt: after(prev.updatedAt) });
@@ -264,6 +267,18 @@ export function setBillPaid(id, paid, ym = monthKey(dateStr()), confirmedSen = u
   });
 }
 
+// Rebase account balances only. Commitments and ledger history stay intact.
+export function resetBankBalances(fields) {
+  return commit(s => {
+    const prior=[state.settings.get('bankPlan')?.updatedAt,...liveLedger().map(x=>x.createdAt)].filter(x=>typeof x==='string'&&Number.isFinite(Date.parse(x))).sort().pop();
+    const stamp=after(prior);
+    const value=normalizeBankPlan({...fields,cutoff:stamp});
+    if(!value) throw new Error(t('bank.invalid'));
+    s.snapshots.add({createdAt:now(),reason:'pra-baki-akaun',data:exportData()});
+    const rec={key:'bankPlan',value,updatedAt:stamp};
+    putSet(s,rec); return ()=>{memSet(rec);return value;};
+  });
+}
 export function setSetting(key, value) {
   return commit(s => {
     const rec = { key, value, updatedAt: after(state.settings.get(key)?.updatedAt) };
@@ -290,7 +305,7 @@ export function replaceAll(data, reason) {
     for (const cur of liveExpenses()) if (!keep.has(cur.id)) exp.push({ ...cur, deleted: true, updatedAt: after(cur.updatedAt) });
     for (const e of data.expenses) { const r = { ...e, updatedAt: after(state.expenses.get(e.id)?.updatedAt) }; delete r.deleted; exp.push(r); }
     const incoming = new Map((data.settings || []).map(r => [r.key, r.value]));
-    const sets = SYNCED_KEYS.filter(k => incoming.has(k) || ['incomeSen', 'targetSen', 'commute'].includes(k)).map(k => ({ key: k, value: incoming.has(k) ? incoming.get(k) : DEFAULTS[k], updatedAt: after(state.settings.get(k)?.updatedAt) }));
+    const sets = SYNCED_KEYS.filter(k => incoming.has(k) || ['incomeSen', 'targetSen', 'commute', 'bankPlan'].includes(k)).map(k => ({ key: k, value: incoming.has(k) ? incoming.get(k) : DEFAULTS[k], updatedAt: after(state.settings.get(k)?.updatedAt) }));
     const led = [];
     if (Array.isArray(data.ledger)) { // sandaran lama tanpa lejar: biarkan lejar semasa
       const lkeep = new Set(data.ledger.map(x => x.id));

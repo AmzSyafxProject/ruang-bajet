@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc22" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc23" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -66,19 +66,89 @@
     <main id="main" tabindex="-1">
       <!-- ═══ UTAMA ═══ -->
       <section class="view" id="view-utama" data-tab="utama" hidden>
-        <div class="hero">
+        <div class="hero home-greeting">
           <p class="eyebrow" id="hero-eyebrow">—</p>
           <p class="greeting" id="greeting"></p>
-          <h2 class="hero-title" data-i18n="month.heading">Ringkasan bulanan</h2>
+          <h2 class="hero-title" data-i18n="clean.todayTitle">Ringkasan anda</h2>
         </div>
 
-        <section class="money-alert actual-alert" id="actual-budget-alert" hidden role="status">
+        <section class="home-money" id="home-money" aria-labelledby="home-money-title">
+  <div class="home-money-top"><div><p id="home-period" class="home-period">—</p><h2 id="home-money-title" data-i18n="clean.cash">Duit boleh guna</h2><strong id="home-cash">—</strong><small data-i18n="clean.cashNote">Tanpa simpanan</small></div><button class="home-account-link" type="button" data-go="akaun" data-i18n="clean.accounts">Akaun</button></div>
+  <div class="home-protected" id="home-protected" hidden><span data-i18n="clean.protected">Simpanan dilindungi</span><b id="home-savings">—</b></div>
+  <div class="home-budget-compact" id="home-budget-compact" hidden>
+    <div class="home-limit"><span id="home-daily-label" data-i18n="clean.daily">Had belanja sehari</span><strong id="home-daily">—</strong><small id="home-days">—</small></div>
+    <div class="home-math">
+      <div><span data-i18n="clean.bills">Komitmen belum bayar</span><b id="home-bills">—</b></div>
+      <div><span data-i18n="clean.fuel">Minyak (anggaran)</span><b id="home-fuel">—</b></div>
+      <div id="home-extra-row" hidden><span data-i18n="simple.extra">Dana khas</span><b id="home-extra">—</b></div>
+      <div class="home-pool"><span id="home-pool-label" data-i18n="clean.pool">Baki makan &amp; belanja</span><b id="home-pool">—</b></div>
+    </div>
+    <div class="home-short" id="home-short" role="status" hidden></div>
+    <button type="button" class="home-calculation" data-go="bajet" data-i18n="clean.calculation">Lihat kiraan penuh</button>
+  </div>
+  <div id="home-setup" class="home-setup"><p data-i18n="clean.setupNote">Masukkan baki sebenar untuk mengira duit belanja.</p><button class="home-calculation" type="button" id="home-setup-btn" data-i18n="bank.setup">Mula dengan baki sebenar</button></div>
+</section>
+<section class="money-alert actual-alert" id="actual-budget-alert" hidden role="status">
           <span class="money-alert-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span><div class="money-alert-copy"><small id="actual-alert-period"></small><strong id="actual-alert-title"></strong><b id="actual-alert-amount"></b><p id="actual-alert-note"></p></div><button class="secondary-btn" type="button" data-go="bajet" data-i18n="moneyHealth.reviewBudget">Semak bajet</button>
         </section>
-        <div id="home-bank-slot"><article class="panel bank-panel" id="bank-panel">
+
+<section class="home-quick panel" aria-label="Tindakan"><div class="bank-quick">
+            <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
+            <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
+            <button type="button" id="quick-income"><i><svg viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6v-9"/></svg></i><span data-i18n="bank.quickIncome">Masuk</span></button>
+            <button type="button" id="quick-transfer"><i><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></i><span data-i18n="bank.quickTransfer">Pindahan</span></button>
+          </div></section><button class="secondary-btn smart-home" id="smart-home" type="button" hidden data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button><section class="panel home-priority"><div class="home-priority-head"><h2 data-i18n="clean.next">Bayaran seterusnya</h2><button class="text-action" id="home-bills-link" type="button" data-i18n="clean.viewBills">Lihat bil</button></div><div id="home-next-bill"><div><span id="home-next-name">—</span><small id="home-next-date">—</small></div><strong id="home-next-amount">—</strong></div><p id="home-next-empty" class="fine" hidden data-i18n="clean.noBills">Tiada komitmen belum dibayar untuk tempoh ini.</p><div class="home-debt-row" id="home-payday" hidden><span data-i18n="pay.title">GAJI SETERUSNYA</span><b id="home-payday-date">—</b><button class="text-action" id="home-payday-link" type="button" data-i18n="clean.viewDebt">Urus</button></div><div class="home-debt-row"><span data-i18n="pay.debt">Jumlah baki hutang</span><b id="home-debt">—</b><button class="text-action" id="home-debt-link" type="button" data-i18n="clean.viewDebt">Urus</button></div></section><article class="panel" id="recent-tx-section">
+          <div class="panel-head"><div><h2 data-i18n="dash.recent">Transaksi terkini</h2></div><button class="text-action" type="button" data-go="transaksi" data-i18n="dash.viewAll">Lihat semua →</button></div>
+          <ul class="mini-list" id="recent-tx"></ul>
+        </article>
+</section>
+
+      <!-- ═══ AKAUN ═══ -->
+      <section class="view" id="view-akaun" data-tab="akaun" hidden>
+        <header class="section-intro"><p class="priority-kicker" data-i18n="bank.kicker">PELAN TIGA AKAUN</p><h2 data-i18n="bank.accountHub">Pengurusan akaun</h2><p data-i18n="bank.manual"></p></header>
+        <div id="account-bank-slot">
+<article class="panel bank-panel" id="bank-panel">
           <header class="bank-title"><div><p class="priority-kicker" data-i18n="bank.kicker">PELAN TIGA AKAUN</p><h2 data-i18n="bank.title">Akaun saya</h2><p class="fine" id="bank-period" data-i18n="bank.notLinked">Baki direkod sendiri</p></div><button type="button" class="student-edit" id="bank-edit" data-i18n="bank.setup">Mula dengan baki sebenar</button></header>
           <div class="bank-total"><div><span data-i18n="bank.spendable">Baki tanpa simpanan</span><strong id="bank-spendable">—</strong></div><div><div><small data-i18n="bank.totalActual">Jumlah baki sebenar</small><b id="bank-total">—</b></div><div id="bank-allowance-block" hidden><small data-i18n="bank.allowance">Elaun asal</small><b id="bank-allowance">—</b></div></div></div>
-          <section id="auto-budget" class="auto-budget simple-budget" hidden aria-labelledby="auto-budget-title">
+
+          <p id="bank-intro" class="fine" data-i18n="bank.intro"></p>
+          <div class="bank-bar" id="bank-bar" hidden aria-hidden="true"><i class="bank-seg-main"></i><i class="bank-seg-food"></i><i class="bank-seg-saving"></i></div>
+          <p class="bank-gap-alert" id="bank-gap-alert" role="status" hidden></p><div class="bank-grid" id="bank-grid"></div>
+
+          <div class="bank-actions"><button class="secondary-btn" type="button" id="bank-transfer" data-i18n="bank.transfer" hidden>Rekod pindahan</button></div>
+        </article>
+</div>
+        <article class="panel"><div class="panel-head"><h2 data-i18n="bank.activity">Aktiviti akaun</h2><a class="text-action" href="#transaksi" data-i18n="bank.allActivity">Semua transaksi →</a></div><div id="bank-activity"></div></article>
+      </section>
+
+      <!-- ═══ TRANSAKSI ═══ -->
+      <section class="view view-narrow" id="view-transaksi" data-tab="transaksi" hidden>
+        <article class="panel smart-panel" id="smart-panel">
+          <div class="panel-head"><div><p class="priority-kicker" data-i18n="smart.eyebrow">SMART SYNC</p><h2 data-i18n="smart.title">Transaksi masuk</h2><p class="fine" data-i18n="smart.note">Semak dahulu. Baki tidak berubah sehingga direkod.</p></div><span id="smart-count" class="smart-count">—</span></div>
+          <div class="smart-tools"><button class="secondary-btn" type="button" id="smart-refresh" data-i18n="smart.refresh">Semak masuk</button><button class="secondary-btn" type="button" id="smart-receipt" data-i18n="smart.receipt">Isi daripada resit</button></div>
+          <button type="button" id="smart-settings-link" class="text-action" data-i18n="clean.deviceSettings">Peranti &amp; sambungan</button><p id="smart-status" class="fine" role="status" data-i18n="smart.off">Belum diaktifkan.</p>
+          <div id="smart-items"></div>
+
+        </article>
+        <article class="panel">
+          <div class="month-nav"><button class="icon-btn" id="tx-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="tx-month" aria-live="polite"></span><button class="icon-btn" id="tx-next" type="button" aria-label="›">›</button></div>
+          <div class="tx-sum"><div><span class="label" data-i18n="tx.income">Pendapatan</span><strong id="tx-s-in">—</strong></div><div><span class="label" data-i18n="tx.expense">Perbelanjaan</span><strong id="tx-s-out">—</strong></div><div><span class="label" data-i18n="tx.net">Bersih</span><strong id="tx-s-net">—</strong></div></div>
+          <p class="fine" data-i18n="tx.cashNote">Pindahan tidak dikira sebagai pendapatan atau perbelanjaan.</p>
+        </article>
+        <article class="panel">
+          <div class="list-tools three">
+            <label class="tool-search"><span class="sr-only" data-i18n="tx.search">Cari</span><input id="tx-search" type="search" data-i18n-attr="placeholder:tx.search" placeholder="Cari…" autocomplete="off"></label>
+            <label><span class="sr-only" data-i18n="tx.title">Jenis</span><select id="tx-kind"></select></label>
+            <label><span class="sr-only" data-i18n="tx.title">Susun</span><select id="tx-sort"><option value="new" data-i18n="tx.sortNew">Terbaharu</option><option value="old" data-i18n="tx.sortOld">Terlama</option><option value="amt" data-i18n="tx.sortAmt">Jumlah tertinggi</option></select></label>
+          </div>
+          <div id="tx-list"></div>
+          <div class="empty-state" id="tx-empty" hidden></div>
+        </article>
+      </section>
+
+      <!-- ═══ BAJET ═══ -->
+      <section class="view view-narrow" id="view-bajet" data-tab="bajet" hidden>
+<section id="auto-budget" class="auto-budget simple-budget" hidden aria-labelledby="auto-budget-title">
             <header><div><span class="priority-kicker" data-i18n="student.autoMode">Automatik</span><h3 id="auto-budget-title" data-i18n="simple.title">Berapa boleh belanja?</h3><small id="auto-budget-period"></small></div><span class="auto-dot" aria-hidden="true">✦</span></header>
             <div class="simple-steps">
               <div><span data-i18n="simple.current">Duit sekarang (tanpa simpanan)</span><strong id="simple-current">—</strong></div>
@@ -91,29 +161,7 @@
             <div class="auto-bar student-segment" aria-hidden="true"><i id="auto-seg-bills"></i><i id="auto-seg-transport" class="seg-transport"></i><i id="auto-seg-extra"></i><i id="auto-seg-food" class="seg-food"></i></div>
             <p id="auto-budget-note" role="status"></p>
             <details class="simple-help"><summary data-i18n="simple.how">Cara kira &amp; cadangan pindahan</summary><p id="auto-return" class="auto-fine" hidden></p><p class="auto-fine" id="simple-fuel-source"></p><p class="auto-fine" data-i18n="simple.note">Simpanan lama kekal. Tiada pindahan atau simpanan baharu dibuat secara automatik.</p></details>
-          </section>
-          <details class="bank-plan-details" id="mh-fold" hidden><summary data-i18n="simple.analysis">Analisis &amp; graf kewangan</summary>
-          <section class="money-health" id="money-health" hidden aria-labelledby="mh-title">
-            <div class="mh-head"><div><p class="priority-kicker" data-i18n="moneyHealth.eyebrow">FINANCIAL HEALTH</p><h3 id="mh-title" data-i18n="moneyHealth.title">Unjuran kewangan</h3></div><span id="mh-state" class="mh-state">—</span></div>
-            <div class="money-alert forecast-alert" id="mh-alert" role="status"><span class="money-alert-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span><div class="money-alert-copy"><small data-i18n="moneyHealth.forecastLabel">ANGGARAN HINGGA HUJUNG BULAN</small><strong id="mh-alert-title">—</strong><b id="mh-alert-amount">—</b><p id="mh-alert-note"></p></div></div>
-            <div class="mh-overview"><div class="mh-ring-block"><div class="mh-ring-wrap"><svg viewBox="0 0 110 110" aria-hidden="true"><circle class="mh-ring-bg" cx="55" cy="55" r="44"/><circle class="mh-ring-use" cx="55" cy="55" r="44" pathLength="100" id="mh-ring"/></svg><div class="mh-ring-label"><strong id="mh-percent">—</strong></div></div><small class="mh-ring-caption" id="mh-caption" data-i18n="moneyHealth.outPct">Duit keluar</small></div><div class="mh-values"><div><span id="mh-out-label" data-i18n="moneyHealth.out">Belanja dirancang</span><b id="mh-out">—</b></div><div><span id="mh-left-label" data-i18n="moneyHealth.left">Unjuran baki akhir</span><b id="mh-left">—</b></div><p id="mh-savings" class="fine">—</p></div></div>
-            <p id="mh-summary" class="mh-summary" role="status">—</p><div class="mh-breakbar" id="mh-breakbar" aria-hidden="true"></div><div class="mh-legend" id="mh-legend"></div>
-            <details class="mh-details"><summary data-i18n="moneyHealth.details">Lihat graf dan pecahan kos</summary><div class="mh-chart" id="mh-chart"></div><p class="fine" id="mh-chart-note" data-i18n="moneyHealth.chartNote">Simulasi: asingkan bil dahulu, kemudian kos harian diagih sama rata. Bukan transaksi sebenar.</p>
-              <div class="mh-breakdown" id="mh-breakdown"></div>
-              <p class="fine" id="mh-note" data-i18n="moneyHealth.note">Anggaran berdasarkan baki tanpa simpanan, bil tertunggak dan sasaran kos harian. Pendapatan akan datang tidak ditambah.</p>
-            </details>
-          </section>
-          </details>
-          <div class="bank-quick">
-            <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
-            <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
-            <button type="button" id="quick-income"><i><svg viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6v-9"/></svg></i><span data-i18n="bank.quickIncome">Masuk</span></button>
-            <button type="button" id="quick-transfer"><i><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></i><span data-i18n="bank.quickTransfer">Pindahan</span></button>
-          </div>
-          <p id="bank-intro" class="fine" data-i18n="bank.intro"></p>
-          <div class="bank-bar" id="bank-bar" hidden aria-hidden="true"><i class="bank-seg-main"></i><i class="bank-seg-food"></i><i class="bank-seg-saving"></i></div>
-          <p class="bank-gap-alert" id="bank-gap-alert" role="status" hidden></p><div class="bank-grid" id="bank-grid"></div>
-          <details id="bank-details" hidden class="bank-plan-details"><summary data-i18n="bank.showPlan">Lihat cadangan bajet (pilihan)</summary><p class="fine" data-i18n="bank.protectedNote"></p>
+          </section><details id="bank-details" hidden class="bank-plan-details"><summary data-i18n="bank.showPlan">Lihat cadangan bajet (pilihan)</summary><p class="fine" data-i18n="bank.protectedNote"></p>
             <h3 class="bank-plan-heading"><i class="bank-rank rank-main">01</i><span data-i18n="bank.priorityMain">Wajib · Bil dan minyak</span></h3>
             <div class="bank-breakdown"><div><span data-i18n="bank.commit">Komitmen belum dibayar</span><b id="bank-commit">—</b></div><div><span data-i18n="bank.transportTarget">Sasaran minyak / pengangkutan</span><b id="bank-transport">—</b></div><div><span data-i18n="bank.mainRequired">Sasaran baki Maybank utama</span><b id="bank-main-required">—</b></div><div><span data-i18n="bank.mainGap">Kekurangan bil dan minyak</span><b id="bank-main-gap">—</b></div></div>
             <div id="bank-bill-gap-row" class="fine"><span data-i18n="bank.billGap">Kekurangan bil di Maybank utama</span>: <b id="bank-bill-gap">—</b></div>
@@ -123,36 +171,33 @@
             <div class="bank-breakdown"><div><span data-i18n="bank.other">Keperluan lain</span><b id="bank-other">—</b></div><div><span data-i18n="bank.extraReserve">Dana khas</span><b id="bank-reserve">—</b></div><div><span data-i18n="bank.savingsAdd">Tambahan ke simpanan</span><b id="bank-save-add">—</b></div><div><span data-i18n="bank.buffer">Baki penampan</span><b id="bank-buffer">—</b></div></div>
             <div class="bank-advice" id="bank-advice"><strong id="bank-advice-title">—</strong><p id="bank-advice-note"></p><p class="fine" id="bank-extra-note"></p></div>
             <p class="fine" data-i18n="bank.manual"></p>
-          </details>
-          <div class="bank-actions"><button class="secondary-btn" type="button" id="bank-profile" data-i18n="bank.profile">Profil kos</button><button class="secondary-btn" type="button" id="bank-transfer" data-i18n="bank.transfer" hidden>Rekod pindahan</button></div>
-        </article></div>
-        <button class="secondary-btn smart-home" id="smart-home" type="button" data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button>
-        <details class="panel partner-panel"><summary><span data-i18n="partner.title">Kongsi dengan partner</span><span data-i18n="partner.readOnly">Baca sahaja</span></summary><p class="fine" id="partner-status" role="status"></p><p class="fine" id="partner-time"></p><p class="fine" data-i18n="partner.note">Ringkasan dikemas kini selepas rekod disimpan ke awan.</p><div class="partner-actions"><button class="secondary-btn" id="partner-create" type="button" data-i18n="partner.create">Cipta pautan peribadi</button><button class="secondary-btn" id="partner-copy" type="button" data-i18n="partner.copy" hidden>Salin pautan</button><button class="secondary-btn" id="partner-revoke" type="button" data-i18n="partner.revoke" hidden>Hentikan perkongsian</button></div></details>
-        <div class="month-nav dash-month"><button class="icon-btn" id="dm-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="dm-label" aria-live="polite"></span><button class="icon-btn" id="dm-next" type="button" aria-label="›">›</button></div>
+          </details><details class="detail-fold" id="sts-fold"><summary data-i18n="pay.details">Pecahan baki selamat dibelanjakan</summary><article class="sts" id="sts">
+          <div class="sts-head"><div><p class="label" data-i18n="sts.title">Selamat dibelanjakan</p><strong class="sts-fig" id="sts-fig">—</strong><p class="sts-sub" id="sts-sub" data-i18n="sts.sub">Baki tunai selepas komitmen dan dana yang diperuntukkan.</p></div><button class="secondary-btn sts-btn" id="sts-setup" type="button" data-i18n="sts.setup">Tetapkan baki dan dana</button></div>
+          <dl class="sts-rows">
+            <div><dt data-i18n="sts.cash">Baki tunai sebenar</dt><dd id="sts-cash">—</dd></div>
+            <div><dt>− <span data-i18n="sts.outstanding">Komitmen belum bayar</span></dt><dd id="sts-out">—</dd></div>
+            <div id="sts-sav-row"><dt>− <span data-i18n="sts.savings">Simpanan dirancang</span></dt><dd id="sts-sav">—</dd></div>
+            <div id="sts-res-row"><dt>− <span data-i18n="sts.reserved">Dana khas</span></dt><dd id="sts-res">—</dd></div>
+            <div class="sts-total"><dt data-i18n="sts.result">Selamat dibelanjakan</dt><dd id="sts-total">—</dd></div>
+          </dl>
+          <p class="fine" id="sts-warn" hidden data-i18n="sts.negative">Komitmen melebihi baki tunai anda.</p>
+          <p class="fine" data-i18n="sts.explain">Pendapatan dijangka tidak dikira. Bil yang sudah dibayar termasuk dalam rekod perbelanjaan. Hanya bil belum dibayar ditolak daripada baki.</p>
+        </article></details>
 
-        <div class="payday-layout">
-          <article class="month-hero" aria-labelledby="month-head">
-            <div class="month-hero-top"><div><p class="month-kicker" data-i18n="month.kicker">KOMITMEN BULANAN</p><h2 id="month-head" data-i18n="month.mustPay">Belum dibayar</h2><strong class="month-big" id="d-bills-left">—</strong></div><span class="month-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="29" rx="6"/><path d="M16 7v10M32 7v10M10 21h28M17 29h6M17 35h12"/></svg></span></div>
-            <div class="month-track" aria-hidden="true"><i id="d-bills-progress"></i></div>
-            <div class="month-split"><div><span data-i18n="month.total">Jumlah komitmen</span><b id="d-total-bills">—</b></div><div><span data-i18n="month.paid">Sudah dibayar</span><b id="d-paid-bills">—</b></div></div>
-            <div class="month-after"><div><span id="d-after-label" data-i18n="month.afterCash">Baki selepas komitmen</span><strong id="d-after">—</strong></div><button id="d-open-bills" class="month-button" type="button" data-go="komitmen" data-i18n="month.manage">Urus bil →</button></div><button type="button" id="first-bill" class="first-bill" hidden><span class="first-bill-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v6l4 3"/><circle cx="12" cy="12" r="9"/></svg></span><span><small data-i18n="pay.firstBill">Keutamaan pertama</small><b id="first-bill-name">—</b></span><strong id="first-bill-amount">—</strong><span aria-hidden="true">›</span></button>
-          </article>
-          <article class="payday-card" id="payday-card" aria-labelledby="payday-heading">
-            <div class="payday-top"><div><p class="payday-kicker" data-i18n="pay.title">GAJI SETERUSNYA</p><h2 id="payday-heading">—</h2><span class="payday-status" id="payday-status">—</span></div><button class="payday-edit" id="payday-edit" type="button" aria-label="Tetapkan hari gaji" data-i18n-attr="aria-label:pay.edit" data-i18n="pay.edit">Tetapkan</button></div>
-            <div class="payday-figs"><div><span data-i18n="pay.expected">Gaji dijangka</span><strong id="payday-expected">—</strong></div><div><span data-i18n="pay.received">Gaji diterima bulan ini</span><strong id="payday-received">—</strong></div></div>
-            <div class="payday-foot"><span id="payday-source" class="fine">—</span><button class="payday-add" id="salary-add" type="button" data-i18n="pay.record">+ Rekod gaji</button></div>
-          </article>
+        <div class="bank-hub-links">
+          <a href="#komitmen"><i>01</i><b data-i18n="bank.hubBills">Bil</b><span data-i18n="bank.billLink">Bil dan ansuran</span></a>
+          <a href="#rancang"><i>02</i><b data-i18n="nav.plan">Rancang</b><span data-i18n="bank.planLink">Simpanan dan hutang</span></a>
+          <a href="#laporan"><i>03</i><b data-i18n="nav.report">Laporan</b><span data-i18n="bank.reportLink">Analisis perbelanjaan</span></a>
         </div>
-        <p id="d-current-note" class="fine" hidden data-i18n="month.historyNote">Jumlah bulan lampau adalah berdasarkan jadual komitmen dan rekod bayaran. Komitmen lama tanpa rekod bayaran ialah anggaran, bukan baki bank.</p>
-        <p id="d-legacy-note" class="fine" hidden data-i18n="month.legacyNote">Bil lama bertanda bayar tanpa transaksi lejar.</p>
-        <article class="panel due-panel priority-panel">
-          <div class="panel-head"><div><p id="priority-kicker" class="priority-kicker" data-i18n="pay.action">TINDAKAN BULAN INI</p><h2 id="priority-heading" data-i18n="pay.priority">Keutamaan bayaran</h2><p class="fine" data-i18n="pay.priorityHint">Disusun mengikut tarikh bayaran.</p></div><button id="d-view-all" type="button" class="text-action" data-go="komitmen" data-i18n="pay.allBills">Semua bil →</button></div>
-          <div class="priority-totals" id="priority-totals"><div class="priority-urgent"><span data-i18n="pay.urgent">Tertunggak / hari ini</span><strong id="priority-urgent">—</strong></div><div class="priority-before" id="priority-before-card"><span data-i18n="pay.beforePay">Hingga hari gaji</span><strong id="priority-before">—</strong></div></div>
-          <ul id="monthly-due" class="monthly-due priority-list"></ul>
-          <button type="button" class="text-action" id="priority-toggle" hidden></button>
-          <p class="fine" data-i18n="pay.priorityFoot">Jumlah hingga hari gaji termasuk bil tertunggak bagi bulan ini. Tandakan bayaran selepas selesai. Baki hutang dipaparkan berasingan.</p>
+        <article class="panel">
+          <div class="panel-head"><div><h2 data-i18n="bud.title">Bajet bulanan</h2><p class="fine" data-i18n="bud.sub">Had perbelanjaan.</p></div><button class="add-btn" id="bud-edit" type="button" data-i18n="bud.set">Tetapkan bajet</button></div>
+          <div class="month-nav"><button class="icon-btn" id="bud-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="bud-month" aria-live="polite"></span><button class="icon-btn" id="bud-next" type="button" aria-label="›">›</button></div>
+
+<div id="bud-overall"></div>
         </article>
-        <article class="panel coach-panel student-panel" id="coach-panel">
+        <article class="panel"><div id="bud-list"></div></article>
+
+<article class="panel coach-panel student-panel" id="coach-panel">
           <div class="coach-heading">
             <div class="coach-emblem" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 12l13-7 13 7-13 7L3 12zM8 15v8q8 5 16 0v-8M29 12v8"/></svg></div>
             <div><p class="priority-kicker" id="student-mode">MOD PELAJAR</p><h2 data-i18n="student.title">Pelan belanja harian</h2><p class="student-area" id="student-area">Pasir Gudang, Johor</p></div>
@@ -176,60 +221,100 @@
           <div class="coach-ai"><div><b data-i18n="coach.aiTitle">Ringkasan AI</b><p class="fine" id="coach-ai-status" data-i18n="coach.aiUnavailable">Ringkasan AI tidak tersedia pada pelayar atau bahasa ini. Analisis bajet masih boleh digunakan.</p></div><button type="button" class="secondary-btn" id="coach-ai-btn" hidden data-i18n="coach.aiButton">Jana ringkasan</button></div><p class="coach-ai-result" id="coach-ai-result" aria-live="polite" hidden></p>
           </details>
         </article>
-        <div id="pay-finances" class="pay-finances">
+</section>
+
+      <!-- ═══ KOMITMEN ═══ -->
+      <section class="view view-narrow" id="view-komitmen" data-tab="komitmen" hidden>
+<details class="category-fold" id="commit-summary"><summary data-i18n="clean.billSummary">Ringkasan &amp; keutamaan bulanan</summary><div class="month-nav dash-month"><button class="icon-btn" id="dm-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="dm-label" aria-live="polite"></span><button class="icon-btn" id="dm-next" type="button" aria-label="›">›</button></div><div class="payday-layout"><article class="month-hero" aria-labelledby="month-head">
+            <div class="month-hero-top"><div><p class="month-kicker" data-i18n="month.kicker">KOMITMEN BULANAN</p><h2 id="month-head" data-i18n="month.mustPay">Belum dibayar</h2><strong class="month-big" id="d-bills-left">—</strong></div><span class="month-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="29" rx="6"/><path d="M16 7v10M32 7v10M10 21h28M17 29h6M17 35h12"/></svg></span></div>
+            <div class="month-track" aria-hidden="true"><i id="d-bills-progress"></i></div>
+            <div class="month-split"><div><span data-i18n="month.total">Jumlah komitmen</span><b id="d-total-bills">—</b></div><div><span data-i18n="month.paid">Sudah dibayar</span><b id="d-paid-bills">—</b></div></div>
+            <div class="month-after"><div><span id="d-after-label" data-i18n="month.afterCash">Baki selepas komitmen</span><strong id="d-after">—</strong></div><button id="d-open-bills" class="month-button" type="button" data-go="jadual" data-i18n="sched.title">Urus bil →</button></div><button type="button" id="first-bill" class="first-bill" hidden><span class="first-bill-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v6l4 3"/><circle cx="12" cy="12" r="9"/></svg></span><span><small data-i18n="pay.firstBill">Keutamaan pertama</small><b id="first-bill-name">—</b></span><strong id="first-bill-amount">—</strong><span aria-hidden="true">›</span></button>
+          </article></div><p id="d-current-note" class="fine" hidden data-i18n="month.historyNote">Jumlah bulan lampau adalah berdasarkan jadual komitmen dan rekod bayaran. Komitmen lama tanpa rekod bayaran ialah anggaran, bukan baki bank.</p><p id="d-legacy-note" class="fine" hidden data-i18n="month.legacyNote">Bil lama bertanda bayar tanpa transaksi lejar.</p><article class="panel due-panel priority-panel">
+          <div class="panel-head"><div><p id="priority-kicker" class="priority-kicker" data-i18n="pay.action">TINDAKAN BULAN INI</p><h2 id="priority-heading" data-i18n="pay.priority">Keutamaan bayaran</h2><p class="fine" data-i18n="pay.priorityHint">Disusun mengikut tarikh bayaran.</p></div><button id="d-view-all" type="button" class="text-action" data-go="jadual" data-i18n="sched.title">Semua bil →</button></div>
+          <div class="priority-totals" id="priority-totals"><div class="priority-urgent"><span data-i18n="pay.urgent">Tertunggak / hari ini</span><strong id="priority-urgent">—</strong></div><div class="priority-before" id="priority-before-card"><span data-i18n="pay.beforePay">Hingga hari gaji</span><strong id="priority-before">—</strong></div></div>
+          <ul id="monthly-due" class="monthly-due priority-list"></ul>
+          <button type="button" class="text-action" id="priority-toggle" hidden></button>
+          <p class="fine" data-i18n="pay.priorityFoot">Jumlah hingga hari gaji termasuk bil tertunggak bagi bulan ini. Tandakan bayaran selepas selesai. Baki hutang dipaparkan berasingan.</p>
+        </article><article class="panel bill-visual" id="bill-visual">
+          <div class="panel-head"><div><p class="priority-kicker" data-i18n="variable.kicker">PELAN KOMITMEN</p><h2 data-i18n="variable.breakdown">Pecahan komitmen</h2></div><button id="variable-manage" type="button" class="text-action" data-go="jadual" data-i18n="sched.title">Urus →</button></div>
+          <div class="bill-visual-body"><div class="bill-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="48"/><circle class="ring-fixed" cx="60" cy="60" r="48" pathLength="100"/><circle class="ring-variable" cx="60" cy="60" r="48" pathLength="100"/></svg><div><strong id="bill-ring-count">0</strong><small data-i18n="variable.items">komitmen</small></div></div>
+          <div class="bill-legend"><div><i class="fixed-dot"></i><span data-i18n="variable.fixed">Tetap</span><b id="bill-fixed-total">—</b></div><div><i class="variable-dot"></i><span data-i18n="variable.variable">Berubah</span><b id="bill-variable-total">—</b></div><div class="bill-estimate-row" id="bill-estimate-row" hidden><i></i><span id="bill-estimate-count">—</span><b id="bill-estimate-total">—</b></div></div></div>
+          <p class="fine" id="bill-estimate-note" hidden data-i18n="variable.estimateNote">≈ Jumlah anggaran termasuk bil yang belum disahkan.</p>
+        </article></details>
+
+        <article class="panel expenses-panel" id="expenses-section">
+          <div class="panel-head"><div><p class="eyebrow" data-i18n="commit.eyebrow">03 / perbelanjaan</p><h2 data-i18n="commit.title">Komitmen bulanan</h2><span class="paid-status" id="paid-count">&nbsp;</span><p class="fine"><b id="commit-month"></b> <span data-i18n="month.autoReset">· Status bayaran dikemas kini setiap bulan. Sejarah kekal.</span></p></div><button class="add-btn" id="add-expense" type="button" data-i18n="commit.add">+ Komitmen</button></div>
+          <div class="list-tools">
+            <label class="tool-search"><span class="sr-only" data-i18n="commit.searchLabel">Cari komitmen</span><input id="expense-search" type="search" data-i18n-attr="placeholder:commit.search" placeholder="Cari item…" autocomplete="off"></label>
+            <label class="tool-sort"><span class="sr-only" data-i18n="commit.sortLabel">Susun mengikut</span>
+              <select id="expense-sort"><option value="added" data-i18n="commit.sort.added">Susunan asal</option><option value="due" data-i18n="commit.sort.due">Tarikh bayaran</option><option value="amount" data-i18n="commit.sort.amount">Jumlah tertinggi</option><option value="name" data-i18n="commit.sort.name">Nama A–Z</option><option value="unpaid" data-i18n="commit.sort.unpaid">Belum dibayar dahulu</option></select></label>
+          </div>
+          <div class="category-summary" id="category-summary"></div>
+          <div class="expense-table"><div class="table-head"><span></span><span data-i18n="commit.colItem">Komitmen</span><span data-i18n="commit.colCategory">Kategori</span><span data-i18n="commit.colAmount">Jumlah</span><span></span></div><div id="expense-list"></div></div>
+          <div class="empty-state" id="expense-empty" hidden></div>
+          <dl class="receipt-total" id="receipt-total" data-i18n-attr="aria-label:commit.totalAria" aria-label="Jumlah komitmen"></dl>
+          <p class="helper" data-i18n="commit.helper">Tandakan bayaran selepas selesai. Untuk komitmen berubah, sahkan jumlah terlebih dahulu.</p>
+        </article>
+      </section>
+
+      <!-- ═══ JADUAL ═══ -->
+      <section class="view view-narrow" id="view-rancang" data-tab="rancang" hidden>
+<details class="category-fold" id="plan-income-fold"><summary data-i18n="clean.incomePlan">Gaji &amp; ringkasan kewangan</summary><article class="payday-card" id="payday-card" aria-labelledby="payday-heading">
+            <div class="payday-top"><div><p class="payday-kicker" data-i18n="pay.title">GAJI SETERUSNYA</p><h2 id="payday-heading">—</h2><span class="payday-status" id="payday-status">—</span></div><button class="payday-edit" id="payday-edit" type="button" aria-label="Tetapkan hari gaji" data-i18n-attr="aria-label:pay.edit" data-i18n="pay.edit">Tetapkan</button></div>
+            <div class="payday-figs"><div><span data-i18n="pay.expected">Gaji dijangka</span><strong id="payday-expected">—</strong></div><div><span data-i18n="pay.received">Gaji diterima bulan ini</span><strong id="payday-received">—</strong></div></div>
+            <div class="payday-foot"><span id="payday-source" class="fine">—</span><button class="payday-add" id="salary-add" type="button" data-i18n="pay.record">+ Rekod gaji</button></div>
+          </article><div id="pay-finances" class="pay-finances">
           <article class="finance-tile" id="d-spend-card"><span class="finance-icon cash-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM4 7l12-4v4M15 13h5"/></svg></span><div><span data-i18n="pay.available">Baki boleh belanja</span><strong id="d-available">—</strong><small data-i18n="pay.availableNote">Selepas komitmen dan dana</small></div></article>
           <article class="finance-tile" id="d-debt-card"><span class="finance-icon debt-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><div><span data-i18n="pay.debt">Jumlah baki hutang</span><strong id="d-debt">—</strong><small id="d-debt-note"></small><button type="button" id="d-debt-link" class="text-action" data-i18n="pay.manageDebts">Urus hutang →</button></div></article>
           <article class="finance-tile" id="d-goal-card"><span class="finance-icon saving-icon"><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 13-3l3-1v6l-2 2v4h-4l-1-2h-4l-1 2H6v-4L3 12v-2zM11 6h3M16 10h.01"/></svg></span><div><span data-i18n="pay.savings">Simpanan matlamat</span><strong id="d-goal-saved">—</strong><button id="d-goal-link" type="button" class="text-action" data-i18n="pay.manageSavings">Urus simpanan →</button></div></article>
           <article class="finance-tile" id="d-cash-card"><span class="finance-icon balance-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><div><span data-i18n="dash.cash">Baki tunai sebenar</span><strong id="d-cash">—</strong><small id="d-cash-current" data-i18n="pay.cashNote">Semua akaun direkod</small></div></article>
-        </div>
-        <article class="panel bill-visual" id="bill-visual">
-          <div class="panel-head"><div><p class="priority-kicker" data-i18n="variable.kicker">PELAN KOMITMEN</p><h2 data-i18n="variable.breakdown">Pecahan komitmen</h2></div><button id="variable-manage" type="button" class="text-action" data-go="komitmen" data-i18n="variable.manage">Urus →</button></div>
-          <div class="bill-visual-body"><div class="bill-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="48"/><circle class="ring-fixed" cx="60" cy="60" r="48" pathLength="100"/><circle class="ring-variable" cx="60" cy="60" r="48" pathLength="100"/></svg><div><strong id="bill-ring-count">0</strong><small data-i18n="variable.items">komitmen</small></div></div>
-          <div class="bill-legend"><div><i class="fixed-dot"></i><span data-i18n="variable.fixed">Tetap</span><b id="bill-fixed-total">—</b></div><div><i class="variable-dot"></i><span data-i18n="variable.variable">Berubah</span><b id="bill-variable-total">—</b></div><div class="bill-estimate-row" id="bill-estimate-row" hidden><i></i><span id="bill-estimate-count">—</span><b id="bill-estimate-total">—</b></div></div></div>
-          <p class="fine" id="bill-estimate-note" hidden data-i18n="variable.estimateNote">≈ Jumlah anggaran termasuk bil yang belum disahkan.</p>
-        </article>
-        <div id="actual-grid" class="summary-grid period-grid">
+        </div></details>
+
+        <div class="seg plan-seg" id="pl-seg" role="radiogroup"></div>
+        <div id="pl-body"></div>
+      </section>
+
+      <section class="view view-narrow" id="view-laporan" data-tab="laporan" hidden>
+<details class="bank-plan-details" id="mh-fold" hidden><summary data-i18n="simple.analysis">Analisis &amp; graf kewangan</summary>
+          <section class="money-health" id="money-health" hidden aria-labelledby="mh-title">
+            <div class="mh-head"><div><p class="priority-kicker" data-i18n="moneyHealth.eyebrow">FINANCIAL HEALTH</p><h3 id="mh-title" data-i18n="moneyHealth.title">Unjuran kewangan</h3></div><span id="mh-state" class="mh-state">—</span></div>
+            <div class="money-alert forecast-alert" id="mh-alert" role="status"><span class="money-alert-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span><div class="money-alert-copy"><small data-i18n="moneyHealth.forecastLabel">ANGGARAN HINGGA HUJUNG BULAN</small><strong id="mh-alert-title">—</strong><b id="mh-alert-amount">—</b><p id="mh-alert-note"></p></div></div>
+            <div class="mh-overview"><div class="mh-ring-block"><div class="mh-ring-wrap"><svg viewBox="0 0 110 110" aria-hidden="true"><circle class="mh-ring-bg" cx="55" cy="55" r="44"/><circle class="mh-ring-use" cx="55" cy="55" r="44" pathLength="100" id="mh-ring"/></svg><div class="mh-ring-label"><strong id="mh-percent">—</strong></div></div><small class="mh-ring-caption" id="mh-caption" data-i18n="moneyHealth.outPct">Duit keluar</small></div><div class="mh-values"><div><span id="mh-out-label" data-i18n="moneyHealth.out">Belanja dirancang</span><b id="mh-out">—</b></div><div><span id="mh-left-label" data-i18n="moneyHealth.left">Unjuran baki akhir</span><b id="mh-left">—</b></div><p id="mh-savings" class="fine">—</p></div></div>
+            <p id="mh-summary" class="mh-summary" role="status">—</p><div class="mh-breakbar" id="mh-breakbar" aria-hidden="true"></div><div class="mh-legend" id="mh-legend"></div>
+            <details class="mh-details"><summary data-i18n="moneyHealth.details">Lihat graf dan pecahan kos</summary><div class="mh-chart" id="mh-chart"></div><p class="fine" id="mh-chart-note" data-i18n="moneyHealth.chartNote">Simulasi: asingkan bil dahulu, kemudian kos harian diagih sama rata. Bukan transaksi sebenar.</p>
+              <div class="mh-breakdown" id="mh-breakdown"></div>
+              <p class="fine" id="mh-note" data-i18n="moneyHealth.note">Anggaran berdasarkan baki tanpa simpanan, bil tertunggak dan sasaran kos harian. Pendapatan akan datang tidak ditambah.</p>
+            </details>
+          </section>
+          </details>
+
+        <div class="month-nav"><button type="button" class="icon-btn" id="rp-prev" aria-label="‹">‹</button><span class="month-now" id="rp-month" aria-live="polite"></span><button type="button" class="icon-btn" id="rp-next" aria-label="›">›</button></div>
+        <p class="print-only fine" id="rp-stamp"></p>
+        <div class="tx-sum" id="rp-sum"></div>
+        <p class="fine" id="rp-vs"></p>
+        <article class="panel"><div class="panel-head"><h2 data-i18n="rep.trend">Pendapatan dan perbelanjaan</h2><div class="seg rp-range" id="rp-range" role="radiogroup"></div></div><div id="rp-trend"></div></article>
+        <article class="panel"><div class="panel-head"><h2 data-i18n="rep.cats">Perbelanjaan mengikut kategori</h2></div><div id="rp-cats"></div></article>
+        <article class="panel no-print"><div class="panel-head"><h2 data-i18n="rep.export">Eksport</h2></div>
+          <div class="pl-acts"><button type="button" class="pl-btn pri" id="rp-csv-m" data-i18n="rep.csvMonth">CSV bulan ini</button><button type="button" class="pl-btn" id="rp-csv-a" data-i18n="rep.csvAll">CSV semua</button><button type="button" class="pl-btn" id="rp-json" data-i18n="rep.json">Sandaran JSON</button><button type="button" class="pl-btn" id="rp-print" data-i18n="rep.print">Cetak / PDF</button></div>
+          <p class="fine" data-i18n="rep.csvNote"></p></article>
+
+<details class="category-fold" id="report-more"><summary data-i18n="clean.moreReport">Laporan terperinci</summary><p class="fine" id="report-extra-month"></p><div id="actual-grid" class="summary-grid period-grid">
           <article class="metric"><span class="label" data-i18n="dash.income">Pendapatan diterima</span><strong id="d-income">—</strong><span class="metric-note" id="d-income-note">&nbsp;</span></article>
           <article class="metric"><span class="label" data-i18n="dash.expense">Perbelanjaan bersih</span><strong id="d-expense">—</strong><span class="metric-note" id="d-expense-note">&nbsp;</span></article>
           <article class="metric"><span class="label" data-i18n="dash.outstanding">Komitmen belum bayar</span><strong id="d-out">—</strong><span class="metric-note" id="d-out-note">&nbsp;</span></article>
-        </div>
-        <article class="panel month-income">
+        </div><article class="panel month-income">
           <div class="panel-head"><div><h2 data-i18n="month.income">Pendapatan bulanan</h2><p class="fine" data-i18n="month.incomeSub">Sasaran pendapatan dan jumlah sebenar yang diterima.</p></div><button type="button" id="d-add-income" class="add-btn" data-i18n="month.addIncome">+ Pendapatan</button></div>
           <div class="income-row"><div><span class="label" data-i18n="month.incomePlan">Sasaran bulanan</span><strong id="d-plan-income">—</strong></div><button type="button" data-edit="incomeSen" class="text-action" data-i18n="home.editFigures">Kemas kini →</button></div>
           <div class="income-row forecast-row"><div><span class="label" data-i18n="month.forecast">Unjuran baki bulan</span><strong id="d-forecast">—</strong></div><div><span class="label" data-i18n="month.afterTarget">Selepas sasaran simpanan</span><strong id="d-after-target">—</strong></div></div>
           <p class="fine" data-i18n="month.forecastNote">Unjuran menggunakan nilai yang lebih tinggi antara sasaran pendapatan atau jumlah diterima dan dijangka, termasuk anggaran gaji yang belum direkod. Perbelanjaan serta bil belum dibayar ditolak.</p>
-        </article>
-        <details class="detail-fold" id="sts-fold"><summary data-i18n="pay.details">Pecahan baki selamat dibelanjakan</summary><article class="sts" id="sts">
-          <div class="sts-head"><div><p class="label" data-i18n="sts.title">Selamat dibelanjakan</p><strong class="sts-fig" id="sts-fig">—</strong><p class="sts-sub" id="sts-sub" data-i18n="sts.sub">Baki tunai selepas komitmen dan dana yang diperuntukkan.</p></div><button class="secondary-btn sts-btn" id="sts-setup" type="button" data-i18n="sts.setup">Tetapkan baki dan dana</button></div>
-          <dl class="sts-rows">
-            <div><dt data-i18n="sts.cash">Baki tunai sebenar</dt><dd id="sts-cash">—</dd></div>
-            <div><dt>− <span data-i18n="sts.outstanding">Komitmen belum bayar</span></dt><dd id="sts-out">—</dd></div>
-            <div id="sts-sav-row"><dt>− <span data-i18n="sts.savings">Simpanan dirancang</span></dt><dd id="sts-sav">—</dd></div>
-            <div id="sts-res-row"><dt>− <span data-i18n="sts.reserved">Dana khas</span></dt><dd id="sts-res">—</dd></div>
-            <div class="sts-total"><dt data-i18n="sts.result">Selamat dibelanjakan</dt><dd id="sts-total">—</dd></div>
-          </dl>
-          <p class="fine" id="sts-warn" hidden data-i18n="sts.negative">Komitmen melebihi baki tunai anda.</p>
-          <p class="fine" data-i18n="sts.explain">Pendapatan dijangka tidak dikira. Bil yang sudah dibayar termasuk dalam rekod perbelanjaan. Hanya bil belum dibayar ditolak daripada baki.</p>
-        </article></details>
-
-        <p class="empty-hint" id="dash-empty" hidden data-i18n="dash.empty">Belum ada transaksi.</p>
-
-        <article class="panel" id="dash-budget">
+        </article><p class="empty-hint" id="dash-empty" hidden data-i18n="dash.empty">Belum ada transaksi.</p><article class="panel" id="dash-budget">
           <div class="panel-head"><div><h2 data-i18n="dash.budget">Bajet bulan ini</h2></div><button class="text-action" type="button" data-go="bajet" data-i18n="dash.budgetSet">Tetapkan bajet →</button></div>
           <div id="dash-budget-body"></div>
-        </article>
-
-        <article class="panel" id="flow-section">
+        </article><article class="panel" id="flow-section">
           <div class="panel-head"><div><h2 data-i18n="dash.flow">Aliran tunai mingguan</h2><p class="fine" data-i18n="dash.flowSub">Pendapatan dan perbelanjaan mengikut minggu.</p></div></div>
           <div id="flow" class="trend"></div>
-        </article>
-
-        <article class="panel" id="recent-tx-section">
-          <div class="panel-head"><div><h2 data-i18n="dash.recent">Transaksi terkini</h2></div><button class="text-action" type="button" data-go="transaksi" data-i18n="dash.viewAll">Lihat semua →</button></div>
-          <ul class="mini-list" id="recent-tx"></ul>
-        </article>
-
-        <details class="legacy-details"><summary data-i18n="month.more">Analisis pelan semasa</summary><h2 class="plan-h" data-i18n="dash.plan">Pelan bulanan (dijangka)</h2>
+        </article></details><details class="legacy-details"><summary data-i18n="month.more">Analisis pelan semasa</summary><h2 class="plan-h" data-i18n="dash.plan">Pelan bulanan (dijangka)</h2>
         <p class="fine plan-note" data-i18n="dash.planNote">Berdasarkan pendapatan dan komitmen dirancang, bukan baki tunai sebenar.</p>
 
         <article class="balance-hero" id="balance-hero">
@@ -301,90 +386,7 @@
           <button class="text-action" type="button" data-go="data" data-i18n="recent.viewAll">Lihat semua →</button>
         </article>
         </details>
-      </section>
-
-      <!-- ═══ AKAUN ═══ -->
-      <section class="view" id="view-akaun" data-tab="akaun" hidden>
-        <header class="section-intro"><p class="priority-kicker" data-i18n="bank.kicker">PELAN TIGA AKAUN</p><h2 data-i18n="bank.accountHub">Pengurusan akaun</h2><p data-i18n="bank.manual"></p></header>
-        <div id="account-bank-slot"></div>
-        <article class="panel"><div class="panel-head"><h2 data-i18n="bank.activity">Aktiviti akaun</h2><a class="text-action" href="#transaksi" data-i18n="bank.allActivity">Semua transaksi →</a></div><div id="bank-activity"></div></article>
-      </section>
-
-      <!-- ═══ TRANSAKSI ═══ -->
-      <section class="view view-narrow" id="view-transaksi" data-tab="transaksi" hidden>
-        <article class="panel smart-panel" id="smart-panel">
-          <div class="panel-head"><div><p class="priority-kicker" data-i18n="smart.eyebrow">SMART SYNC</p><h2 data-i18n="smart.title">Transaksi masuk</h2><p class="fine" data-i18n="smart.note">Semak dahulu. Baki tidak berubah sehingga direkod.</p></div><span id="smart-count" class="smart-count">—</span></div>
-          <div class="smart-tools"><button class="secondary-btn" type="button" id="smart-refresh" data-i18n="smart.refresh">Semak masuk</button><button class="secondary-btn" type="button" id="smart-pair" data-i18n="smart.pair">Sambung iPhone</button><button class="secondary-btn" type="button" id="smart-receipt" data-i18n="smart.receipt">Isi daripada resit</button></div>
-          <p id="smart-status" class="fine" role="status" data-i18n="smart.off">Belum diaktifkan.</p>
-          <div id="smart-items"></div>
-          <details class="smart-devices"><summary data-i18n="smart.devices">Kunci peranti</summary><div id="smart-device-list"></div><p class="fine" data-i18n="smart.tokenNote">Kunci hanya untuk menghantar. Jangan kongsi atau hantar OTP, PIN atau nombor kad.</p></details>
-          <details class="smart-devices"><summary data-i18n="smart.instructions">Panduan Shortcuts</summary><p class="fine" data-i18n="smart.walletGuide"></p><p class="fine" data-i18n="smart.notifGuide"></p><p class="fine" data-i18n="smart.reviewGuide"></p></details>
-        </article>
-        <article class="panel">
-          <div class="month-nav"><button class="icon-btn" id="tx-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="tx-month" aria-live="polite"></span><button class="icon-btn" id="tx-next" type="button" aria-label="›">›</button></div>
-          <div class="tx-sum"><div><span class="label" data-i18n="tx.income">Pendapatan</span><strong id="tx-s-in">—</strong></div><div><span class="label" data-i18n="tx.expense">Perbelanjaan</span><strong id="tx-s-out">—</strong></div><div><span class="label" data-i18n="tx.net">Bersih</span><strong id="tx-s-net">—</strong></div></div>
-          <p class="fine" data-i18n="tx.cashNote">Pindahan tidak dikira sebagai pendapatan atau perbelanjaan.</p>
-        </article>
-        <article class="panel">
-          <div class="list-tools three">
-            <label class="tool-search"><span class="sr-only" data-i18n="tx.search">Cari</span><input id="tx-search" type="search" data-i18n-attr="placeholder:tx.search" placeholder="Cari…" autocomplete="off"></label>
-            <label><span class="sr-only" data-i18n="tx.title">Jenis</span><select id="tx-kind"></select></label>
-            <label><span class="sr-only" data-i18n="tx.title">Susun</span><select id="tx-sort"><option value="new" data-i18n="tx.sortNew">Terbaharu</option><option value="old" data-i18n="tx.sortOld">Terlama</option><option value="amt" data-i18n="tx.sortAmt">Jumlah tertinggi</option></select></label>
-          </div>
-          <div id="tx-list"></div>
-          <div class="empty-state" id="tx-empty" hidden></div>
-        </article>
-      </section>
-
-      <!-- ═══ BAJET ═══ -->
-      <section class="view view-narrow" id="view-bajet" data-tab="bajet" hidden>
-        <div class="bank-hub-links">
-          <a href="#komitmen"><i>01</i><b data-i18n="bank.hubBills">Bil</b><span data-i18n="bank.billLink">Bil dan ansuran</span></a>
-          <a href="#rancang"><i>02</i><b data-i18n="nav.plan">Rancang</b><span data-i18n="bank.planLink">Simpanan dan hutang</span></a>
-          <a href="#laporan"><i>03</i><b data-i18n="nav.report">Laporan</b><span data-i18n="bank.reportLink">Analisis perbelanjaan</span></a>
-        </div>
-        <article class="panel">
-          <div class="panel-head"><div><h2 data-i18n="bud.title">Bajet bulanan</h2><p class="fine" data-i18n="bud.sub">Had perbelanjaan.</p></div><button class="add-btn" id="bud-edit" type="button" data-i18n="bud.set">Tetapkan bajet</button></div>
-          <div class="month-nav"><button class="icon-btn" id="bud-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="bud-month" aria-live="polite"></span><button class="icon-btn" id="bud-next" type="button" aria-label="›">›</button></div>
-          <div id="bud-overall"></div>
-        </article>
-        <article class="panel"><div id="bud-list"></div></article>
-      </section>
-
-      <!-- ═══ KOMITMEN ═══ -->
-      <section class="view view-narrow" id="view-komitmen" data-tab="komitmen" hidden>
-        <article class="panel expenses-panel" id="expenses-section">
-          <div class="panel-head"><div><p class="eyebrow" data-i18n="commit.eyebrow">03 / perbelanjaan</p><h2 data-i18n="commit.title">Komitmen bulanan</h2><span class="paid-status" id="paid-count">&nbsp;</span><p class="fine"><b id="commit-month"></b> <span data-i18n="month.autoReset">· Status bayaran dikemas kini setiap bulan. Sejarah kekal.</span></p></div><button class="add-btn" id="add-expense" type="button" data-i18n="commit.add">+ Komitmen</button></div>
-          <div class="list-tools">
-            <label class="tool-search"><span class="sr-only" data-i18n="commit.searchLabel">Cari komitmen</span><input id="expense-search" type="search" data-i18n-attr="placeholder:commit.search" placeholder="Cari item…" autocomplete="off"></label>
-            <label class="tool-sort"><span class="sr-only" data-i18n="commit.sortLabel">Susun mengikut</span>
-              <select id="expense-sort"><option value="added" data-i18n="commit.sort.added">Susunan asal</option><option value="due" data-i18n="commit.sort.due">Tarikh bayaran</option><option value="amount" data-i18n="commit.sort.amount">Jumlah tertinggi</option><option value="name" data-i18n="commit.sort.name">Nama A–Z</option><option value="unpaid" data-i18n="commit.sort.unpaid">Belum dibayar dahulu</option></select></label>
-          </div>
-          <div class="category-summary" id="category-summary"></div>
-          <div class="expense-table"><div class="table-head"><span></span><span data-i18n="commit.colItem">Komitmen</span><span data-i18n="commit.colCategory">Kategori</span><span data-i18n="commit.colAmount">Jumlah</span><span></span></div><div id="expense-list"></div></div>
-          <div class="empty-state" id="expense-empty" hidden></div>
-          <dl class="receipt-total" id="receipt-total" data-i18n-attr="aria-label:commit.totalAria" aria-label="Jumlah komitmen"></dl>
-          <p class="helper" data-i18n="commit.helper">Tandakan bayaran selepas selesai. Untuk komitmen berubah, sahkan jumlah terlebih dahulu.</p>
-        </article>
-      </section>
-
-      <!-- ═══ JADUAL ═══ -->
-      <section class="view view-narrow" id="view-rancang" data-tab="rancang" hidden>
-        <div class="seg plan-seg" id="pl-seg" role="radiogroup"></div>
-        <div id="pl-body"></div>
-      </section>
-
-      <section class="view view-narrow" id="view-laporan" data-tab="laporan" hidden>
-        <div class="month-nav"><button type="button" class="icon-btn" id="rp-prev" aria-label="‹">‹</button><span class="month-now" id="rp-month" aria-live="polite"></span><button type="button" class="icon-btn" id="rp-next" aria-label="›">›</button></div>
-        <p class="print-only fine" id="rp-stamp"></p>
-        <div class="tx-sum" id="rp-sum"></div>
-        <p class="fine" id="rp-vs"></p>
-        <article class="panel"><div class="panel-head"><h2 data-i18n="rep.trend">Pendapatan dan perbelanjaan</h2><div class="seg rp-range" id="rp-range" role="radiogroup"></div></div><div id="rp-trend"></div></article>
-        <article class="panel"><div class="panel-head"><h2 data-i18n="rep.cats">Perbelanjaan mengikut kategori</h2></div><div id="rp-cats"></div></article>
-        <article class="panel no-print"><div class="panel-head"><h2 data-i18n="rep.export">Eksport</h2></div>
-          <div class="pl-acts"><button type="button" class="pl-btn pri" id="rp-csv-m" data-i18n="rep.csvMonth">CSV bulan ini</button><button type="button" class="pl-btn" id="rp-csv-a" data-i18n="rep.csvAll">CSV semua</button><button type="button" class="pl-btn" id="rp-json" data-i18n="rep.json">Sandaran JSON</button><button type="button" class="pl-btn" id="rp-print" data-i18n="rep.print">Cetak / PDF</button></div>
-          <p class="fine" data-i18n="rep.csvNote"></p></article>
-      </section>
+</section>
 
       <section class="view view-narrow" id="view-jadual" data-tab="jadual" hidden>
         <article class="panel timeline-section" id="timeline-section">
@@ -435,8 +437,8 @@
       <section class="view view-narrow" id="view-tetapan" data-tab="tetapan" hidden>
         <div class="profile-hero"><div class="profile-avatar" id="profile-initials">RB</div><div><small data-i18n="bank.profileHub">PROFIL KEWANGAN</small><h2 id="profile-name">—</h2><p id="profile-location">—</p></div><button class="student-edit" id="profile-edit" type="button" data-i18n="bank.profile">Profil kos</button></div>
         <div class="bank-hub-links"><a href="#akaun"><i>01</i><b data-i18n="nav.accounts">Akaun</b><span data-i18n="bank.accountHub">Pengurusan akaun</span></a><a href="#rutin"><i>02</i><b data-i18n="nav.routine">Rutin</b><span data-i18n="bank.routineLink">Kos perjalanan</span></a><a href="#data"><i>03</i><b data-i18n="nav.data">Data</b><span data-i18n="bank.backupLink">Sejarah dan sandaran</span></a></div>
-        <article class="panel">
-          <p class="eyebrow" data-i18n="set.eyebrow">Tetapan</p><h2 data-i18n="set.title">Tetapan</h2>
+        <details class="panel settings-fold"><summary data-i18n="clean.appearanceSettings">Penampilan, bahasa &amp; profil</summary>
+
           <h3 class="sub-h" data-i18n="set.appearance">Penampilan</h3>
           <div class="seg" role="radiogroup" id="theme-seg" data-i18n-attr="aria-label:set.appearance">
             <button type="button" role="radio" data-theme-pref="light" data-i18n="set.light">Cerah</button>
@@ -453,10 +455,11 @@
           <div class="preview-card" aria-label="Preview"><span class="label" data-i18n="set.preview">Pratonton</span><strong id="preview-fig">—</strong><span class="metric-note" id="preview-note"></span></div>
           <h3 class="sub-h" data-i18n="set.profile">Profil</h3>
           <label class="inline-field"><span data-i18n="set.displayName">Nama paparan</span><input id="display-name" maxlength="30" autocomplete="nickname"></label>
-        </article>
+        </details>
 
-        <article class="panel" id="storage-panel">
-          <h2 data-i18n="set.storage">Storan pelayar</h2>
+        <details class="panel partner-panel"><summary><span data-i18n="partner.title">Kongsi dengan partner</span><span data-i18n="partner.readOnly">Baca sahaja</span></summary><p class="fine" id="partner-status" role="status"></p><p class="fine" id="partner-time"></p><p class="fine" data-i18n="partner.note">Ringkasan dikemas kini selepas rekod disimpan ke awan.</p><div class="partner-actions"><button class="secondary-btn" id="partner-create" type="button" data-i18n="partner.create">Cipta pautan peribadi</button><button class="secondary-btn" id="partner-copy" type="button" data-i18n="partner.copy" hidden>Salin pautan</button><button class="secondary-btn" id="partner-revoke" type="button" data-i18n="partner.revoke" hidden>Hentikan perkongsian</button></div></details><details class="panel settings-fold" id="smart-settings"><summary><span>Smart Sync</span><small data-i18n="clean.deviceSettings">Peranti &amp; sambungan</small></summary><p class="fine" id="smart-settings-status" role="status"></p><div class="btn-row"><button class="secondary-btn" type="button" id="smart-pair" data-i18n="smart.pair">Sambung iPhone</button><button class="secondary-btn" data-go="transaksi" type="button" data-i18n="smart.title">Transaksi masuk</button></div><details class="smart-devices"><summary data-i18n="smart.devices">Kunci peranti</summary><div id="smart-device-list"></div><p class="fine" data-i18n="smart.tokenNote">Kunci hanya untuk menghantar. Jangan kongsi atau hantar OTP, PIN atau nombor kad.</p></details><details class="smart-devices"><summary data-i18n="smart.instructions">Panduan Shortcuts</summary><p class="fine" data-i18n="smart.walletGuide"></p><p class="fine" data-i18n="smart.notifGuide"></p><p class="fine" data-i18n="smart.reviewGuide"></p></details></details>
+<details class="panel settings-fold" id="storage-panel"><summary data-i18n="set.storage">Simpanan data</summary>
+
           <dl class="kv">
             <div><dt data-i18n="set.storageType">Jenis storan</dt><dd data-i18n="set.storageTypeVal">IndexedDB</dd></div>
             <div><dt data-i18n="set.storageState">Status storan</dt><dd id="storage-state">—</dd></div>
@@ -473,10 +476,10 @@
           <h3 class="sub-h" data-i18n="set.clearCache">Kosongkan cache</h3>
           <p class="fine" data-i18n="set.cacheNote"></p>
           <div class="btn-row"><button class="secondary-btn" id="clear-cache" type="button" data-i18n="set.clearCache">Kosongkan cache</button><button class="danger-btn" id="reset-btn" type="button" data-i18n="set.reset">Set semula aplikasi…</button></div>
-        </article>
+        </details>
 
-        <article class="panel">
-          <h2 data-i18n="set.sync">Penyegerakan awan</h2>
+        <details class="panel settings-fold"><summary data-i18n="set.sync">Penyegerakan awan</summary>
+
           <dl class="kv">
             <div><dt data-i18n="acc.account">Akaun</dt><dd id="acct-state">—</dd></div>
             <div><dt data-i18n="set.syncState">Status penyegerakan</dt><dd id="sync-state">—</dd></div>
@@ -493,10 +496,10 @@
           <div class="btn-row"><button class="secondary-btn" id="acct-out" type="button" hidden data-i18n="acc.signout">Log keluar</button></div>
           <div class="btn-row"><button class="secondary-btn" id="sync-btn" type="button" data-i18n="set.syncNow">Segerak sekarang</button></div>
           <p class="fine" data-i18n="set.syncNote">Log masuk dengan akaun yang sama untuk menyegerakkan rekod antara peranti. Eksport sandaran untuk pemulihan data.</p>
-        </article>
+        </details>
 
-        <article class="panel">
-          <h2 data-i18n="set.about">Mengenai</h2>
+        <details class="panel settings-fold"><summary data-i18n="set.about">Mengenai</summary>
+
           <dl class="kv">
             <div><dt data-i18n="set.appName">Aplikasi</dt><dd>Ruang Bajet</dd></div>
             <div><dt data-i18n="set.version">Versi</dt><dd>v<span id="app-version"></span></dd></div>
@@ -504,7 +507,7 @@
             <div><dt data-i18n="set.developer">Pembangun</dt><dd>Amzar Syafiq</dd></div>
           </dl>
           <p class="fine"><b data-i18n="set.privacy">Privasi</b> — <span data-i18n="set.privacyText">Rekod kewangan disimpan dalam pelayar. Jika penyegerakan awan aktif, rekod disegerakkan melalui Firebase. Rekod tidak disimpan dalam repositori GitHub.</span></p>
-        </article>
+        </details>
       </section>
     </main>
     <footer><span>RUANG BAJET / AMZAR</span><span id="footer-note"></span></footer>
@@ -521,7 +524,6 @@
   </nav>
 
   <div class="modal-backdrop" id="modal"><form class="modal" id="expense-form" novalidate aria-labelledby="modal-title" role="dialog" aria-modal="true"><button type="button" class="close-btn" id="close-modal" data-i18n-attr="aria-label:common.close" aria-label="Tutup">×</button><p class="eyebrow" data-i18n="form.eyebrow">Komitmen</p><h2 id="modal-title">Item baru</h2><label><span data-i18n="form.name">Nama komitmen</span><input id="expense-name" maxlength="80" data-i18n-attr="placeholder:form.namePh" autocomplete="off"></label><label><span data-i18n="form.category">Kategori</span><select id="expense-category"></select></label><fieldset class="bill-mode"><legend data-i18n="variable.type">Jenis komitmen</legend><div class="bill-mode-options"><label><input type="radio" name="bill-mode" value="fixed" checked><span><b data-i18n="variable.fixed">Tetap</b><small data-i18n="variable.fixedHint">Jumlah sama setiap bulan</small></span></label><label><input type="radio" name="bill-mode" value="variable"><span><b data-i18n="variable.variable">Berubah</b><small data-i18n="variable.variableHint">Jumlah berbeza setiap bulan</small></span></label></div></fieldset><label><span id="expense-amount-label" data-i18n="form.amount">Jumlah bulanan (RM)</span><input id="expense-amount" type="number" inputmode="decimal" min="0" step="0.01"></label><label><span data-i18n="form.dueDay">Hari bayaran (1–31, pilihan)</span><input id="expense-dueday" type="number" inputmode="numeric" min="1" max="31" step="1" data-i18n-attr="placeholder:form.dueDayPh"></label><p class="fine" id="bill-mode-hint" data-i18n="variable.fixedNote">Perubahan jumlah berkuat kuasa bulan ini dan seterusnya.</p><p class="form-error" id="expense-error" role="alert" hidden></p><div class="modal-actions"><button type="button" class="secondary-btn" id="cancel-modal" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="expense-submit" data-i18n="form.submit">Simpan</button></div></form></div>
-
 
   <div class="modal-backdrop" id="tx-modal"><form class="modal" id="tx-form" novalidate aria-labelledby="tx-modal-title" role="dialog" aria-modal="true">
     <button type="button" class="close-btn" id="tx-close" data-i18n-attr="aria-label:common.close" aria-label="Tutup">×</button>
@@ -587,6 +589,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc22"></script>
+  <script type="module" src="app.js?v=5.0.0-rc23"></script>
 </body>
 </html>

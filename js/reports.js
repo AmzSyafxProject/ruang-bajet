@@ -1,20 +1,20 @@
 // Analitik & laporan (Fasa 3). Fungsi tulen, integer sen. Semua angka datang daripada lejar sebenar.
-import { monthKey, shiftMonth, monthTotals, categoryTotals, savingsRate, dateStr } from './finance.js?v=5.0.0-rc25';
+import { monthKey, periodMonth, shiftMonth, monthTotals, categoryTotals, savingsRate, dateStr } from './finance.js?v=5.0.0-rc26';
 
 // Trend n bulan berakhir pada endYm (tertua dahulu).
-export function monthlyTrend(txs, endYm, n, today = dateStr()) {
+export function monthlyTrend(txs, endYm, n, today = dateStr(),cycleDay=1) {
   return Array.from({ length: n }, (_, i) => {
-    const ym = shiftMonth(endYm, i - (n - 1)), m = monthTotals(txs, ym, today);
+    const ym = shiftMonth(endYm, i - (n - 1)), m = monthTotals(txs, ym, today,cycleDay);
     return { ym, incomeSen: m.incomeSen, expenseSen: m.expenseSen, netSen: m.incomeSen - m.expenseSen };
   });
 }
 // Kategori disusun turun, dengan bahagian peratus daripada jumlah perbelanjaan bersih.
-export function categoryShare(txs, ym, today = dateStr()) {
-  const by = categoryTotals(txs, ym, today), total = Object.values(by).reduce((a, b) => a + b, 0);
+export function categoryShare(txs, ym, today = dateStr(),cycleDay=1) {
+  const by = categoryTotals(txs, ym, today,cycleDay), total = Object.values(by).reduce((a, b) => a + b, 0);
   return Object.entries(by).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([cat, sen]) => ({ cat, sen, share: total ? sen / total : 0 }));
 }
-export function insights(txs, ym, today = dateStr()) {
-  const m = monthTotals(txs, ym, today), prev = monthTotals(txs, shiftMonth(ym, -1), today), cats = categoryShare(txs, ym, today);
+export function insights(txs, ym, today = dateStr(),cycleDay=1) {
+  const m = monthTotals(txs, ym, today,cycleDay), prev = monthTotals(txs, shiftMonth(ym, -1), today,cycleDay), cats = categoryShare(txs, ym, today,cycleDay);
   const hasPrev = prev.count > 0;
   return {
     incomeSen: m.incomeSen, expenseSen: m.expenseSen, netSen: m.incomeSen - m.expenseSen,
@@ -36,4 +36,4 @@ export function toCSV(txs) {
     .map(x => [x.date, x.kind, (x.amountSen / 100).toFixed(2), x.category || '', x.method || '', x.to || '', x.status || '', x.note || ''].map(csvCell).join(','));
   return '﻿' + [head.join(','), ...rows].join('\r\n') + '\r\n';
 }
-export const inMonth = (txs, ym) => txs.filter(x => monthKey(x.date) === ym);
+export const inMonth = (txs, ym,cycleDay=1) => txs.filter(x => periodMonth(x.date,cycleDay) === ym);

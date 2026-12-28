@@ -1,6 +1,6 @@
 // Utiliti kecil yang dikongsi semua modul.
-import { t, moneyFmt, fmtDateTimeL } from './i18n.js?v=5.0.0-rc25';
-export const APP_VERSION = '5.0.0-rc25';
+import { t, moneyFmt, fmtDateTimeL } from './i18n.js?v=5.0.0-rc26';
+export const APP_VERSION = '5.0.0-rc26';
 export const SCHEMA_VERSION = 3;
 
 // Wang disimpan sebagai integer sen supaya tiada ralat titik apung.
@@ -62,6 +62,9 @@ export function normalizeExpense(r) {
   if (Object.keys(zeroSettled).length) out.zeroSettled = zeroSettled;
   const revisions = Object.fromEntries(Object.entries(r.revisions || {}).filter(([k,v]) => validMonth(k) && v && validSen(v.amountSen) && ['fixed','variable'].includes(v.mode)).map(([k,v]) => [k, {amountSen:v.amountSen, mode:v.mode}]));
   if (Object.keys(revisions).length) out.revisions = revisions;
+  if (validMonth(r.startMonth||'')) out.startMonth=r.startMonth;
+  const legacySettled=Object.fromEntries(Object.entries(r.legacySettled||{}).filter(([k,v])=>validMonth(k)&&v===true));
+  if(Object.keys(legacySettled).length)out.legacySettled=legacySettled;
   if (r.deleted) out.deleted = true;
   return out;
 }

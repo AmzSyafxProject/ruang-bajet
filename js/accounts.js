@@ -1,7 +1,7 @@
 // Balances are recorded, not read from a bank. The baseline excludes old cash
 // movements without deleting bills, transaction history or debt plans.
-import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc25';
-import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc25';
+import {dateStr,monthKey,daysInMonth,periodMonth,periodRange,dayDiff,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc26';
+import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc26';
 export const BANKS=['bank','maybank_savings','ryt']; // stable storage and RB1 code order
 export const BANK_PRIORITY=['bank','ryt','maybank_savings']; // UI and planning order
 const validSen=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
@@ -22,9 +22,9 @@ export function accountBalances(txs,p,today=dateStr()){
   return b;
 }
 // Reserve unpaid commitments and living costs first. No actual bank transfers.
-export function bankAllocation({plan,balances,bills,previousBills=[],profile,today=dateStr(),extraSen=0,savingTargetSen=0,automatic=false,simple=false,travelSpentSen=0}){
-  const current=monthKey(today),ym=plan.month<current?current:plan.month;
-  const start=ym>current?ym+'-01':today,end=ym+'-'+String(daysInMonth(ym)).padStart(2,'0');
+export function bankAllocation({plan,balances,bills,previousBills=[],profile,today=dateStr(),extraSen=0,savingTargetSen=0,automatic=false,simple=false,travelSpentSen=0,cycleDay=1}){
+  const current=periodMonth(today,cycleDay),ym=cycleDay>1?current:plan.month<current?current:plan.month;
+  const range=periodRange(ym,cycleDay),start=today>range.start?today:range.start,end=range.end;
   const days=Math.max(1,Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)+1);
   const allBills=[...bills,...previousBills],commitments=outstandingCommitments(allBills),estimated=allBills.some(b=>b.estimated&&!b.paid&&!b.deleted);
   const total=BANKS.reduce((s,k)=>s+(balances[k]||0),0);
@@ -42,7 +42,7 @@ export function bankAllocation({plan,balances,bills,previousBills=[],profile,tod
     // Reserve only the remaining fuel estimate. Recorded petrol/transport spending
     // already deducted from the bank balance also uses the period's travel allocation.
     const cutoffDay=dateStr(new Date(plan.cutoff));
-    const horizonStart=cutoffDay>ym+'-01'&&cutoffDay<=today&&monthKey(cutoffDay)===ym?cutoffDay:ym+'-01';
+    const horizonStart=cutoffDay>range.start&&cutoffDay<=today&&periodMonth(cutoffDay,cycleDay)===ym?cutoffDay:range.start;
     const horizonDays=Math.max(days,Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(horizonStart+'T00:00:00Z'))/86400000)+1);
     const travelSpent=Number.isSafeInteger(travelSpentSen)?Math.max(0,travelSpentSen):0;
     const fuel=Math.max(0,Math.min(targets.transport,p.transportSen*horizonDays-travelSpent));

@@ -1235,5 +1235,26 @@
   "allActivity": "All",
   "selectedActivity": "{name}",
   "emptyActivity": "No transactions for this account."
+ },
+ "cycle": {
+  "title": "Budget cycle",
+  "explain": "Each cycle runs from the 28th to the 27th of the next month. Balances, savings and history stay intact.",
+  "arrears": "Overdue balance",
+  "included": "Including arrears",
+  "oldBills": "Unpaid bills from previous cycles",
+  "payOld": "Record payments for their original cycle in the priority list below."
+ },
+ "score": {
+  "title": "Financial health score",
+  "safe": "Safe",
+  "caution": "Caution",
+  "risk": "At risk",
+  "danger": "Danger",
+  "safeNote": "Daily funds of {amt} meet the reference.",
+  "cautionNote": "Daily funds: {amt}. Limit optional spending.",
+  "riskNote": "Only {amt} per day. Review essential costs.",
+  "dangerNote": "Funds run out or fall short after essential costs.",
+  "used": "Essential costs",
+  "method": "Estimated score compares daily funds with a {amt}/day reference. Not a credit rating."
  }
 }

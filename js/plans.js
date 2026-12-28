@@ -1,5 +1,5 @@
 // Perancangan (Fasa 2): matlamat simpanan, hutang, langganan, kalendar. Fungsi tulen, integer sen.
-import { SAFE_ID, isDateStr, monthKey, daysInMonth, shiftMonth, pad2 } from './finance.js?v=5.0.0-rc25';
+import { SAFE_ID, isDateStr, monthKey, periodMonth, periodDue, daysInMonth, shiftMonth, pad2 } from './finance.js?v=5.0.0-rc26';
 
 export const CYCLES = ['monthly', 'yearly'];
 export const emptyPlans = () => ({ goals: [], debts: [], subs: [] });
@@ -58,12 +58,12 @@ export function subDateIn(s, ym) {
 }
 
 // ---- Kalendar ----
-export function calendarEvents(ym, { commitments = [], plans = emptyPlans(), ledger = [] } = {}) {
+export function calendarEvents(ym, { commitments = [], plans = emptyPlans(), ledger = [],cycleDay=1 } = {}) {
   const [y, m] = ym.split('-').map(Number), ev = [];
-  for (const c of commitments) if (c.dueDay) ev.push({ date: `${ym}-${pad2(Math.min(c.dueDay, daysInMonth(ym)))}`, type: 'commitment', title: c.name, amountSen: c.amountSen, paid: !!c.paid });
-  for (const s of plans.subs) { const d = subDateIn(s, ym); if (d) ev.push({ date: d, type: 'sub', title: s.name, amountSen: s.amountSen }); }
-  for (const d of plans.debts) if (!d.archived && d.dueDay && debtRemaining(d) > 0) ev.push({ date: `${ym}-${pad2(Math.min(d.dueDay, daysInMonth(ym)))}`, type: 'debt', title: d.name, amountSen: debtRemaining(d) });
-  for (const g of plans.goals) if (g.targetDate && monthKey(g.targetDate) === ym && !g.archived) ev.push({ date: g.targetDate, type: 'goal', title: g.name, amountSen: g.targetSen });
-  for (const x of ledger) if (x.kind === 'income' && x.status === 'expected' && !x.deleted && monthKey(x.date) === ym) ev.push({ date: x.date, type: 'income', title: x.note || x.category, amountSen: x.amountSen });
+  for (const c of commitments) if (c.dueDay) ev.push({ date: periodDue(ym,c.dueDay,cycleDay), type: 'commitment', title: c.name, amountSen: c.amountSen, paid: !!c.paid });
+  for (const s of plans.subs) { for(const m of cycleDay>1?[shiftMonth(ym,-1),ym]:[ym]){const d=subDateIn(s,m); if(d&&periodMonth(d,cycleDay)===ym)ev.push({date:d,type:"sub",title:s.name,amountSen:s.amountSen});} }
+  for (const d of plans.debts) if (!d.archived && d.dueDay && debtRemaining(d) > 0) ev.push({ date: periodDue(ym,d.dueDay,cycleDay), type: 'debt', title: d.name, amountSen: debtRemaining(d) });
+  for (const g of plans.goals) if (g.targetDate && periodMonth(g.targetDate,cycleDay) === ym && !g.archived) ev.push({ date: g.targetDate, type: 'goal', title: g.name, amountSen: g.targetSen });
+  for (const x of ledger) if (x.kind === 'income' && x.status === 'expected' && !x.deleted && periodMonth(x.date,cycleDay) === ym) ev.push({ date: x.date, type: 'income', title: x.note || x.category, amountSen: x.amountSen });
   return ev.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }

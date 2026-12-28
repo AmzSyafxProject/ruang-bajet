@@ -57,3 +57,20 @@ test('additional savings comes only from surplus in main account, never existing
   assert.equal(p.savings,25000);assert.equal(p.allocation.maybank_savings,115000);
   assert.equal(p.allocation.ryt,60000);assert.equal(p.allocation.bank,75000);
 });
+test('priority order is independent of saved code and bank balances',()=>{
+  assert.deepEqual(A.BANK_PRIORITY,['bank','ryt','maybank_savings']);
+  const p=A.parseBalanceCode('RB1:2027-01:150000:100000:60000:25000');
+  assert.deepEqual(p.opening,{bank:100000,maybank_savings:60000,ryt:25000});
+});
+test('main bill and transport reserve is kept before transferring food money',()=>{
+  const balances={bank:70000,maybank_savings:50000,ryt:0};
+  const p=A.bankAllocation({plan,balances,bills:[{paid:false,amountSen:45000}],today:'2026-12-28'});
+  assert.equal(p.mainRequired,60500);assert.equal(p.mainGap,0);
+  assert.equal(p.foodTopUp,9500);assert.equal(p.allocation.bank,60500);
+  assert.equal(p.allocation.maybank_savings,50000);assert.equal(p.savings,0);
+});
+test('if main is short of transport, Ryt remains earmarked and suggested additions are zero',()=>{
+  const p=A.bankAllocation({plan,balances:{bank:50000,maybank_savings:50000,ryt:40000},bills:[{paid:false,amountSen:45000}],today:'2026-12-28'});
+  assert.equal(p.billGap,0);assert.equal(p.mainGap,10500);assert.equal(p.foodTopUp,0);
+  assert.equal(p.food,40000);assert.equal(p.savings,0);assert.equal(p.protectedSavings,50000);
+});

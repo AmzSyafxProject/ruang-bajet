@@ -1,7 +1,7 @@
 // Sync awan PILIHAN (Firebase Realtime Database). Aplikasi berfungsi penuh tanpanya.
 // Firebase dimuat secara dinamik: jika CDN gagal/luar talian, data tempatan tetap berjalan.
-import * as store from './store.js?v=5.0.0-rc14';
-import { withTimeout, now } from './utils.js?v=5.0.0-rc14';
+import * as store from './store.js?v=5.0.0-rc15';
+import { withTimeout, now } from './utils.js?v=5.0.0-rc15';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
 const config = {

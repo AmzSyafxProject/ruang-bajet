@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc20';
-import * as sync from './js/sync.js?v=5.0.0-rc20';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc20';
-import * as F from './js/finance.js?v=5.0.0-rc20';
-import * as P from './js/plans.js?v=5.0.0-rc20';
-import * as R from './js/reports.js?v=5.0.0-rc20';
-import * as C from './js/coach.js?v=5.0.0-rc20';
-import * as S from './js/student.js?v=5.0.0-rc20';
-import * as A from './js/accounts.js?v=5.0.0-rc20';
-import * as CAP from './js/capture.js?v=5.0.0-rc20';
-import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc20';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc20';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc20';
+import * as store from './js/store.js?v=5.0.0-rc21';
+import * as sync from './js/sync.js?v=5.0.0-rc21';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc21';
+import * as F from './js/finance.js?v=5.0.0-rc21';
+import * as P from './js/plans.js?v=5.0.0-rc21';
+import * as R from './js/reports.js?v=5.0.0-rc21';
+import * as C from './js/coach.js?v=5.0.0-rc21';
+import * as S from './js/student.js?v=5.0.0-rc21';
+import * as A from './js/accounts.js?v=5.0.0-rc21';
+import * as CAP from './js/capture.js?v=5.0.0-rc21';
+import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc21';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc21';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc21';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -988,16 +988,19 @@ function renderStudent(v){
 $('coach-cut').onclick=e=>{const b=e.target.closest('button[data-cut]');if(!b)return;coachCut=Number(b.dataset.cut);renderDash(store.monthlyExpenses(ui.dm,true));};
 function renderCoach(all,list,today,safe,current,bank=null){
   $('coach-panel').hidden=!current;
+  $('coach-panel').dataset.simple=String(!!bank?.simple);
+  document.querySelector('#coach-panel .student-details summary').textContent=t(bank?.simple?'simple.tips':'student.details');
   if(!current)return;
   const p=F.paydayInfo(all,store.getSetting('payday'),today),next=p.date?F.monthKey(p.date):'';
   const nextBills=next&&next!==THIS_YM()?store.monthlyExpenses(next,true):[];
   const cashData=!!bank||store.state.settings.has('openingSen')||all.some(x=>F.isActual(x,today)&&x.kind!=='transfer');
   const v=C.budgetCoach({txs:all,bills:bank?store.monthlyExpenses(F.monthKey(today),true):list,nextBills,today,payday:p,safeSen:safe.safeSen,budgets:store.getSetting('budgets'),cutPct:coachCut,hasCashData:cashData});
-  if(bank){v.bank=bank;v.dailySen=Math.floor((bank.food+bank.transport+bank.essential+(bank.automatic?0:bank.buffer))/bank.days);v.days=bank.days;v.availableSen=bank.available-bank.commitments;v.nextDueSen=0;v.estimates=bank.estimated;v.uncertain=0;}
+  if(bank){v.bank=bank;v.dailySen=bank.simple?bank.dailyCap:Math.floor((bank.food+bank.transport+bank.essential+(bank.automatic?0:bank.buffer))/bank.days);v.days=bank.days;v.availableSen=bank.available-bank.commitments;v.nextDueSen=0;v.estimates=bank.estimated;v.uncertain=0;}
   $('coach-daily').previousElementSibling.textContent=t(bank?'bank.daily':'coach.daily');
   $('coach-daily').textContent=v.dailySen===null?'—':(v.estimates?'≈ ':'')+fmt(v.dailySen);
   $('coach-daily-note').textContent=!cashData?t('coach.needCash'):v.dailySen===null?t('coach.needPay'):t(bank?'bank.days':'coach.dailyNote',{n:v.days});
   const studentFacts=renderStudent(v);
+  if(bank?.simple){studentFacts.foodTargetRm=null;studentFacts.foodAllocatedRm=bank.dailyCap/100;studentFacts.dailyEssentialShortfallRm=null;}
   const tips=[];
   if(v.uncertain)tips.push(['!','coach.confirmBills',{n:v.uncertain}]);
   if(v.urgentSen>0)tips.push(['!','coach.urgent',{amt:(v.estimates?'≈ ':'')+fmt(v.urgentSen)}]);
@@ -1014,7 +1017,7 @@ function renderCoach(all,list,today,safe,current,bank=null){
   $('coach-bar').style.width=v.discretionarySen?v.cut+'%':'0%';
   $('coach-cut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cut===coachCut)));
   // Never give the model free-text categories or transaction details. The numeric summary is authoritative.
-  const facts={...studentFacts,dailyCapRm:v.dailySen===null?null:v.dailySen/100,days:v.days,estimated:v.estimates,unconfirmedBills:v.uncertain,urgentRm:v.urgentSen/100,shortfallRm:cashData?Math.max(0,-v.availableSen)/100:null,discretionaryRm:v.discretionarySen/100,simulatedReductionRm:v.possibleSen/100,cutPercent:v.cut,budgetLimitsExceeded:v.over,hasCashData:cashData};
+  const facts={...studentFacts,dailyCapRm:v.dailySen===null?null:v.dailySen/100,days:v.days,estimated:v.estimates,unconfirmedBills:v.uncertain,urgentRm:v.urgentSen/100,shortfallRm:cashData?(bank?.simple?bank.shortfall:Math.max(0,-v.availableSen))/100:null,discretionaryRm:v.discretionarySen/100,simulatedReductionRm:v.possibleSen/100,cutPercent:v.cut,budgetLimitsExceeded:v.over,hasCashData:cashData};
   const signature=JSON.stringify([facts,getLang()]);
   if(signature!==coachSignature){coachSignature=signature;coachFacts=facts;$('coach-ai-result').hidden=true;$('coach-ai-result').textContent='';}
   $('coach-ai-btn').hidden=!globalThis.LanguageModel;
@@ -1041,11 +1044,13 @@ function accountPlan(today=F.dateStr()){
   const baselineMonth=F.recordMonth(plan.cutoff),priorMonth=ym>current?current:plan.month===ym&&baselineMonth<ym?baselineMonth:'';
   const balances=A.accountBalances(ledger(),plan,today),res=store.getSetting('reserve')||{};
   const profile=budgetProfile(ym);
-  const result=A.bankAllocation({plan,balances,profile,automatic:profile.budgetMode==='auto',today,bills:store.monthlyExpenses(ym,true),previousBills:priorMonth?store.monthlyExpenses(priorMonth,true):[],extraSen:res.extraSen||0,savingTargetSen:store.getSetting('targetSen')||0});
+  const travelBy=F.categoryTotals(A.activeLedger(ledger(),plan).filter(x=>!x.ref?.startsWith('bill:')),ym,today);
+  const travelSpentSen=(travelBy.petrol||0)+(travelBy.pengangkutan||0);
+  const result=A.bankAllocation({plan,balances,profile,automatic:profile.budgetMode==='auto',simple:profile.budgetMode==='auto',travelSpentSen,today,bills:store.monthlyExpenses(ym,true),previousBills:priorMonth?store.monthlyExpenses(priorMonth,true):[],extraSen:res.extraSen||0,savingTargetSen:store.getSetting('targetSen')||0});
   return {plan,balances,...result};
 }
 function renderMoneyHealth(v){
-  const h=projectHealth(v),el=$('money-health');el.hidden=!h;
+  const h=projectHealth(v),el=$('money-health');el.hidden=!h;$('mh-fold').hidden=!h;
   if(!h)return;
   const prefix=h.estimated?'≈ ':'',amount=n=>prefix+fmt(n);
   const rounded=h.outPct===null?null:Math.round(h.outPct*10)/10;
@@ -1056,26 +1061,33 @@ function renderMoneyHealth(v){
   $('mh-ring').style.strokeDasharray=(h.outPct===null?0:Math.max(0,Math.min(100,h.outPct)))+' 100';
   $('mh-out').textContent=amount(h.spending);$('mh-left').textContent=amount(h.remaining);
   $('mh-savings').textContent=t('moneyHealth.protected',{amt:fmt(h.protectedSavings)});
-  const severity=healthSeverity(h);
+  $('mh-title').textContent=t(h.simple?'simple.analysisTitle':'moneyHealth.title');
+  $('mh-caption').textContent=t(h.simple?'simple.analysisCaption':'moneyHealth.outPct');
+  $('mh-out-label').textContent=t(h.simple?'simple.reserved':'moneyHealth.out');
+  $('mh-left-label').textContent=t(h.simple?'simple.poolLabel':'moneyHealth.left');
+  $('mh-chart-note').textContent=t(h.simple?'simple.chartNote':'moneyHealth.chartNote');
+  $('mh-note').textContent=t(h.simple?'simple.note':'moneyHealth.note');
+  $('mh-alert').hidden=h.simple;
+  const severity=h.simple?(h.remaining<0?'short':h.remaining===0?'empty':'positive'):healthSeverity(h);
   el.dataset.state=severity;
   const label=severity==='short'?'shortBig':severity==='empty'?'emptyBig':severity==='tight'?'tightBig':severity==='none'?'noCashBig':'positiveBig';
-  $('mh-state').textContent=t('moneyHealth.'+({short:'short',empty:'emptyPill',tight:'tightPill',none:'noCash',positive:'positive'})[severity]);
+  $('mh-state').textContent=t(h.simple?(h.remaining<0?'moneyHealth.short':h.remaining===0?'moneyHealth.noCash':'simple.hasPool'):'moneyHealth.'+({short:'short',empty:'emptyPill',tight:'tightPill',none:'noCash',positive:'positive'})[severity]);
   $('mh-alert').dataset.severity=severity;
   $('mh-alert-title').textContent=t('moneyHealth.'+label);
   $('mh-alert-amount').textContent=severity==='none'?'—':amount(Math.abs(h.remaining));
   $('mh-alert-note').textContent=t('moneyHealth.'+(severity==='short'?'shortAction':severity==='empty'?'emptyAction':severity==='tight'?'tightAction':severity==='none'?'noCashNote':'positiveAction'));
-  $('mh-summary').textContent=h.remaining<0?t('moneyHealth.gap',{amt:amount(-h.remaining)}):h.available<=0?t('moneyHealth.noCashNote'):t('moneyHealth.remaining',{amt:amount(h.remaining),n:h.days});
-  const categories=[['bills',h.bills,'#e9b54a'],['food',h.food,'#a88cf5'],['transport',h.transport,'#70a7ed'],['essential',h.essential,'#dd91b1']];
+  $('mh-summary').textContent=h.simple?t(h.remaining<0?'simple.short':'simple.analysisSummary',{amt:amount(Math.abs(h.remaining)),n:h.days}):h.remaining<0?t('moneyHealth.gap',{amt:amount(-h.remaining)}):h.available<=0?t('moneyHealth.noCashNote'):t('moneyHealth.remaining',{amt:amount(h.remaining),n:h.days});
+  const categories=(h.simple?[['bills',h.bills,'#e9b54a'],['transport',h.transport,'#70a7ed'],['reserve',h.essential,'#dd91b1']]:[['bills',h.bills,'#e9b54a'],['food',h.food,'#a88cf5'],['transport',h.transport,'#70a7ed'],['essential',h.essential,'#dd91b1']]).filter(row=>row[1]>0);
   const denom=Math.max(h.spending,h.available,1);
   $('mh-breakbar').innerHTML=[...categories,['remaining',Math.max(0,h.remaining),'#36c6a1']].map(([key,n,color])=>'<i style="background:'+color+';width:'+Math.max(0,Math.min(100,n/denom*100))+'%"></i>').join('');
-  $('mh-legend').innerHTML=[...categories,...(h.remaining>0?[['bufferLegend',h.remaining,'#36c6a1']]:[])].map(([key,n,color])=>'<span><i style="background:'+color+'"></i>'+esc(t('moneyHealth.'+key))+'</span>').join('');
+  $('mh-legend').innerHTML=[...categories,...(h.remaining>0?[[h.simple?'dailyLegend':'bufferLegend',h.remaining,'#36c6a1']]:[])].map(([key,n,color])=>'<span><i style="background:'+color+'"></i>'+esc(t('moneyHealth.'+key))+'</span>').join('');
   $('mh-breakdown').innerHTML=categories.map(([key,n,color])=>'<div><span><i style="background:'+color+'"></i>'+esc(t('moneyHealth.'+key))+'</span><b>'+esc(amount(n))+'</b></div>').join('');
   const W=560,H=190,L=55,R=12,T=12,B=24,min=Math.min(0,...h.points),max=Math.max(100,...h.points,h.available),span=max-min;
   const xx=i=>L+(W-L-R)*i/h.days,yy=n=>T+(H-T-B)*(max-n)/span;
   const path=h.points.map((n,i)=>(i?'L':'M')+xx(i).toFixed(1)+' '+yy(n).toFixed(1)).join(' ');
   const grid=Array.from({length:4},(_,i)=>{const n=Math.round(max-span*i/3);return '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy(n)+'" y2="'+yy(n)+'" class="mh-gridline"/><text x="'+(L-5)+'" y="'+(yy(n)+4)+'" text-anchor="end">'+esc('RM'+Math.round(n/100))+'</text>';}).join('');
   const ticks=[0,Math.round(h.days/2),h.days].filter((v,i,a)=>a.indexOf(v)===i).map(i=>'<text x="'+xx(i)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===h.days?'end':'middle')+'">'+esc(i===0?t('moneyHealth.today'):t('moneyHealth.day',{n:i}))+'</text>').join('');
-  $('mh-chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(t('moneyHealth.chartLabel',{amt:amount(h.remaining)}))+'"><defs><linearGradient id="mh-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#3dd1aa" stop-opacity=".3"/><stop offset="100%" stop-color="#3dd1aa" stop-opacity="0"/></linearGradient></defs>'+grid+'<path class="mh-area" fill="url(#mh-fill)" d="'+path+' L'+xx(h.days)+' '+(H-B)+' L'+xx(0)+' '+(H-B)+' Z"/><path class="mh-path" pathLength="100" d="'+path+'"/><circle cx="'+xx(h.days)+'" cy="'+yy(h.remaining)+'" r="4.5" class="mh-end"/>'+ticks+'</svg>';
+  $('mh-chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(t(h.simple?'simple.chartLabel':'moneyHealth.chartLabel',{amt:amount(h.remaining)}))+'"><defs><linearGradient id="mh-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#3dd1aa" stop-opacity=".3"/><stop offset="100%" stop-color="#3dd1aa" stop-opacity="0"/></linearGradient></defs>'+grid+'<path class="mh-area" fill="url(#mh-fill)" d="'+path+' L'+xx(h.days)+' '+(H-B)+' L'+xx(0)+' '+(H-B)+' Z"/><path class="mh-path" pathLength="100" d="'+path+'"/><circle cx="'+xx(h.days)+'" cy="'+yy(h.remaining)+'" r="4.5" class="mh-end"/>'+ticks+'</svg>';
 }
 function renderBank(){
   const v=accountPlan(), b=v?.balances;
@@ -1087,7 +1099,7 @@ function renderBank(){
   $('bank-allowance').textContent=v?fmt(v.plan.allowanceSen):'—';
   $('bank-spendable').textContent=v?fmt(v.available):'—';
   $('bank-spendable').classList.toggle('long-amount',!!v&&fmt(v.available).length>14);
-  $('bank-intro').hidden=!!v;$('bank-details').hidden=!v;$('bank-bar').hidden=!v;$('bank-transfer').hidden=!v;
+  $('bank-intro').hidden=!!v;$('bank-details').hidden=!v||v.simple;$('bank-bar').hidden=!v;$('bank-transfer').hidden=!v;
   $('bank-grid').innerHTML=A.BANK_PRIORITY.map((k,i)=>{
     const logo=k==='ryt'?'<div class="bank-mark ryt"><img src="assets/ryt-bank.png" alt="Ryt Bank"></div>':'<div class="bank-mark maybank"><img src="assets/maybank.png" alt="Maybank"></div>';
     const actual=v?fmt(b[k]):'—';
@@ -1101,24 +1113,31 @@ function renderBank(){
   $('profile-location').textContent=t('student.mode.'+profile.mode)+(profile.area?' · '+profile.area:'');
   const rows=(v?A.activeLedger(ledger(),v.plan):ledger()).slice(0,5);
   $('bank-activity').innerHTML=rows.length?rows.map(x=>'<div class="account-activity-row"><span class="tx-badge k-'+x.kind+'">'+KIND_ICON[x.kind]+'</span><div><b>'+esc(x.note||catName(x.kind,x.category)||t('kind.'+x.kind))+'</b><small>'+esc(tr('pm.'+x.method,x.method)+(x.kind==='transfer'?' → '+tr('pm.'+x.to,x.to):''))+'</small></div><strong>'+esc(signed(x)+fmt(x.amountSen))+'</strong></div>').join(''):'<p class="muted">'+esc(t('tx.empty'))+'</p>';
-  $('auto-budget').hidden=!v||!v.automatic;
-  if(v&&v.automatic){
-    const daily=n=>fmt(Math.floor(n/v.days)),p=v.budgetProfile;
-    $('auto-budget').dataset.state=v.shortfall>0?'short':'covered';
-    $('auto-budget-period').textContent=t('student.autoPeriod',{n:v.days});
-    $('auto-food').textContent=daily(v.food);$('auto-food-total').textContent=fmt(v.food);
-    $('auto-transport').textContent=daily(v.transport);$('auto-essential').textContent=daily(v.essential);
-    $('auto-food-target').textContent=t('student.target',{amt:fmt(p.breakfastSen+p.lunchSen+p.dinnerSen)});
-    $('auto-transport-target').textContent=t(p.transportSource==='route'?'student.routeSource':'student.estimateSource')+' · '+fmt(p.transportSen);
-    $('auto-essential-target').textContent=t('student.target',{amt:fmt(p.essentialSen)});
-    $('auto-buffer').textContent=fmt(v.buffer);$('auto-save').textContent=fmt(v.savings);
-    $('auto-budget-note').textContent=v.shortfall>0?t('student.autoShort',{amt:fmt(v.shortfall)}):t('student.autoCovered');
-    $('auto-return').hidden=!v.rebalanceToMain;
-    $('auto-return').textContent=t('student.autoReturn',{amt:fmt(v.rebalanceToMain)});
-    const denom=Math.max(1,v.targets.food+v.targets.transport+v.targets.essential,v.food+v.transport+v.essential);
-    for(const [id,n] of [['food',v.food],['transport',v.transport],['essential',v.essential]])$('auto-seg-'+id).style.width=(n/denom*100)+'%';
+  $('auto-budget').hidden=!v||!v.simple;
+  if(v&&v.simple){
+    const estimate=v.estimated?'≈ ':'';
+    $('auto-budget').dataset.state=v.shortfall>0||v.dailyCap===0?'short':'covered';
+    $('auto-budget-period').textContent=ymLabel(v.ym);
+    $('simple-current').textContent=fmt(v.available);
+    $('simple-bills').textContent=estimate+fmt(v.commitments);
+    $('simple-after-bills').textContent=estimate+fmt(v.afterBills);
+    $('simple-fuel').textContent='≈ '+fmt(v.targets.transport);
+    $('simple-extra-row').hidden=!v.extraTarget;
+    $('simple-extra').textContent=fmt(v.extraTarget);
+    $('simple-alert').hidden=!(v.shortfall>0||v.dailyCap===0);
+    $('simple-alert').textContent=v.shortfall>0?t('simple.shortBig',{amt:fmt(v.shortfall)}):t('simple.zeroBig');
+    $('auto-food-total').textContent='≈ '+fmt(v.dailyPool);
+    $('simple-divide').textContent=t('simple.divide',{n:v.days});
+    $('auto-food').textContent='≈ '+fmt(v.dailyCap);
+    $('auto-budget-note').textContent=v.shortfall>0?t('simple.short',{amt:fmt(v.shortfall)}):v.dailyCap===0?t('simple.zero'):t('simple.dailyNote');
+    $('auto-return').hidden=!(v.rebalanceToMain||v.foodTopUp);
+    $('auto-return').textContent=t(v.rebalanceToMain?'simple.toMain':'simple.toRyt',{amt:fmt(v.rebalanceToMain||v.foodTopUp)});
+    $('simple-fuel-source').textContent=t(v.budgetProfile.transportSource==='route'?'simple.fuelRoute':'simple.fuelEstimate',{amt:fmt(v.budgetProfile.transportSen)})+(v.travelSpent>0?' '+t('simple.fuelPaid',{amt:fmt(v.travelSpent)}):'');
+    const denom=Math.max(1,v.available,v.commitments+v.targets.transport+v.extraTarget);
+    const segments=[['bills',v.commitments],['transport',v.targets.transport],['extra',v.extraTarget],['food',v.dailyPool]];
+    for(const [id,n] of segments)$('auto-seg-'+id).style.width=(n/denom*100)+'%';
   }
-  $('bank-gap-alert').hidden=!v||!v.mainGap;
+  $('bank-gap-alert').hidden=!v||!v.mainGap||v.simple;
   if(!v)return;
   const prefix=v.estimated?'≈ ':'';
   $('bank-gap-alert').textContent=t('bank.mainGapNotice',{amt:prefix+fmt(v.mainGap)});
@@ -1225,8 +1244,9 @@ function renderDash(list) {
   const s = F.safeToSpend({ cashSen: selectedBank?selectedBank.total:cash, outstandingSen: selectedBank&&ym===selectedBank.ym?selectedBank.commitments:out, plannedSavingsSen: planned, reservedSen: extra });
   const bank=bp?accountPlan(today):null;
   renderCoach(all,list,today,s,bank?ym===bank.ym:current,bank);
+  $('sts-fold').hidden=!!bank?.simple;
   $('dm-label').textContent = ymLabel(ym);
-  tween($('d-available'), s.safeSen, plannedFmt); $('d-available').dataset.neg=String(s.safeSen<0);
+  tween($('d-available'), bank?.simple?bank.dailyPool:s.safeSen, plannedFmt); $('d-available').dataset.neg=String(bank?.simple?bank.shortfall>0:s.safeSen<0);
   $('sts-fig').textContent = plannedFmt(s.safeSen);
   $('sts-fig').dataset.neg = String(s.safeSen < 0);
   $('sts-cash').textContent = fmt(s.cashSen); $('sts-out').textContent = plannedFmt(s.outstandingSen);

@@ -104,3 +104,36 @@ test('suggest only Ryt excess above meal target to cover remaining mandatory cos
  assert.equal(p.allocation.bank,50000);assert.equal(p.allocation.ryt,60000);assert.equal(p.allocation.maybank_savings,70000);
  assert.ok(p.shortfall>0);
 });
+
+test('simple budget divides only leftover after bills and fuel, no fixed food target or savings',async()=>{
+ const {effectiveStudentProfile}=await import('../js/student.js');
+ const profile=effectiveStudentProfile({mode:'student',lunchSen:99999});
+ const balances={bank:80000,ryt:25000,maybank_savings:60000};
+ const p=A.bankAllocation({plan,balances,bills:[{amountSen:40000,paid:false}],profile,simple:true,automatic:true,today:'2026-12-28',savingTargetSen:10000});
+ assert.equal(p.days,31);assert.equal(p.available,105000);assert.equal(p.afterBills,65000);
+ assert.equal(p.targets.transport,9300);assert.equal(p.dailyPool,55700);
+ assert.equal(p.dailyCap,1796);assert.equal(p.dailyCap*p.days+p.buffer,p.dailyPool);
+ assert.equal(p.savings,0);assert.equal(p.allocation.maybank_savings,60000);
+ assert.equal(p.foodTopUp,30700);assert.equal(p.allocation.ryt,55700);
+ assert.equal(p.shortfall,0);
+ const {projectHealth}=await import('../js/health.js');const h=projectHealth(p);
+ assert.equal(h.spending,49300);assert.equal(h.remaining,55700);assert.equal(h.food,0);
+});
+test('simple budget avoids phantom cash, handles negative balances and optional return',async()=>{
+ const {effectiveStudentProfile}=await import('../js/student.js'); const profile=effectiveStudentProfile(null);
+ const p=A.bankAllocation({plan,balances:{bank:30000,ryt:60000,maybank_savings:33333},bills:[{paid:false,amountSen:40000}],profile,simple:true,automatic:true,today:'2026-12-28',extraSen:4000});
+ assert.equal(p.afterBills,50000);assert.equal(p.dailyPool,36700);
+ assert.equal(p.rebalanceToMain,23300);assert.equal(p.allocation.ryt,36700);assert.equal(p.allocation.maybank_savings,33333);assert.equal(p.savings,0);
+ const short=A.bankAllocation({plan,balances:{bank:20000,ryt:0,maybank_savings:33333},bills:[{paid:false,amountSen:40000}],profile,simple:true,automatic:true,today:'2026-12-28'});
+ assert.equal(short.dailyPool,0);assert.equal(short.dailyCap,0);assert.equal(short.shortfall,29300);assert.equal(short.allocation.maybank_savings,33333);
+ const neg=A.bankAllocation({plan,balances:{bank:10000,ryt:-20000,maybank_savings:33333},bills:[],profile,simple:true,automatic:true,today:'2026-12-28'});
+ assert.equal(neg.dailyPool,0);assert.equal(neg.shortfall,19300);assert.equal(neg.foodTopUp,0);assert.equal(neg.rebalanceToMain,0);
+});
+test('simple travel payments consume the estimate already reserved, not twice',async()=>{
+ const {effectiveStudentProfile}=await import('../js/student.js');
+ const profile=effectiveStudentProfile(null);
+ const p0=A.bankAllocation({plan,balances:{bank:100000,ryt:0,maybank_savings:10000},bills:[],profile,simple:true,automatic:true,today:'2027-01-01'});
+ const p1=A.bankAllocation({plan,balances:{bank:95000,ryt:0,maybank_savings:10000},bills:[],profile,simple:true,automatic:true,today:'2027-01-01',travelSpentSen:5000});
+ assert.equal(p0.targets.transport,9300);assert.equal(p1.targets.transport,4300);
+ assert.equal(p0.dailyPool,p1.dailyPool);
+});

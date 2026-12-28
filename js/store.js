@@ -1,12 +1,12 @@
-import { t } from './i18n.js?v=5.0.0-rc20';
+import { t } from './i18n.js?v=5.0.0-rc21';
 // Perkhidmatan data: satu-satunya tempat yang membaca/menulis rekod.
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
-import { tx, all, openDb } from './db.js?v=5.0.0-rc20';
-import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js?v=5.0.0-rc20';
-import { DEFAULT_STUDENT_PROFILE } from './student.js?v=5.0.0-rc20';
-import {captureId} from './capture.js?v=5.0.0-rc20';
-import { normalizeBankPlan, isBeforeBaseline } from './accounts.js?v=5.0.0-rc20';
-import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js?v=5.0.0-rc20';
+import { tx, all, openDb } from './db.js?v=5.0.0-rc21';
+import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js?v=5.0.0-rc21';
+import { DEFAULT_STUDENT_PROFILE } from './student.js?v=5.0.0-rc21';
+import {captureId} from './capture.js?v=5.0.0-rc21';
+import { normalizeBankPlan, isBeforeBaseline } from './accounts.js?v=5.0.0-rc21';
+import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js?v=5.0.0-rc21';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];

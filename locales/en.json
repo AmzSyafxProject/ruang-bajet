@@ -1283,6 +1283,8 @@
   "private": "Private · Read only",
   "signIn": "Sign-in required",
   "cloudTitle": "Cloud sync",
-  "noDevices": "No connected devices"
+  "noDevices": "No connected devices",
+  "zoomTitle": "Allow zoom",
+  "zoomNote": "Enable if you need to magnify the app."
  }
 }

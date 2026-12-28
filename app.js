@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc27';
-import * as sync from './js/sync.js?v=5.0.0-rc27';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc27';
-import * as F from './js/finance.js?v=5.0.0-rc27';
-import * as P from './js/plans.js?v=5.0.0-rc27';
-import * as R from './js/reports.js?v=5.0.0-rc27';
-import * as C from './js/coach.js?v=5.0.0-rc27';
-import * as S from './js/student.js?v=5.0.0-rc27';
-import * as A from './js/accounts.js?v=5.0.0-rc27';
-import * as CAP from './js/capture.js?v=5.0.0-rc27';
-import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc27';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc27';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc27';
+import * as store from './js/store.js?v=5.0.0-rc28';
+import * as sync from './js/sync.js?v=5.0.0-rc28';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc28';
+import * as F from './js/finance.js?v=5.0.0-rc28';
+import * as P from './js/plans.js?v=5.0.0-rc28';
+import * as R from './js/reports.js?v=5.0.0-rc28';
+import * as C from './js/coach.js?v=5.0.0-rc28';
+import * as S from './js/student.js?v=5.0.0-rc28';
+import * as A from './js/accounts.js?v=5.0.0-rc28';
+import * as CAP from './js/capture.js?v=5.0.0-rc28';
+import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc28';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc28';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc28';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -45,6 +45,20 @@ const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 // ---------- Tema ----------
 const THEME_BG = { light: '#F1F5F9', dark: '#101A2A' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
+// Keep accidental gesture zoom off within the app, not at OS accessibility level.
+// Safari may override viewport limits; permit intentional zoom via Settings.
+function applyZoom(allow=prefGet('rb-zoom')==='1'){
+ document.documentElement.dataset.zoom=allow?'allow':'lock';
+ const meta=document.querySelector('meta[name=viewport]');
+ meta.content='width=device-width, initial-scale=1, '+(allow?'':'maximum-scale=1, user-scalable=no, ')+'viewport-fit=cover';
+ $('zoom-toggle').checked=allow;
+}
+$('zoom-toggle').onchange=e=>{prefSet('rb-zoom',e.target.checked?'1':'0');applyZoom(e.target.checked);};
+applyZoom();
+for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{
+ if(document.documentElement.dataset.zoom==='lock'&&e.cancelable)e.preventDefault();
+},{passive:false});
+
 function applyTheme(pref = prefGet('rb-theme') || 'system') {
   if (!['light', 'dark', 'system'].includes(pref)) pref = 'system';
   const eff = pref === 'system' ? (sysDark.matches ? 'dark' : 'light') : pref;
@@ -125,6 +139,8 @@ function renderStatus() {
   $('saved-status').textContent = text;
   retryFn = retry || null;
   $('status-retry').hidden = !retryFn;
+  $('sync-cluster').dataset.retry=String(!!retryFn);$('sync-cluster').dataset.kind=kind;
+  $('sync-cluster').title=text;
 }
 $('status-retry').onclick = () => retryFn && Promise.resolve(retryFn()).catch(fail);
 
@@ -742,9 +758,9 @@ function showTab(tab) {
 (() => {
   let drag = null, suppress = false;
   const linkAt = x => navLinks.find(l => l.offsetParent && x >= l.getBoundingClientRect().left && x <= l.getBoundingClientRect().right);
-  const horizontal = () => getComputedStyle(nav).flexDirection === 'row';
+  const horizontal = () => matchMedia('(max-width:1023.98px)').matches;
   nav.addEventListener('pointerdown', e => {
-    if (!horizontal() || e.target.closest('.nav-fab') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!horizontal() || !e.isPrimary || e.target.closest('.nav-fab') || (e.pointerType === 'mouse' && e.button !== 0)) return;
     drag = { x0: e.clientX, id: e.pointerId, on: false, timer: setTimeout(() => begin(), 180) };
   });
   function begin() {
@@ -771,7 +787,7 @@ function showTab(tab) {
     navLinks.forEach(l => l.removeAttribute('data-hover'));
     if (!d.on) return;
     navInd.classList.remove('dragging');
-    const target = (d.hov || linkAt(e.clientX) || {}).dataset?.tab;
+    const target = e.type==='pointercancel'?null:(d.hov || linkAt(e.clientX) || {}).dataset?.tab;
     if (target && target !== curTab) location.hash = target; else moveIndicator();
     setTimeout(() => { suppress = false; }, 50);
   };

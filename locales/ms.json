@@ -1283,6 +1283,8 @@
   "private": "Peribadi · Baca sahaja",
   "signIn": "Log masuk diperlukan",
   "cloudTitle": "Penyegerakan awan",
-  "noDevices": "Tiada peranti disambungkan"
+  "noDevices": "Tiada peranti disambungkan",
+  "zoomTitle": "Benarkan zum",
+  "zoomNote": "Hidupkan jika perlu membesarkan paparan."
  }
 }

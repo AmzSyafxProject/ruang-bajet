@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc26" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc27" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -478,53 +478,18 @@
       </section>
 
       <!-- ═══ TETAPAN ═══ -->
-      <section class="view view-narrow" id="view-tetapan" data-tab="tetapan" hidden>
-        <div class="profile-hero"><div class="profile-avatar" id="profile-initials">RB</div><div><small data-i18n="bank.profileHub">PROFIL KEWANGAN</small><h2 id="profile-name">—</h2><p id="profile-location">—</p></div><button class="student-edit" id="profile-edit" type="button" data-i18n="bank.profile">Profil kos</button></div>
-        <div class="bank-hub-links"><a href="#akaun"><i>01</i><b data-i18n="nav.accounts">Akaun</b><span data-i18n="bank.accountHub">Pengurusan akaun</span></a><a href="#rutin"><i>02</i><b data-i18n="nav.routine">Rutin</b><span data-i18n="bank.routineLink">Kos perjalanan</span></a><a href="#data"><i>03</i><b data-i18n="nav.data">Data</b><span data-i18n="bank.backupLink">Sejarah dan sandaran</span></a></div>
-        <details class="panel settings-fold"><summary data-i18n="clean.appearanceSettings">Penampilan, bahasa &amp; profil</summary>
-
-          <div class="cycle-info"><b data-i18n="cycle.title">Kitaran bajet</b><strong>28 → 27</strong><p data-i18n="cycle.explain">Bajet baharu bermula pada 28hb. Baki, simpanan dan rekod lama kekal.</p></div><h3 class="sub-h" data-i18n="set.appearance">Penampilan</h3>
-          <div class="seg" role="radiogroup" id="theme-seg" data-i18n-attr="aria-label:set.appearance">
-            <button type="button" role="radio" data-theme-pref="light" data-i18n="set.light">Cerah</button>
-            <button type="button" role="radio" data-theme-pref="dark" data-i18n="set.dark">Gelap</button>
-            <button type="button" role="radio" data-theme-pref="system" data-i18n="set.system">Ikut sistem</button>
+      <section class="view view-narrow" id="view-tetapan" data-tab="tetapan" hidden><div class="settings-profile"><div class="settings-profile-main"><div class="profile-avatar" id="profile-initials">RB</div><div class="settings-profile-copy"><small data-i18n="bank.profileHub">PROFIL KEWANGAN</small><h2 id="profile-name">—</h2><p id="profile-location">—</p></div><button class="student-edit" id="profile-edit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4-1L20 7l-4-4L4 15z"/></svg><span data-i18n="bank.profile">Profil kos</span></button></div><div class="settings-profile-cycle"><span class="settings-cycle-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h8m-4-2v4"/></svg></span><div><small data-i18n="cycle.title">Kitaran bajet</small><strong id="settings-cycle-month">—</strong></div><span class="settings-cycle-badge">28 → 27</span></div></div><section class="settings-group"><h2 class="settings-group-heading" data-i18n="settingsUI.quick"></h2><div class="settings-group-content"><div class="settings-shortcuts"><a class="settings-shortcut" href="#akaun"><span class="settings-icon tone-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 9l12-5v2M15 12h6v5h-6a2.5 2.5 0 0 1 0-5z"/></svg></span><b data-i18n="nav.accounts"></b><small data-i18n="bank.accountHub"></small></a><a class="settings-shortcut" href="#rutin"><span class="settings-icon tone-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 11 2-6h10l2 6M4 11h16l1 2v5H3v-5zM5 18v2m14-2v2M6 14h2m8 0h2"/></svg></span><b data-i18n="nav.routine"></b><small data-i18n="bank.routineLink"></small></a><a class="settings-shortcut" href="#data"><span class="settings-icon tone-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V4h7l2 3h7v2"/></svg></span><b data-i18n="nav.data"></b><small data-i18n="bank.backupLink"></small></a></div></div></section><section class="settings-group"><h2 class="settings-group-heading" data-i18n="settingsUI.personal"></h2><div class="settings-group-content"><details class="panel settings-fold settings-row " id="settings-name"><summary><span class="settings-icon tone-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M16 14l2 2 3-3"/></svg></span><div class="settings-row-text"><b data-i18n="set.profile"></b><small data-i18n="settingsUI.nameSub">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><label class="settings-name-field"><span data-i18n="set.displayName">Nama paparan</span><input id="display-name" maxlength="30" autocomplete="nickname"></label><p class="fine" data-i18n="settingsUI.nameLocal">Nama paparan disimpan pada peranti ini.</p></div></details><details class="panel settings-fold settings-row " id="settings-theme"><summary><span class="settings-icon tone-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4c-1-1 0-2 1-2h3a3 3 0 0 0 3-3 9 9 0 0 0-9-9z"/><path d="M7 11h.01M10 7h.01M15 7h.01M17 11h.01"/></svg></span><div class="settings-row-text"><b data-i18n="set.appearance"></b><small id="settings-theme-current">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><div class="settings-theme-grid" role="radiogroup" id="theme-seg" data-i18n-attr="aria-label:set.appearance">
+            <button type="button" role="radio" data-theme-pref="light"><span class="theme-sample theme-light" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="set.light">Cerah</span></button>
+            <button type="button" role="radio" data-theme-pref="dark"><span class="theme-sample theme-dark" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="set.dark">Gelap</span></button>
+            <button type="button" role="radio" data-theme-pref="system"><span class="theme-sample theme-system" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="set.system">Ikut sistem</span></button>
           </div>
           <p class="fine" data-i18n="set.themeNote"></p>
-          <h3 class="sub-h" data-i18n="set.language">Bahasa</h3>
-          <div class="seg" role="radiogroup" id="lang-seg" data-i18n-attr="aria-label:set.language">
+          </div></details><details class="panel settings-fold settings-row " id="settings-language"><summary><span class="settings-icon tone-teal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span><div class="settings-row-text"><b data-i18n="set.language"></b><small id="settings-lang-current">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><div class="seg" role="radiogroup" id="lang-seg" data-i18n-attr="aria-label:set.language">
             <button type="button" role="radio" data-lang="ms">Bahasa Melayu</button>
             <button type="button" role="radio" data-lang="en">English</button>
           </div>
           <p class="fine" data-i18n="set.langNote"></p>
-          <div class="preview-card" aria-label="Preview"><span class="label" data-i18n="set.preview">Pratonton</span><strong id="preview-fig">—</strong><span class="metric-note" id="preview-note"></span></div>
-          <h3 class="sub-h" data-i18n="set.profile">Profil</h3>
-          <label class="inline-field"><span data-i18n="set.displayName">Nama paparan</span><input id="display-name" maxlength="30" autocomplete="nickname"></label>
-        </details>
-
-        <details class="panel partner-panel"><summary><span data-i18n="partner.title">Kongsi dengan partner</span><span data-i18n="partner.readOnly">Baca sahaja</span></summary><p class="fine" id="partner-status" role="status"></p><p class="fine" id="partner-time"></p><p class="fine" data-i18n="partner.note">Ringkasan dikemas kini selepas rekod disimpan ke awan.</p><div class="partner-actions"><button class="secondary-btn" id="partner-create" type="button" data-i18n="partner.create">Cipta pautan peribadi</button><button class="secondary-btn" id="partner-copy" type="button" data-i18n="partner.copy" hidden>Salin pautan</button><button class="secondary-btn" id="partner-revoke" type="button" data-i18n="partner.revoke" hidden>Hentikan perkongsian</button></div></details><details class="panel settings-fold" id="smart-settings"><summary><span>Smart Sync</span><small data-i18n="clean.deviceSettings">Peranti &amp; sambungan</small></summary><p class="fine" id="smart-settings-status" role="status"></p><div class="btn-row"><button class="secondary-btn" type="button" id="smart-pair" data-i18n="smart.pair">Sambung iPhone</button><button class="secondary-btn" data-go="transaksi" type="button" data-i18n="smart.title">Transaksi masuk</button></div><details class="smart-devices"><summary data-i18n="smart.devices">Kunci peranti</summary><div id="smart-device-list"></div><p class="fine" data-i18n="smart.tokenNote">Kunci hanya untuk menghantar. Jangan kongsi atau hantar OTP, PIN atau nombor kad.</p></details><details class="smart-devices"><summary data-i18n="smart.instructions">Panduan Shortcuts</summary><p class="fine" data-i18n="smart.walletGuide"></p><p class="fine" data-i18n="smart.notifGuide"></p><p class="fine" data-i18n="smart.reviewGuide"></p></details></details>
-<details class="panel settings-fold" id="storage-panel"><summary data-i18n="set.storage">Simpanan data</summary>
-
-          <dl class="kv">
-            <div><dt data-i18n="set.storageType">Jenis storan</dt><dd data-i18n="set.storageTypeVal">IndexedDB</dd></div>
-            <div><dt data-i18n="set.storageState">Status storan</dt><dd id="storage-state">—</dd></div>
-            <div><dt data-i18n="set.storageUsage">Ruang digunakan</dt><dd id="storage-usage">—</dd></div>
-            <div><dt data-i18n="set.records">Rekod aktif</dt><dd id="record-count">—</dd></div>
-            <div><dt data-i18n="set.lastSave">Simpanan tempatan terakhir</dt><dd id="last-save">—</dd></div>
-            <div><dt data-i18n="set.lastBackup">Sandaran terakhir</dt><dd id="last-backup">—</dd></div>
-          </dl>
-          <p class="fine warn" data-i18n="set.storageWarn">Storan pelayar bukan sandaran kekal. Mengosongkan data laman akan memadam rekod tempatan. Eksport sandaran secara berkala.</p>
-          <div class="btn-row"><button class="add-btn" id="set-export" type="button" data-i18n="set.export">Eksport data</button><button class="secondary-btn" id="set-import" type="button" data-i18n="set.import">Import data</button><button class="secondary-btn" id="set-snapshot" type="button" data-i18n="set.createBackup">Cipta salinan pemulihan</button></div>
-          <h3 class="sub-h" data-i18n="set.snapshots">Salinan pemulihan automatik</h3>
-          <p class="fine" data-i18n="set.snapNote"></p>
-          <ul class="snap-list" id="snapshot-list"></ul>
-          <h3 class="sub-h" data-i18n="set.clearCache">Kosongkan cache</h3>
-          <p class="fine" data-i18n="set.cacheNote"></p>
-          <div class="btn-row"><button class="secondary-btn" id="clear-cache" type="button" data-i18n="set.clearCache">Kosongkan cache</button><button class="danger-btn" id="reset-btn" type="button" data-i18n="set.reset">Set semula aplikasi…</button></div>
-        </details>
-
-        <details class="panel settings-fold"><summary data-i18n="set.sync">Penyegerakan awan</summary>
-
-          <dl class="kv">
+          </div></details><details class="panel settings-fold settings-row " id="settings-cycle"><summary><span class="settings-icon tone-gold" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h8m-4-2v4"/></svg></span><div class="settings-row-text"><b data-i18n="cycle.title"></b><small data-i18n="settingsUI.cycleSub">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><div class="cycle-info"><b data-i18n="cycle.title">Kitaran bajet</b><strong>28 → 27</strong><p data-i18n="cycle.explain"></p></div></div></details></div></section><section class="settings-group"><h2 class="settings-group-heading" data-i18n="settingsUI.connections"></h2><div class="settings-group-content"><details class="panel settings-fold settings-row " id="settings-cloud"><summary><span class="settings-icon tone-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 19h11a4 4 0 0 0 0-8 6 6 0 0 0-11-3 5 5 0 0 0 0 11zM10 15l2 2 4-4"/></svg></span><div class="settings-row-text"><b data-i18n="settingsUI.cloudTitle"></b><small id="settings-cloud-current">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><dl class="kv">
             <div><dt data-i18n="acc.account">Akaun</dt><dd id="acct-state">—</dd></div>
             <div><dt data-i18n="set.syncState">Status penyegerakan</dt><dd id="sync-state">—</dd></div>
             <div><dt data-i18n="set.lastSync">Penyegerakan terakhir</dt><dd id="last-sync">—</dd></div>
@@ -539,20 +504,28 @@
           </form>
           <div class="btn-row"><button class="secondary-btn" id="acct-out" type="button" hidden data-i18n="acc.signout">Log keluar</button></div>
           <div class="btn-row"><button class="secondary-btn" id="sync-btn" type="button" data-i18n="set.syncNow">Segerak sekarang</button></div>
-          <p class="fine" data-i18n="set.syncNote">Log masuk dengan akaun yang sama untuk menyegerakkan rekod antara peranti. Eksport sandaran untuk pemulihan data.</p>
-        </details>
-
-        <details class="panel settings-fold"><summary data-i18n="set.about">Mengenai</summary>
-
-          <dl class="kv">
+          <p class="fine" data-i18n="set.syncNote">Log masuk dengan akaun yang sama untuk menyegerakkan rekod antara peranti. Eksport sandaran untuk pemulihan data.</p></div></details><details class="panel settings-fold settings-row " id="smart-settings"><summary><span class="settings-icon tone-violet" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2M3 9l2-2m-2 6 2 2m14-8 2 2m-2 6 2-2"/></svg></span><div class="settings-row-text"><b data-i18n="settingsUI.smart"></b><small id="settings-smart-current">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><p class="fine" id="smart-settings-status" role="status"></p><div class="btn-row"><button class="secondary-btn" type="button" id="smart-pair" data-i18n="smart.pair">Sambung iPhone</button><button class="secondary-btn" data-go="transaksi" type="button" data-i18n="smart.title">Transaksi masuk</button></div><details class="smart-devices"><summary data-i18n="smart.devices">Kunci peranti</summary><div id="smart-device-list"></div><p class="fine" data-i18n="smart.tokenNote">Kunci hanya untuk menghantar. Jangan kongsi atau hantar OTP, PIN atau nombor kad.</p></details><details class="smart-devices"><summary data-i18n="smart.instructions">Panduan Shortcuts</summary><p class="fine" data-i18n="smart.walletGuide"></p><p class="fine" data-i18n="smart.notifGuide"></p><p class="fine" data-i18n="smart.reviewGuide"></p></details></div></details><details class="panel settings-fold settings-row partner-panel" id="settings-partner"><summary><span class="settings-icon tone-pink" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20 4.7 12.6A5 5 0 0 1 12 5.8a5 5 0 0 1 7.3 6.8z"/><path d="M8 12h2l1.5-3 2 6 1-3H17"/></svg></span><div class="settings-row-text"><b data-i18n="partner.title"></b><small id="settings-partner-current">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><p class="fine" id="partner-status" role="status"></p><p class="fine" id="partner-time"></p><p class="fine" data-i18n="partner.note">Ringkasan dikemas kini selepas rekod disimpan ke awan.</p><div class="partner-actions"><button class="secondary-btn" id="partner-create" type="button" data-i18n="partner.create">Cipta pautan peribadi</button><button class="secondary-btn" id="partner-copy" type="button" data-i18n="partner.copy" hidden>Salin pautan</button><button class="secondary-btn" id="partner-revoke" type="button" data-i18n="partner.revoke" hidden>Hentikan perkongsian</button></div></div></details></div></section><section class="settings-group"><h2 class="settings-group-heading" data-i18n="settingsUI.data"></h2><div class="settings-group-content"><details class="panel settings-fold settings-row " id="storage-panel"><summary><span class="settings-icon tone-teal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6zM9 12l2 2 4-4"/></svg></span><div class="settings-row-text"><b data-i18n="set.storage"></b><small data-i18n="settingsUI.backupSub">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><dl class="kv">
+            <div><dt data-i18n="set.storageType">Jenis storan</dt><dd data-i18n="set.storageTypeVal">IndexedDB</dd></div>
+            <div><dt data-i18n="set.storageState">Status storan</dt><dd id="storage-state">—</dd></div>
+            <div><dt data-i18n="set.storageUsage">Ruang digunakan</dt><dd id="storage-usage">—</dd></div>
+            <div><dt data-i18n="set.records">Rekod aktif</dt><dd id="record-count">—</dd></div>
+            <div><dt data-i18n="set.lastSave">Simpanan tempatan terakhir</dt><dd id="last-save">—</dd></div>
+            <div><dt data-i18n="set.lastBackup">Sandaran terakhir</dt><dd id="last-backup">—</dd></div>
+          </dl>
+          <p class="fine warn" data-i18n="set.storageWarn">Storan pelayar bukan sandaran kekal. Mengosongkan data laman akan memadam rekod tempatan. Eksport sandaran secara berkala.</p>
+          <div class="btn-row"><button class="add-btn" id="set-export" type="button" data-i18n="set.export">Eksport data</button><button class="secondary-btn" id="set-import" type="button" data-i18n="set.import">Import data</button><button class="secondary-btn" id="set-snapshot" type="button" data-i18n="set.createBackup">Cipta salinan pemulihan</button></div>
+          <h3 class="sub-h" data-i18n="set.snapshots">Salinan pemulihan automatik</h3>
+          <p class="fine" data-i18n="set.snapNote"></p>
+          <ul class="snap-list" id="snapshot-list"></ul>
+          <details class="settings-advanced"><summary data-i18n="settingsUI.advanced">Penyelenggaraan aplikasi</summary><h3 class="sub-h" data-i18n="set.clearCache">Kosongkan cache</h3>
+          <p class="fine" data-i18n="set.cacheNote"></p>
+          <div class="btn-row"><button class="secondary-btn" id="clear-cache" type="button" data-i18n="set.clearCache">Kosongkan cache</button><button class="danger-btn" id="reset-btn" type="button" data-i18n="set.reset">Set semula aplikasi…</button></div></details></div></details><details class="panel settings-fold settings-row " id="settings-about"><summary><span class="settings-icon tone-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg></span><div class="settings-row-text"><b data-i18n="set.about"></b><small data-i18n="settingsUI.aboutSub">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><dl class="kv">
             <div><dt data-i18n="set.appName">Aplikasi</dt><dd>Ruang Bajet</dd></div>
             <div><dt data-i18n="set.version">Versi</dt><dd>v<span id="app-version"></span></dd></div>
             <div><dt data-i18n="set.build">Binaan</dt><dd id="app-build">—</dd></div>
             <div><dt data-i18n="set.developer">Pembangun</dt><dd>Amzar Syafiq</dd></div>
           </dl>
-          <p class="fine"><b data-i18n="set.privacy">Privasi</b> — <span data-i18n="set.privacyText">Rekod kewangan disimpan dalam pelayar. Jika penyegerakan awan aktif, rekod disegerakkan melalui Firebase. Rekod tidak disimpan dalam repositori GitHub.</span></p>
-        </details>
-      </section>
+          <p class="fine"><b data-i18n="set.privacy">Privasi</b> — <span data-i18n="set.privacyText">Rekod kewangan disimpan dalam pelayar. Jika penyegerakan awan aktif, rekod disegerakkan melalui Firebase. Rekod tidak disimpan dalam repositori GitHub.</span></p></div></details></div></section><p class="settings-footer-note"><img src="logo.svg" width="26" height="26" alt=""><span>Ruang Bajet · <span id="settings-release"></span></span></p></section>
     </main>
     <footer><span>RUANG BAJET / AMZAR</span><span id="footer-note"></span></footer>
   </div>
@@ -633,6 +606,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc26"></script>
+  <script type="module" src="app.js?v=5.0.0-rc27"></script>
 </body>
 </html>

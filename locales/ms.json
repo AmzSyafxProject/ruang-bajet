@@ -1256,5 +1256,33 @@
   "dangerNote": "Baki tidak mencukupi atau habis selepas kos penting.",
   "used": "Kos penting",
   "method": "Anggaran skor berdasarkan baki harian berbanding rujukan {amt}/hari. Bukan penarafan kredit."
+ },
+ "settingsUI": {
+  "quick": "Akses pantas",
+  "personal": "Peribadi & paparan",
+  "connections": "Sambungan & perkongsian",
+  "data": "Data & sokongan",
+  "nameSub": "Nama paparan",
+  "nameLocal": "Nama paparan disimpan pada peranti ini.",
+  "themeSub": "Tema aplikasi",
+  "languageSub": "Bahasa aplikasi",
+  "cycleSub": "28hb hingga 27hb",
+  "cloudSub": "Akaun dan simpanan awan",
+  "smart": "Smart Sync",
+  "backupSub": "Sandaran, pemulihan dan storan",
+  "aboutSub": "Versi, pembangun dan privasi",
+  "advanced": "Penyelenggaraan aplikasi",
+  "cloudLocal": "Peranti ini sahaja",
+  "cloudReady": "Awan aktif",
+  "cloudPending": "Menunggu penyegerakan",
+  "cloudError": "Sambungan perlu disemak",
+  "connected": "Disambungkan",
+  "disabled": "Belum diaktifkan",
+  "checking": "Menyemak",
+  "attention": "Perlu disemak",
+  "private": "Peribadi · Baca sahaja",
+  "signIn": "Log masuk diperlukan",
+  "cloudTitle": "Penyegerakan awan",
+  "noDevices": "Tiada peranti disambungkan"
  }
 }

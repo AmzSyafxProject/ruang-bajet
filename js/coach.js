@@ -1,6 +1,6 @@
 // Local, deterministic guidance. No network, no personal transaction notes.
 // All calculations are integer sen and based only on recorded data.
-import {dateStr, monthKey, periodMonth, shiftMonth, daysInMonth, categoryTotals, prioritizeBills, budgetStatus, monthTotals} from './finance.js?v=5.0.0-rc26';
+import {dateStr, monthKey, periodMonth, shiftMonth, daysInMonth, categoryTotals, prioritizeBills, budgetStatus, monthTotals} from './finance.js?v=5.0.0-rc27';
 
 export function budgetCoach({txs, bills, nextBills=[], today=dateStr(), payday, safeSen, budgets, cutPct=10, hasCashData=false,cycleDay=1}) {
   const ym=periodMonth(today,cycleDay), cat=categoryTotals(txs,ym,today,cycleDay);

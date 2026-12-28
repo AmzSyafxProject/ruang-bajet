@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc26';
-import * as sync from './js/sync.js?v=5.0.0-rc26';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc26';
-import * as F from './js/finance.js?v=5.0.0-rc26';
-import * as P from './js/plans.js?v=5.0.0-rc26';
-import * as R from './js/reports.js?v=5.0.0-rc26';
-import * as C from './js/coach.js?v=5.0.0-rc26';
-import * as S from './js/student.js?v=5.0.0-rc26';
-import * as A from './js/accounts.js?v=5.0.0-rc26';
-import * as CAP from './js/capture.js?v=5.0.0-rc26';
-import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc26';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc26';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc26';
+import * as store from './js/store.js?v=5.0.0-rc27';
+import * as sync from './js/sync.js?v=5.0.0-rc27';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc27';
+import * as F from './js/finance.js?v=5.0.0-rc27';
+import * as P from './js/plans.js?v=5.0.0-rc27';
+import * as R from './js/reports.js?v=5.0.0-rc27';
+import * as C from './js/coach.js?v=5.0.0-rc27';
+import * as S from './js/student.js?v=5.0.0-rc27';
+import * as A from './js/accounts.js?v=5.0.0-rc27';
+import * as CAP from './js/capture.js?v=5.0.0-rc27';
+import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc27';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc27';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc27';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -52,12 +52,13 @@ function applyTheme(pref = prefGet('rb-theme') || 'system') {
   h.dataset.theme = eff; h.dataset.themePref = pref;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', THEME_BG[eff]);
   document.querySelectorAll('#theme-seg [data-theme-pref]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.themePref === pref)));
+  $('settings-theme-current').textContent=t('set.'+pref);
 }
 sysDark.addEventListener?.('change', () => { if ((prefGet('rb-theme') || 'system') === 'system') applyTheme(); });
 $('theme-seg').onclick = e => { const b = e.target.closest('[data-theme-pref]'); if (b) { prefSet('rb-theme', b.dataset.themePref); applyTheme(b.dataset.themePref); } };
 $('lang-seg').onclick = e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== getLang()) setLang(b.dataset.lang).then(() => toast(t('toast.langChanged'), { kind: 'ok', ms: 2000 })); };
 document.addEventListener('langchange', () => { fillCategorySelect(); setupSelects(); render(); renderStatus(); showBanner(); $('footer-note').textContent = t('footer.note'); markLang(); });
-function markLang() { document.querySelectorAll('#lang-seg [data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === getLang()))); }
+function markLang() { document.querySelectorAll('#lang-seg [data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === getLang()))); $('settings-lang-current').textContent=getLang()==='ms'?'Bahasa Melayu':'English'; }
 $('display-name').value = getName();
 $('display-name').oninput = e => { prefSet('rb-name', e.target.value); renderHome(store.monthlyExpenses()); renderBank(); };
 
@@ -396,9 +397,9 @@ const SYNC_KEY = { off: 'off', connecting: 'connecting', idle: 'idle', syncing: 
 const renderSettings = debounce(async () => {
   const st = store.state;
   markLang(); applyTheme();
-  const income = store.getSetting('incomeSen'), bal = income - sum(store.monthlyExpenses());
-  $('preview-fig').textContent = fmt(bal);
-  $('preview-note').textContent = `${monthYear(new Date())} · ${t('home.pctIncome', { pct: (income > 0 ? bal / income * 100 : 0).toFixed(1) })}`;
+  const cloudState=!sync.status.email?'cloudLocal':(sync.status.error||['error','unavailable'].includes(sync.status.phase))?'cloudError':sync.status.phase==='idle'&&!st.pending.size?'cloudReady':'cloudPending';
+  $('settings-cloud-current').textContent=t('settingsUI.'+cloudState);
+  $('settings-cloud').dataset.connection=cloudState==='cloudReady'?'ready':cloudState==='cloudError'?'error':'idle';
   $('record-count').textContent = t('common.items', { n: store.monthlyExpenses().length });
   $('last-backup').textContent = fmtDateTimeL(st.settings.get('_lastBackupAt')?.value);
   const stamps = [...st.expenses.values(), ...[...st.settings.values()].filter(s => !s.key.startsWith('_'))].map(r => r.updatedAt).filter(Boolean).sort();
@@ -409,7 +410,7 @@ const renderSettings = debounce(async () => {
   $('last-sync').textContent = fmtDateTimeL(st.settings.get('_lastSyncedAt')?.value);
   $('pending-count').textContent = t('set.pendingN', { n: st.pending.size });
   $('sync-error').textContent = sync.status.error ? `${t('syncErr.' + sync.explain(sync.status.error))} (${sync.status.error.code || sync.status.error.message || sync.status.error})` : t('sync.noError');
-  $('app-version').textContent = APP_VERSION;
+  $('app-version').textContent = APP_VERSION; $('settings-release').textContent='v'+APP_VERSION;
   if (!st.storageOk) { $('storage-state').textContent = t('set.unavailable'); return; }
   const info = await store.storageInfo();
   $('storage-state').textContent = info.persisted === true ? t('set.persisted') : info.persisted === false ? t('set.notPersisted') : t('set.available');
@@ -1272,6 +1273,7 @@ function renderBank(){
   $('profile-initials').textContent=getName().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join('')||'RB';
   const profile=studentProfile();
   $('profile-location').textContent=t('student.mode.'+profile.mode)+(profile.area?' · '+profile.area:'');
+  $('settings-cycle-month').textContent=ymLabel(THIS_YM());
   const rows=(v?A.activeLedger(ledger(),v.plan):ledger()).slice(0,5);
   $('bank-activity').innerHTML=rows.length?rows.map(x=>'<div class="account-activity-row"><span class="tx-badge k-'+x.kind+'">'+KIND_ICON[x.kind]+'</span><div><b>'+esc(x.note||catName(x.kind,x.category)||t('kind.'+x.kind))+'</b><small>'+esc(tr('pm.'+x.method,x.method)+(x.kind==='transfer'?' → '+tr('pm.'+x.to,x.to):''))+'</small></div><strong>'+esc(signed(x)+fmt(x.amountSen))+'</strong></div>').join(''):'<p class="muted">'+esc(t('tx.empty'))+'</p>';
   $('auto-budget').hidden=!v||!v.simple;
@@ -1795,6 +1797,9 @@ function smartRender(){
  $('smart-pair').disabled=smartBusy||!uid;$('smart-refresh').disabled=smartBusy||!uid;
  $('smart-status').textContent=t(!uid?'smart.signIn':smartBusy?'smart.loading':smartError?'smart.error':!on?'smart.off':smartLoaded?'smart.ready':'smart.wait');
  $('smart-settings-status').textContent=$('smart-status').textContent;
+ const smartLabel=!uid?'signIn':smartError?'attention':smartBusy?'checking':on&&smartLoaded?(smartDevices.length?'connected':'noDevices'):on?'checking':'disabled';
+ $('settings-smart-current').textContent=t('settingsUI.'+smartLabel);
+ $('smart-settings').dataset.connection=smartLabel==='connected'?'ready':smartLabel==='attention'?'error':'idle';
  $('smart-items').innerHTML=on&&smartLoaded?smartItems.length?smartItems.map(x=>{
   const exists=CAP.alreadyCaptured([...store.state.ledger.values()],x.id),dup=CAP.possibleDuplicate(ledger(),x),old=CAP.beforeBalance(x,bankPlan());
   const warning=old?'smart.beforeBaseline':exists?'smart.recordedAlready':dup?'smart.duplicate':'';
@@ -1893,6 +1898,9 @@ function partnerSavedKey(uid){
 function partnerRender(){
  const uid=partnerCheck(),s=partnerShare;
  $('partner-status').textContent=t(!uid?'partner.signIn':partnerBusy?'partner.loading':partnerError?'partner.error':s?'partner.active':partnerLoaded?'partner.off':'partner.loading');
+ const partnerLabel=!uid?'signIn':partnerError?'attention':partnerBusy||!partnerLoaded?'checking':s?'private':'disabled';
+ $('settings-partner-current').textContent=t('settingsUI.'+partnerLabel);
+ $('settings-partner').dataset.connection=partnerLabel==='private'?'ready':partnerLabel==='attention'?'error':'idle';
  $('partner-time').textContent=s?.updated_at?t('partner.updated',{time:new Date(s.updated_at).toLocaleString(getLang()==='ms'?'ms-MY':'en-MY',{dateStyle:'short',timeStyle:'short'})}):'';
  $('partner-create').textContent=t(s?'partner.rotate':'partner.create');
  $('partner-create').disabled=!uid||partnerBusy||!partnerLoaded||!bankPlan();
@@ -1979,7 +1987,7 @@ applyTheme();
 loadLang().catch(e => console.warn('[i18n]', e)).then(() => {
   applyI18n(); fillCategorySelect(); markLang();
   $('footer-note').textContent = t('footer.note');
-  $('app-version').textContent = APP_VERSION;
+  $('app-version').textContent = APP_VERSION; $('settings-release').textContent='v'+APP_VERSION;
   $('app-build').textContent = fmtDate(document.lastModified);
   return store.init();
 }).then(() => {

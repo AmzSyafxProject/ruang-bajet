@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc19" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc20" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -88,6 +88,17 @@
               <p class="fine" data-i18n="moneyHealth.note">Anggaran berdasarkan baki tanpa simpanan, bil tertunggak dan sasaran kos harian. Pendapatan akan datang tidak ditambah.</p>
             </details>
           </section>
+          <section id="auto-budget" class="auto-budget" hidden aria-labelledby="auto-budget-title">
+            <header><div><span class="priority-kicker" data-i18n="student.autoMode">Automatik</span><h3 id="auto-budget-title" data-i18n="student.autoTitle">Bajet ikut kemampuan</h3><small id="auto-budget-period"></small></div><span class="auto-dot" aria-hidden="true">✦</span></header>
+            <div class="auto-budget-grid">
+              <div class="auto-food"><span data-i18n="student.autoFoodLabel">Makan minum</span><strong id="auto-food">—</strong><small data-i18n="student.perDay">sehari</small><b id="auto-food-target">—</b></div>
+              <div class="auto-fuel"><span data-i18n="student.autoFuelLabel">Minyak / perjalanan</span><strong id="auto-transport">—</strong><small data-i18n="student.perDay">sehari</small><b id="auto-transport-target">—</b></div>
+              <div class="auto-other"><span data-i18n="student.essential">Keperluan lain</span><strong id="auto-essential">—</strong><small data-i18n="student.perDay">sehari</small><b id="auto-essential-target">—</b></div>
+            </div>
+            <div class="auto-bar student-segment" aria-hidden="true"><i id="auto-seg-food" class="seg-food"></i><i id="auto-seg-transport" class="seg-transport"></i><i id="auto-seg-essential" class="seg-essential"></i></div>
+            <div class="auto-totals"><div><span data-i18n="student.totalFood">Jumlah makan minum</span><b id="auto-food-total">—</b></div><div><span data-i18n="student.keepBuffer">Baki kecemasan</span><b id="auto-buffer">—</b></div><div><span data-i18n="bank.savingsAdd">Tambah simpanan</span><b id="auto-save">—</b></div></div>
+            <p id="auto-budget-note" role="status"></p><p id="auto-return" class="auto-fine" hidden></p><p class="auto-fine" data-i18n="student.autoFine">Anggaran jimat, bukan harga kedai sebenar. Tiada pindahan automatik.</p>
+          </section>
           <div class="bank-quick">
             <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
             <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
@@ -150,7 +161,7 @@
             <div class="student-tile essential-tile"><span class="student-symbol"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M8 10l2 2 5-5M8 15h7"/></svg></span><div><span data-i18n="student.essential">Keperluan lain</span><strong id="student-essential">—</strong><small id="student-essential-target">—</small></div></div>
             <div class="student-tile surplus-tile"><span class="student-symbol"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM4 7l12-4v4M15 13h5"/><circle cx="15" cy="13" r="1"/></svg></span><div><span data-i18n="student.surplus">Baki fleksibel</span><strong id="student-surplus">—</strong><small data-i18n="student.optional">Simpanan atau belanja pilihan</small></div></div>
           </div>
-          <div class="student-meal"><div class="student-meal-head"><b data-i18n="student.meals">Pecahan makan</b><small data-i18n="student.mealNote">Sasaran mengikut profil</small></div><div class="student-meal-grid"><div><span data-i18n="student.breakfast">Sarapan</span><strong id="student-breakfast">—</strong></div><div><span data-i18n="student.lunch">Tengah hari</span><strong id="student-lunch">—</strong></div><div><span data-i18n="student.dinner">Malam</span><strong id="student-dinner">—</strong></div></div><a id="student-food-link" class="student-food-link" href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer" hidden data-i18n="student.foodNearby">Cari makanan bajet sekitar kawasan →</a></div>
+          <div class="student-meal"><div class="student-meal-head"><b data-i18n="student.meals">Pecahan makan</b><small id="student-meal-note" data-i18n="student.mealNote">Anggaran makan</small></div><div class="student-meal-grid"><div><span data-i18n="student.breakfast">Sarapan</span><strong id="student-breakfast">—</strong></div><div><span data-i18n="student.lunch">Tengah hari</span><strong id="student-lunch">—</strong></div><div><span data-i18n="student.dinner">Malam</span><strong id="student-dinner">—</strong></div></div><p class="fine" id="student-food-reference"></p><a id="student-food-link" class="student-food-link" href="https://www.google.com/maps/" target="_blank" rel="noopener noreferrer" hidden data-i18n="student.foodNearby">Cari makanan bajet sekitar kawasan →</a></div>
           <div class="student-guidance" id="student-guidance" role="status"><span class="student-guide-icon" aria-hidden="true">i</span><div><b id="student-guide-title">—</b><p id="student-guide">—</p></div></div>
           <div class="student-setup" id="student-setup" hidden><button class="secondary-btn" id="student-setup-cash" type="button" data-i18n="student.setCash">Tetapkan baki</button><button class="secondary-btn" id="student-setup-pay" type="button" data-i18n="pay.edit">Tetapkan</button></div>
           <details class="student-details"><summary data-i18n="student.details">Analisis lanjut dan simulasi</summary>
@@ -570,6 +581,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc19"></script>
+  <script type="module" src="app.js?v=5.0.0-rc20"></script>
 </body>
 </html>

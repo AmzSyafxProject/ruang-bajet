@@ -10,7 +10,7 @@ export function projectHealth(plan){
  // Illustration only: pay the outstanding commitments now, then distribute remaining living targets evenly.
  // This is not a claim about specific bank transaction dates.
  const points=Array.from({length:plan.days+1},(_,i)=>available-bills-Math.round((food+transport+essential)*i/plan.days));
- return {available,spending,remaining,outPct,remainingPct,bills,food,transport,essential,protectedSavings:clean(plan.protectedSavings),days:plan.days,estimated:!!plan.estimated,points};
+ return {available,spending,remaining,outPct,remainingPct,bills,food,transport,essential,protectedSavings:clean(plan.protectedSavings),days:plan.days,estimated:!!plan.estimated||!!plan.automatic,points};
 }
 
 // UI severity reflects projected costs, never actual spending.

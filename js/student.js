@@ -8,6 +8,7 @@ const FIELD_KEYS=['breakfastSen','lunchSen','dinnerSen','transportSen','essentia
 export function normalizeStudentProfile(raw){
   const p=raw&&typeof raw==='object'?raw:{};
   const out={mode:['student','working','personal'].includes(p.mode)?p.mode:DEFAULT_STUDENT_PROFILE.mode,
+    budgetMode:p.budgetMode==='manual'?'manual':'auto',
     area:typeof p.area==='string'?p.area.trim().slice(0,80):DEFAULT_STUDENT_PROFILE.area};
   for(const k of FIELD_KEYS)out[k]=Number.isSafeInteger(p[k])&&p[k]>=0&&p[k]<=1e7?p[k]:DEFAULT_STUDENT_PROFILE[k];
   return out;
@@ -40,3 +41,24 @@ export function studentPlan(profile,dailySen,days){
   const gapSen=Math.max(0,targetSen-cap);
   return {profile:p,targetSen,foodTarget,mealTargets,capSen:cap,allocation:{food,transport,essential,surplus},mealAllocation:distribute(mealTargets,food),gapSen,surplusSen:surplus,period,periodTargetSen:period?targetSen*period:null};
 }
+
+// In auto mode use independent, frugal planning estimates, not user's old meal settings.
+// These are budgeting assumptions, not quoted cafeteria prices or nutritional minimums.
+// If configured, the route cost uses recorded distance, days and fuel price.
+export function effectiveStudentProfile(raw,commute={},monthDays=30){
+ const p=normalizeStudentProfile(raw);
+ if(p.budgetMode==='manual')return {...p,transportSource:'manual'};
+ const student=p.mode==='student';
+ const reference=student?{breakfastSen:400,lunchSen:600,dinnerSen:500,transportSen:300,essentialSen:200}:
+   {breakfastSen:500,lunchSen:800,dinnerSen:700,transportSen:500,essentialSen:300};
+ const valid=Number.isFinite(commute.distance)&&commute.distance>0&&
+   Number.isFinite(commute.days)&&commute.days>0&&commute.days<=31&&
+   Number.isFinite(commute.efficiency)&&commute.efficiency>0&&
+   Number.isFinite(commute.fuelPriceSen)&&commute.fuelPriceSen>0;
+ const divisor=Number.isInteger(monthDays)&&monthDays>=28&&monthDays<=31?monthDays:30;
+ const travel=valid?Math.ceil(commute.distance*(commute.roundTrip?2:1)/commute.efficiency*commute.fuelPriceSen*Math.min(commute.days,divisor)/divisor):NaN;
+ const useRoute=Number.isSafeInteger(travel)&&travel>=0&&travel<=1e7;
+ return {...p,...reference,transportSen:useRoute?travel:reference.transportSen,transportSource:useRoute?'route':'estimate'};
+}
+// Exact, affordable daily meal allocations. These are monetary caps, not a minimum diet.
+export const affordableMeals=(profile,foodSen)=>distribute([profile.breakfastSen,profile.lunchSen,profile.dinnerSen],Math.max(0,foodSen));

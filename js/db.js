@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=5.0.0-rc19';
+import { t } from './i18n.js?v=5.0.0-rc20';
 // Lapisan IndexedDB. Setiap tulisan hanya dianggap berjaya selepas transaksi `oncomplete`.
 const NAME = 'ruang-bajet';
 const VERSION = 2; // naikkan nombor ini + tambah blok `if (old < n)` untuk perubahan skema akan datang

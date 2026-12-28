@@ -1,11 +1,12 @@
-import { t } from './i18n.js?v=5.0.0-rc15';
+import { t } from './i18n.js?v=5.0.0-rc16';
 // Perkhidmatan data: satu-satunya tempat yang membaca/menulis rekod.
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
-import { tx, all, openDb } from './db.js?v=5.0.0-rc15';
-import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js?v=5.0.0-rc15';
-import { DEFAULT_STUDENT_PROFILE } from './student.js?v=5.0.0-rc15';
-import { normalizeBankPlan, isBeforeBaseline } from './accounts.js?v=5.0.0-rc15';
-import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js?v=5.0.0-rc15';
+import { tx, all, openDb } from './db.js?v=5.0.0-rc16';
+import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js?v=5.0.0-rc16';
+import { DEFAULT_STUDENT_PROFILE } from './student.js?v=5.0.0-rc16';
+import {captureId} from './capture.js?v=5.0.0-rc16';
+import { normalizeBankPlan, isBeforeBaseline } from './accounts.js?v=5.0.0-rc16';
+import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js?v=5.0.0-rc16';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
@@ -215,6 +216,19 @@ export function addTx(fields) {
   const rec = normalizeTx({ ...fields, id: uid(), createdAt: ts, updatedAt: ts });
   if (!rec) return Promise.reject(new Error(t('err.invalidTx')));
   return commit(s => { putLed(s, rec); return () => { memLed(rec); return rec; }; });
+}
+// A reviewed capture has a deterministic ID for safe retries and multi-device merge.
+export function addCapturedExpense(capture,fields){
+  return commit(s=>{
+    const id=captureId(capture.id);if(!id)throw Error(t('err.invalidTx'));
+    const prior=state.ledger.get(id);if(prior)return ()=>prior;
+    const baseline=normalizeBankPlan(getSetting('bankPlan'));
+    if(baseline&&Date.parse(capture.occurredAt)<=Date.parse(baseline.cutoff))throw Error(t('smart.beforeBaseline'));
+    const stamp=after(baseline?.cutoff);
+    const record=normalizeTx({...fields,id,kind:'expense',ref:'capture:'+capture.id,createdAt:stamp,updatedAt:stamp});
+    if(!record)throw Error(t('err.invalidTx'));
+    putLed(s,record);return ()=>{memLed(record);return record;};
+  });
 }
 export function updateTx(id, patch) {
   return commit(s => {

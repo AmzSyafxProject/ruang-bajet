@@ -1,15 +1,16 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc15';
-import * as sync from './js/sync.js?v=5.0.0-rc15';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc15';
-import * as F from './js/finance.js?v=5.0.0-rc15';
-import * as P from './js/plans.js?v=5.0.0-rc15';
-import * as R from './js/reports.js?v=5.0.0-rc15';
-import * as C from './js/coach.js?v=5.0.0-rc15';
-import * as S from './js/student.js?v=5.0.0-rc15';
-import * as A from './js/accounts.js?v=5.0.0-rc15';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc15';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc15';
+import * as store from './js/store.js?v=5.0.0-rc16';
+import * as sync from './js/sync.js?v=5.0.0-rc16';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc16';
+import * as F from './js/finance.js?v=5.0.0-rc16';
+import * as P from './js/plans.js?v=5.0.0-rc16';
+import * as R from './js/reports.js?v=5.0.0-rc16';
+import * as C from './js/coach.js?v=5.0.0-rc16';
+import * as S from './js/student.js?v=5.0.0-rc16';
+import * as A from './js/accounts.js?v=5.0.0-rc16';
+import * as CAP from './js/capture.js?v=5.0.0-rc16';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc16';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc16';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -152,6 +153,7 @@ function render() {
   renderHistory();
   renderStatus();
   renderSettings();
+  smartRender();
 }
 
 function renderHome(list) {
@@ -1503,12 +1505,107 @@ $('rp-csv-a').onclick = () => { downloadText(R.toCSV(ledger()), `ruang-bajet-sem
 $('rp-json').onclick = () => guard(exportBackup().then(() => toast(t('rep.exported'), { kind: 'ok', ms: 2000 })));
 $('rp-print').onclick = () => window.print();
 
+// ---------- Smart Sync: authenticated pending inbox ----------
+let smartItems=[],smartDevices=[],smartOwner='',smartBusy=false,smartError='',smartLoaded=false;
+const smartUid=()=>sync.status.email&&sync.status.uid?sync.status.uid:'';
+const smartEnabled=()=>!!smartUid()&&prefGet('rb-smart-'+smartUid())==='1';
+function smartOwnerCheck(){
+ const uid=smartUid();if(uid!==smartOwner){if($('smart-pair-info')){$('smart-pair-info').value='';if(dialogResolve)dialogResolve(null);}smartOwner=uid;smartItems=[];smartDevices=[];smartError='';smartLoaded=false;}
+ return uid;
+}
+function smartRender(){
+ const uid=smartOwnerCheck(),on=smartEnabled();
+ $('smart-count').textContent=on&&smartLoaded?String(smartItems.length):'—';
+ $('smart-home-count').textContent=on&&smartLoaded?String(smartItems.length):'—';
+ $('smart-pair').disabled=smartBusy||!uid;$('smart-refresh').disabled=smartBusy||!uid;
+ $('smart-status').textContent=t(!uid?'smart.signIn':smartBusy?'smart.loading':smartError?'smart.error':!on?'smart.off':smartLoaded?'smart.ready':'smart.wait');
+ $('smart-items').innerHTML=on&&smartLoaded?smartItems.length?smartItems.map(x=>{
+  const exists=CAP.alreadyCaptured([...store.state.ledger.values()],x.id),dup=CAP.possibleDuplicate(ledger(),x),old=CAP.beforeBalance(x,bankPlan());
+  const warning=old?'smart.beforeBaseline':exists?'smart.recordedAlready':dup?'smart.duplicate':'';
+  return '<div class="smart-inbox-row"><div><b>'+esc(x.merchant)+'</b><small>'+esc(t('pm.'+x.account))+' · '+esc(x.date)+' · '+esc(t('smart.source.'+x.source))+'</small></div><strong>'+esc(fmt(x.amountSen))+'</strong>'+(warning?'<p class="smart-warning">'+esc(t(warning))+'</p>':'')+'<div class="smart-row-actions"><button class="secondary-btn" data-smart-action="dismiss" data-id="'+esc(x.id)+'" type="button">'+esc(t('smart.dismiss'))+'</button><button class="add-btn" data-smart-action="review" data-id="'+esc(x.id)+'" type="button" '+(old&&!exists?'disabled':'')+'>'+esc(t(exists?'smart.finish':'smart.review'))+'</button></div></div>';
+ }).join(''):'<p class="fine">'+esc(t('smart.empty'))+'</p>':'';
+ $('smart-device-list').innerHTML=on&&smartLoaded?smartDevices.length?smartDevices.map(d=>'<div class="smart-device-row"><div><b>'+esc(d.label)+'</b><small>'+esc(t('pm.'+d.account))+'</small></div><button class="secondary-btn" data-revoke="'+esc(d.id)+'" type="button">'+esc(t('smart.revoke'))+'</button></div>').join(''):'<p class="fine">'+esc(t('smart.noDevices'))+'</p>':'';
+ if(smartBusy)document.querySelectorAll('[data-smart-action],[data-revoke]').forEach(b=>b.disabled=true);
+}
+async function smartRequest(path,uid,data){
+ if(!uid||uid!==smartUid())throw Error('Smart Sync account');
+ const token=await sync.captureIdentity(uid);
+ const result=await CAP.requestCapture(path,token,data,AbortSignal.timeout(12000));
+ if(uid!==smartUid())throw Error('Smart Sync account changed');return result;
+}
+async function smartPull(force=false){
+ const uid=smartOwnerCheck();if(!uid||smartBusy||(!force&&!smartEnabled())||!navigator.onLine||document.visibilityState==='hidden')return;
+ if(force)prefSet('rb-smart-'+uid,'1');
+ smartBusy=true;smartError='';smartRender();
+ try{const [r,d]=await Promise.all([smartRequest('inbox',uid),smartRequest('devices',uid)]);
+  if(uid!==smartUid())return;
+  smartItems=(Array.isArray(r.items)?r.items:[]).map(CAP.normalizeCapture).filter(Boolean);
+  smartDevices=(Array.isArray(d.devices)?d.devices:[]).filter(x=>/^[a-f0-9]{64}$/.test(x.id)&&CAP.CAPTURE_ACCOUNTS.includes(x.account)).map(x=>({id:x.id,account:x.account,label:String(x.label||'iPhone').slice(0,40)}));smartLoaded=true;
+ }catch{if(uid===smartUid())smartError='network';}
+ finally{smartBusy=false;smartRender();}
+}
+$('smart-refresh').onclick=()=>smartPull(true);
+$('smart-pair').onclick=async()=>{
+ const uid=smartUid();if(!uid||smartBusy||dialogResolve)return;
+ let account;
+ const ok=await ask({title:t('smart.pair'),body:'<p class="fine">'+esc(t('smart.pairNote'))+'</p><label>'+esc(t('smart.account'))+'<select id="smart-account-choice">'+CAP.CAPTURE_ACCOUNTS.map(k=>'<option value="'+k+'">'+esc(t('pm.'+k))+'</option>').join('')+'</select></label>',actions:[{label:t('common.cancel'),value:false},{label:t('smart.generate'),value:true,kind:'add-btn'}],validate(v){if(v)account=$('smart-account-choice').value;return true;}});
+ if(!ok||uid!==smartUid())return;
+ smartBusy=true;smartRender();
+ try{const r=await smartRequest('pair',uid,{account,label:'iPhone '+t('pm.'+account)});
+  if(!/^[a-f0-9]{64}$/.test(r.key||''))throw Error('Pair');
+  prefSet('rb-smart-'+uid,'1');
+  const p=ask({title:t('smart.keyReady'),body:'<p class="fine">'+esc(t('smart.keyOnce'))+'</p><textarea id="smart-pair-info" readonly aria-label="'+esc(t('smart.keyReady'))+'"></textarea><button type="button" id="smart-copy" class="secondary-btn">'+esc(t('smart.copy'))+'</button><p class="fine">'+esc(t('smart.walletGuide'))+'</p>',actions:[{label:t('common.close'),value:true,kind:'add-btn'}]});
+  const box=$('smart-pair-info');box.value='URL: '+CAP.CAPTURE_URL+'/v1/capture\nAuthorization: Bearer '+r.key+'\nMethod: POST\nContent-Type: application/json\n\nJSON fields:\namount_sen: rounded amount × 100\ncurrency: MYR\nmerchant: Merchant\nsource: wallet (or notification / receipt)\nevent_id: UUID\noccurred_at: ISO 8601 date';
+  $('smart-copy').onclick=async()=>{try{await navigator.clipboard.writeText(box.value);toast(t('smart.copied'),{kind:'ok'});}catch{box.focus();box.select();}};
+  await p;box.value='';$('dialog-body').innerHTML='';
+ }catch{smartError='network';toast(t('smart.error'),{kind:'error'});}
+ finally{smartBusy=false;smartRender();smartPull(true);}
+};
+$('smart-device-list').onclick=async e=>{
+ const d=e.target.closest('[data-revoke]');if(!d||smartBusy||dialogResolve)return;const uid=smartUid();
+ const ok=await ask({title:t('smart.revoke'),body:'<p>'+esc(t('smart.revokeNote'))+'</p>',actions:[{label:t('common.cancel'),value:false},{label:t('smart.revoke'),value:true,kind:'add-btn'}]});
+ if(!ok||uid!==smartUid())return;smartBusy=true;smartRender();try{await smartRequest('revoke',uid,{id:d.dataset.revoke});}catch{smartError='network';}finally{smartBusy=false;smartPull(true);}
+};
+$('smart-items').onclick=async e=>{
+ const b=e.target.closest('[data-smart-action]');if(!b||smartBusy||dialogResolve)return;const uid=smartUid(),item=smartItems.find(x=>x.id===b.dataset.id);if(!uid||!item)return;
+ const exists=CAP.alreadyCaptured([...store.state.ledger.values()],item.id);
+ if(b.dataset.smartAction==='dismiss'){
+  const ok=await ask({title:t('smart.dismiss'),body:'<p>'+esc(t('smart.dismissNote'))+'</p>',actions:[{label:t('common.cancel'),value:false},{label:t('smart.dismiss'),value:true,kind:'add-btn'}]});
+  if(!ok||uid!==smartUid())return;smartBusy=true;smartRender();
+  try{await smartRequest('resolve',uid,{id:item.id,state:'dismissed'});}catch{smartError='network';}finally{smartBusy=false;smartPull(true);}return;
+ }
+ if(!exists&&CAP.beforeBalance(item,bankPlan())){toast(t('smart.beforeBaseline'),{kind:'error'});return;}
+ let fields;
+ if(!exists){
+  const dup=CAP.possibleDuplicate(ledger(),item);
+  const ok=await ask({title:t('smart.review'),body:'<p class="fine">'+esc(t(dup?'smart.duplicate':'smart.confirmNote'))+'</p><label>'+esc(t('tx.amount'))+'<input id="smart-amt" type="text" inputmode="decimal" value="'+esc(String(item.amountSen/100))+'"></label><label>'+esc(t('tx.category'))+'<select id="smart-cat"><option value="lain">'+esc(catName('expense','lain'))+'</option>'+F.EXPENSE_CATS.filter(c=>c!=='lain').map(c=>'<option value="'+esc(c)+'">'+esc(catName('expense',c))+'</option>').join('')+'</select></label><label>'+esc(t('tx.note'))+'<input id="smart-note" value="'+esc(item.merchant)+'" maxlength="100"></label><p class="fine">'+esc(t('pm.'+item.account))+' · '+esc(item.date)+'</p><label class="check-row"><input type="checkbox" id="smart-confirm-check"> '+esc(t('smart.confirmCheck'))+'</label><p class="form-error" id="smart-review-error" hidden>'+esc(t('smart.confirmRequired'))+'</p>',actions:[{label:t('common.cancel'),value:false},{label:t('common.save'),value:true,kind:'add-btn'}],validate(v){if(!v)return true;const amt=F.parseBillAmount($('smart-amt').value);if(!amt||!$('smart-confirm-check').checked||!F.isDateStr(item.date)||item.date>F.dateStr()){$('smart-review-error').hidden=false;return false;}fields={amountSen:amt,category:$('smart-cat').value,note:$('smart-note').value,date:item.date,method:item.account};return true;}});
+  if(!ok||uid!==smartUid())return;
+ }
+ smartBusy=true;smartRender();
+ try{
+  // Only acknowledge the remote queue after the deterministic local entry is cloud-confirmed.
+  if(!exists){await sync.syncNow();if(uid!==smartUid()||sync.status.phase!=='idle')throw Error('Cloud unavailable');await store.addCapturedExpense(item,fields);}
+  await sync.syncNow();
+  if(uid!==smartUid()||sync.status.phase!=='idle'||store.pendingItems().some(x=>x.path==='ledger/'+CAP.captureId(item.id)))throw Error('Cloud pending');
+  await smartRequest('resolve',uid,{id:item.id,state:'recorded'});toast(t('smart.saved'),{kind:'ok'});
+ }catch{toast(t('smart.retry'),{kind:'error'});}
+ finally{smartBusy=false;smartPull(true);}
+};
+$('smart-receipt').onclick=async()=>{
+ if(dialogResolve)return;let data;
+ const ok=await ask({title:t('smart.receipt'),body:'<p class="fine">'+esc(t('smart.receiptNote'))+'</p><label>'+esc(t('smart.receiptText'))+'<textarea id="smart-receipt-text" rows="5"></textarea></label><label>'+esc(t('smart.account'))+'<select id="smart-receipt-account">'+CAP.CAPTURE_ACCOUNTS.map(k=>'<option value="'+k+'">'+esc(t('pm.'+k))+'</option>').join('')+'</select></label>',actions:[{label:t('common.cancel'),value:false},{label:t('smart.review'),value:true,kind:'add-btn'}],validate(v){if(v)data={amounts:CAP.receiptAmounts($('smart-receipt-text').value),account:$('smart-receipt-account').value};return true;}});
+ $('dialog-body').innerHTML='';if(!ok)return;openTx(null,'expense');$('tx-method').value=data.account;if(data.amounts.length===1)$('tx-amount').value=String(data.amounts[0]/100);else toast(t('smart.receiptCheck'),{ms:5500});
+};
+setInterval(()=>{if(smartEnabled()&&document.visibilityState==='visible')smartPull();},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&smartEnabled())smartPull();});
+
 // ---------- Permulaan ----------
 store.subscribe(type => (type === 'status' ? renderStatus() : render()));
 sync.subscribe((type, detail) => {
   if (type === 'conflict') toast(t('toast.conflict', { n: detail }), { ms: 9000 });
   if (prefGet('rb-acct') === '1' && sync.status.uid && !sync.status.email && ['idle', 'error'].includes(sync.status.phase)) { try { localStorage.removeItem('rb-acct'); } catch { /* */ } showGate(); }
-  renderStatus(); renderSettings();
+  renderStatus(); renderSettings(); smartRender();
+  if(sync.status.phase==='idle'&&smartEnabled()&&!smartLoaded&&!smartBusy)smartPull();
 });
 addEventListener('online', renderStatus);
 addEventListener('offline', renderStatus);

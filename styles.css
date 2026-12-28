@@ -1169,3 +1169,11 @@ html[data-theme=dark] .bank-priority-tag.rank-saving,html[data-theme=dark] .bank
 .bank-account[data-bank=bank]{border-inline-start:3px solid #e3ad2b}
 .bank-account[data-bank=ryt]{border-inline-start:3px solid #8b6de8}
 .bank-account[data-bank=maybank_savings]{border-inline-start:3px solid #23ac8e}
+
+.smart-home{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 10px;padding:12px 14px;background:var(--sage-soft);border:1px solid var(--line);border-radius:14px;color:var(--accent-text)}
+.smart-panel{border:1px solid var(--line);border-top:3px solid #39ba9a}.smart-panel .panel-head{align-items:center}.smart-count{min-width:44px;text-align:center;border-radius:13px;padding:8px;font-size:1.1rem;font-weight:800;background:var(--sage-soft);color:var(--accent-text)}
+.smart-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.smart-tools button{flex:1;min-height:40px;font-size:.78rem}
+.smart-inbox-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.smart-inbox-row b{overflow-wrap:anywhere}.smart-inbox-row small{display:block;color:var(--muted);font-size:.75rem}.smart-inbox-row .smart-row-actions{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.smart-row-actions button{min-height:37px}.smart-warning{grid-column:1/-1;font-size:.75rem;color:var(--muted);margin:3px 0}
+.smart-devices{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.smart-devices summary{font-size:.85rem;font-weight:700;cursor:pointer}.smart-device-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.smart-device-row small{display:block;color:var(--muted)}
+#smart-pair-info{width:100%;min-height:138px;font-family:monospace;font-size:.75rem;overflow-wrap:anywhere;word-break:break-all;resize:vertical}

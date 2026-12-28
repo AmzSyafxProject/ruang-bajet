@@ -29,3 +29,18 @@ test('profile validates unknown data and accepts intentional zero',()=>{
 test('integer distribution totals and caps across all small combinations',()=>{
  for(let a=0;a<10;a++)for(let b=0;b<10;b++)for(let n=0;n<20;n++){const r=distribute([a,b],n);assert.equal(r[0]+r[1],Math.min(a+b,n));assert(r[0]<=a&&r[1]<=b&&r.every(Number.isSafeInteger));}
 });
+
+test('automatic student budget ignores old manual meal amounts and uses affordable independent assumptions',async()=>{
+ const {effectiveStudentProfile,affordableMeals}=await import('../js/student.js');
+ const old={mode:'student',breakfastSen:9999,lunchSen:8888,dinnerSen:7777,transportSen:9999,essentialSen:9999};
+ const p=effectiveStudentProfile(old);
+ assert.deepEqual([p.breakfastSen,p.lunchSen,p.dinnerSen,p.transportSen,p.essentialSen],[400,600,500,300,200]);
+ assert.equal(p.budgetMode,'auto');assert.equal(p.transportSource,'estimate');
+ assert.equal(old.lunchSen,8888);
+ assert.deepEqual(affordableMeals(p,1000),[267,400,333]);
+ assert.deepEqual(affordableMeals(p,0),[0,0,0]);
+ const route=effectiveStudentProfile(old,{distance:10,days:20,efficiency:10,fuelPriceSen:200,roundTrip:true},31);
+ assert.equal(route.transportSen,259);assert.equal(route.transportSource,'route');
+ const manual=effectiveStudentProfile({...old,budgetMode:'manual'});
+ assert.equal(manual.lunchSen,8888);assert.equal(manual.transportSen,9999);
+});

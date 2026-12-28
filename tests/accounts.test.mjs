@@ -74,3 +74,33 @@ test('if main is short of transport, Ryt remains earmarked and suggested additio
   assert.equal(p.billGap,0);assert.equal(p.mainGap,10500);assert.equal(p.foodTopUp,0);
   assert.equal(p.food,40000);assert.equal(p.savings,0);assert.equal(p.protectedSavings,50000);
 });
+
+test('auto plan uses affordability, reserves bills and fuel, and never spends old savings',async()=>{
+ const {effectiveStudentProfile}=await import('../js/student.js');
+ const profile=effectiveStudentProfile({mode:'student'});
+ const balances={bank:65000,ryt:10000,maybank_savings:60000},before={...balances};
+ const p=A.bankAllocation({plan,balances,bills:[{amountSen:45000,paid:false}],profile,automatic:true,today:'2026-12-28'});
+ assert.equal(p.days,31);assert.equal(p.targets.food,46500);
+ assert.equal(p.billReserve,45000);assert.equal(p.transport,9300);
+ assert.equal(p.savings,0);assert.ok(p.foodPerDay<1500);assert.ok(p.essential>0);
+ assert.equal(p.billReserve+p.transport+p.food+p.essential+p.buffer+p.savings,75000);
+ assert.ok(p.shortfall>0);assert.equal(p.allocation.maybank_savings,60000);assert.deepEqual(balances,before);
+ const richer=A.bankAllocation({plan,balances:{bank:150000,ryt:5000,maybank_savings:60000},bills:[{amountSen:45000,paid:false}],profile,automatic:true,today:'2026-12-28'});
+ assert.equal(richer.foodPerDay,1500);assert.equal(richer.shortfall,0);assert.ok(richer.savings>0);assert.ok(richer.buffer>0);
+});
+test('auto plan does not allocate more than combined funds, even with a negative recorded account',async()=>{
+ const {effectiveStudentProfile}=await import('../js/student.js');
+ for(const b of [-20000,-1,0,25000,100000])for(const ryt of [-10000,0,15000,70000]){
+  const p=A.bankAllocation({plan,balances:{bank:b,ryt,maybank_savings:30000},bills:[{paid:false,amountSen:10000}],profile:effectiveStudentProfile(null),automatic:true,today:'2026-12-28'});
+  assert.ok(p.billReserve+p.transport+p.food+p.essential+p.buffer+p.savings+p.reserve<=Math.max(0,b+ryt));
+  assert.ok(p.allocation.maybank_savings>=30000);
+  assert.ok(p.shortfall===0||p.savings===0);
+ }
+});
+test('suggest only Ryt excess above meal target to cover remaining mandatory costs, never auto transfer',async()=>{
+ const {effectiveStudentProfile}=await import('../js/student.js');
+ const p=A.bankAllocation({plan,balances:{bank:50000,ryt:60000,maybank_savings:70000},bills:[{amountSen:45000,paid:false}],profile:effectiveStudentProfile(null),automatic:true,today:'2026-12-28'});
+ assert.equal(p.rebalanceToMain,10500);
+ assert.equal(p.allocation.bank,50000);assert.equal(p.allocation.ryt,60000);assert.equal(p.allocation.maybank_savings,70000);
+ assert.ok(p.shortfall>0);
+});

@@ -1392,3 +1392,55 @@ input,select,textarea{max-width:100%;min-width:0}
 .app-nav a[aria-current=page] .nav-glyph{background:color-mix(in srgb,var(--tab-tone,var(--accent-text)) 17%,var(--surface-2));color:var(--tab-tone,var(--accent-text))}
 .app-nav a[aria-current=page] .nav-glyph svg{stroke:currentColor}
 @media(max-width:719px){.app-nav .nav-label{font-size:.68rem;line-height:1.2;padding:0 1px}.app-nav a[data-tab="transaksi"] .nav-glyph{min-width:43px}}
+
+/* RC19 • motion with a clear, persistent status. Animation never changes the figures. */
+.money-alert{--signal:#13765c;--signal-soft:#e8f7ef;--signal-line:#b5decf;position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:11px;padding:16px;border-radius:17px;border:1px solid var(--signal-line);background:linear-gradient(125deg,var(--signal-soft),var(--surface));color:var(--signal);min-width:0;isolation:isolate}
+.money-alert[hidden]{display:none!important}
+.money-alert[data-severity=short],.money-alert[data-severity=empty]{--signal:#a92543;--signal-soft:#fff0f2;--signal-line:#f1b4c2}
+.money-alert[data-severity=tight]{--signal:#8b4d02;--signal-soft:#fff3dc;--signal-line:#f0ce91}
+.money-alert[data-severity=none]{--signal:var(--muted);--signal-soft:var(--surface-2);--signal-line:var(--line)}
+:root[data-theme=dark] .money-alert{--signal:#91efc9;--signal-soft:#133c36;--signal-line:#286b58}
+:root[data-theme=dark] .money-alert[data-severity=short],:root[data-theme=dark] .money-alert[data-severity=empty]{--signal:#ffb4c2;--signal-soft:#4b2333;--signal-line:#8c4056}
+:root[data-theme=dark] .money-alert[data-severity=tight]{--signal:#ffdc92;--signal-soft:#473414;--signal-line:#82602c}
+:root[data-theme=dark] .money-alert[data-severity=none]{--signal:var(--muted);--signal-soft:var(--surface-2);--signal-line:var(--line)}
+.money-alert-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--signal-soft);border:1px solid var(--signal-line);position:relative}
+.money-alert-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.money-alert[data-severity=positive] .money-alert-icon svg,.money-alert[data-severity=none] .money-alert-icon svg{display:none}
+.money-alert[data-severity=positive] .money-alert-icon:after{content:"✓";font-weight:850;font-size:1.5rem}
+.money-alert[data-severity=none] .money-alert-icon:after{content:"i";font-weight:850;font-size:1.35rem}
+.money-alert-copy{min-width:0;display:grid;gap:4px}
+.money-alert-copy small{font-size:.69rem;letter-spacing:.075em;font-weight:750;line-height:1.3;color:var(--signal)}
+.money-alert-copy strong{font-size:clamp(1.08rem,4.8vw,1.5rem);line-height:1.16;letter-spacing:-.012em;font-weight:850;overflow-wrap:anywhere}
+.money-alert-copy b{font-size:clamp(1.5rem,6.3vw,2.2rem);line-height:1.15;letter-spacing:-.035em;font-weight:850;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.money-alert-copy p{color:var(--text);font-size:.82rem;line-height:1.45;margin:0}
+.actual-alert{margin-block:7px 14px}
+.actual-alert button{grid-column:2;justify-self:start;color:var(--signal);border-color:var(--signal-line)}
+.forecast-alert{margin:9px 0 13px;padding:12px;grid-template-columns:32px minmax(0,1fr);gap:9px}
+.forecast-alert .money-alert-icon{width:32px;height:32px;border-radius:10px}
+.forecast-alert .money-alert-icon svg{width:19px;height:19px}
+.forecast-alert .money-alert-copy strong{font-size:clamp(1rem,4vw,1.25rem)}
+.forecast-alert .money-alert-copy b{font-size:clamp(1.35rem,5.4vw,1.85rem)}
+.money-health[data-state=short] .mh-state,.money-health[data-state=empty] .mh-state{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--surface));border-color:color-mix(in srgb,var(--danger) 27%,var(--line))}
+.money-health[data-state=short] .mh-ring-use,.money-health[data-state=empty] .mh-ring-use{stroke:#ec6684}
+.money-health[data-state=short] .mh-values #mh-left,.money-health[data-state=empty] .mh-values #mh-left{color:var(--danger)}
+.money-health[data-state=tight] .mh-state{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--surface))}
+.money-health[data-state=tight] .mh-ring-use{stroke:#e9ad4d}
+.money-health[data-state=short] .mh-path,.money-health[data-state=empty] .mh-path{stroke:#ec6684}
+.money-health[data-state=short] .mh-end,.money-health[data-state=empty] .mh-end{fill:#ec6684}
+/* Smooth sheen travels along filled sections only; non-flashing, finite and reduced-motion aware. */
+:is(.mh-breakbar,.bank-bar,.bud-bar,.month-track,.sv-track,.coach-bar)>i{position:relative;overflow:hidden}
+:is(.mh-breakbar,.bank-bar,.bud-bar,.month-track,.sv-track,.coach-bar)>i:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 12%,#ffffff88 48%,transparent 75%);transform:translateX(-120%);animation:rb-magic-sweep 1.65s ease-in-out 3}
+.bud-bar>i,.mh-breakbar>i{transform-origin:left;animation:rb-bar-grow .7s cubic-bezier(.18,.8,.3,1) both}
+.money-alert:is([data-severity=short],[data-severity=empty],[data-severity=tight]) .money-alert-icon{animation:rb-warning-pulse 1.5s ease-in-out 3}
+.bank-gap-alert{border-inline-start:3px solid #e6a03a;font-weight:700;animation:rb-alert-enter .55s ease-out both}
+.bud-row.st-over,.bud-row.st-warn{border-inline-start:3px solid var(--warn);padding-inline-start:10px}
+.bud-row.st-over{border-inline-start-color:var(--danger)}
+.bud-row.st-over .bud-bot span:first-child{font-size:.92rem;font-weight:850}
+.bud-row.st-warn .bud-bot span:first-child{font-weight:800}
+@keyframes rb-magic-sweep{0%{transform:translateX(-125%)}80%,100%{transform:translateX(125%)}}
+@keyframes rb-bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rb-warning-pulse{0%,100%{box-shadow:0 0 0 0 transparent;transform:scale(1)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--signal) 16%,transparent);transform:scale(1.07)}}
+@keyframes rb-alert-enter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:350px){.money-alert{padding:10px;grid-template-columns:30px minmax(0,1fr);gap:8px}.money-alert-icon{width:30px;height:30px}.money-alert-icon svg{width:19px;height:19px}.money-alert-copy strong{font-size:1rem}.money-alert-copy b{font-size:1.4rem}}
+@media(min-width:720px){.actual-alert{grid-template-columns:42px minmax(0,1fr) auto;align-items:center}.actual-alert button{grid-column:3}}
+@media(prefers-reduced-motion:reduce){.money-alert-icon,.bank-gap-alert,:is(.mh-breakbar,.bank-bar,.bud-bar,.month-track,.sv-track,.coach-bar)>i:after,.bud-bar>i,.mh-breakbar>i{animation:none!important;transition:none!important}.mh-ring-use{transition:none!important}}

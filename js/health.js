@@ -12,3 +12,21 @@ export function projectHealth(plan){
  const points=Array.from({length:plan.days+1},(_,i)=>available-bills-Math.round((food+transport+essential)*i/plan.days));
  return {available,spending,remaining,outPct,remainingPct,bills,food,transport,essential,protectedSavings:clean(plan.protectedSavings),days:plan.days,estimated:!!plan.estimated,points};
 }
+
+// UI severity reflects projected costs, never actual spending.
+export function healthSeverity(h){
+ if(!h)return 'none';
+ if(h.remaining<0)return 'short';
+ if(h.available<=0)return 'none';
+ if(h.remaining===0)return 'empty';
+ if(h.remainingPct<20)return 'tight';
+ return 'positive';
+}
+// Actual spend warning uses recorded expenses against an explicitly set limit.
+export function actualBudgetAlert(status){
+ if(!status)return null;
+ const rows=[status.overall,...status.cats].filter(r=>r.limitSen>0);
+ return rows.find(r=>r.key==='*'&&r.state==='over')||
+ rows.filter(r=>r.state==='over').sort((a,b)=>b.pct-a.pct)[0]||
+ rows.filter(r=>r.state==='warn').sort((a,b)=>b.pct-a.pct)[0]||null;
+}

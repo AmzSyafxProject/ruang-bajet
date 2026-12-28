@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc18';
-import * as sync from './js/sync.js?v=5.0.0-rc18';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc18';
-import * as F from './js/finance.js?v=5.0.0-rc18';
-import * as P from './js/plans.js?v=5.0.0-rc18';
-import * as R from './js/reports.js?v=5.0.0-rc18';
-import * as C from './js/coach.js?v=5.0.0-rc18';
-import * as S from './js/student.js?v=5.0.0-rc18';
-import * as A from './js/accounts.js?v=5.0.0-rc18';
-import * as CAP from './js/capture.js?v=5.0.0-rc18';
-import {projectHealth} from './js/health.js?v=5.0.0-rc18';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc18';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc18';
+import * as store from './js/store.js?v=5.0.0-rc19';
+import * as sync from './js/sync.js?v=5.0.0-rc19';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc19';
+import * as F from './js/finance.js?v=5.0.0-rc19';
+import * as P from './js/plans.js?v=5.0.0-rc19';
+import * as R from './js/reports.js?v=5.0.0-rc19';
+import * as C from './js/coach.js?v=5.0.0-rc19';
+import * as S from './js/student.js?v=5.0.0-rc19';
+import * as A from './js/accounts.js?v=5.0.0-rc19';
+import * as CAP from './js/capture.js?v=5.0.0-rc19';
+import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc19';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc19';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc19';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -1049,8 +1049,14 @@ function renderMoneyHealth(v){
   $('mh-ring').style.strokeDasharray=(h.outPct===null?0:Math.max(0,Math.min(100,h.outPct)))+' 100';
   $('mh-out').textContent=amount(h.spending);$('mh-left').textContent=amount(h.remaining);
   $('mh-savings').textContent=t('moneyHealth.protected',{amt:fmt(h.protectedSavings)});
-  $('mh-state').textContent=t(h.remaining<0?'moneyHealth.short':h.available<=0?'moneyHealth.noCash':'moneyHealth.positive');
-  el.dataset.state=h.remaining<0?'short':'positive';
+  const severity=healthSeverity(h);
+  el.dataset.state=severity;
+  const label=severity==='short'?'shortBig':severity==='empty'?'emptyBig':severity==='tight'?'tightBig':severity==='none'?'noCashBig':'positiveBig';
+  $('mh-state').textContent=t('moneyHealth.'+({short:'short',empty:'emptyPill',tight:'tightPill',none:'noCash',positive:'positive'})[severity]);
+  $('mh-alert').dataset.severity=severity;
+  $('mh-alert-title').textContent=t('moneyHealth.'+label);
+  $('mh-alert-amount').textContent=severity==='none'?'—':amount(Math.abs(h.remaining));
+  $('mh-alert-note').textContent=t('moneyHealth.'+(severity==='short'?'shortAction':severity==='empty'?'emptyAction':severity==='tight'?'tightAction':severity==='none'?'noCashNote':'positiveAction'));
   $('mh-summary').textContent=h.remaining<0?t('moneyHealth.gap',{amt:amount(-h.remaining)}):h.available<=0?t('moneyHealth.noCashNote'):t('moneyHealth.remaining',{amt:amount(h.remaining),n:h.days});
   const categories=[['bills',h.bills,'#e9b54a'],['food',h.food,'#a88cf5'],['transport',h.transport,'#70a7ed'],['essential',h.essential,'#dd91b1']];
   const denom=Math.max(h.spending,h.available,1);
@@ -1210,6 +1216,16 @@ function renderDash(list) {
   $('dash-empty').hidden = mt.count > 0 || list.length > 0 || plan > 0 || !!bp || store.getSetting('openingSen') !== 0;
   // bajet ringkas
   const st = F.budgetStatus(store.getSetting('budgets'), F.categoryTotals(all, ym, today), mt.expenseSen);
+  const alert=actualBudgetAlert(st),alertEl=$('actual-budget-alert');
+  alertEl.hidden=!alert;
+  if(alert){
+    const over=alert.state==='over',label=alert.key==='*'?t('bud.overall'):catName('expense',alert.key);
+    alertEl.dataset.severity=over?'short':'tight';
+    $('actual-alert-period').textContent=t('moneyHealth.actualLabel',{month:ymLabel(ym)});
+    $('actual-alert-title').textContent=t(over?'moneyHealth.overBig':'moneyHealth.nearBig');
+    $('actual-alert-amount').textContent=fmt(Math.abs(alert.remainSen));
+    $('actual-alert-note').textContent=t(over?'moneyHealth.overNote':'moneyHealth.nearNote',{cat:label,pct:Math.round(alert.pct*100),amt:fmt(alert.spentSen)});
+  }
   const rows = [st.overall, ...st.cats.sort((x, y) => y.pct - x.pct).slice(0, 3)].filter(r => r.limitSen > 0);
   $('dash-budget-body').innerHTML = rows.length ? rows.map(r => budRow(r)).join('') : `<p class="muted">${esc(t('dash.budgetEmpty'))}</p>`;
   // aliran mingguan

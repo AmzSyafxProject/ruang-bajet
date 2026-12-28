@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc15" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc16" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -72,7 +72,7 @@
           <h2 class="hero-title" data-i18n="month.heading">Ringkasan bulanan</h2>
         </div>
 
-        <div id="home-bank-slot"><article class="panel bank-panel" id="bank-panel">
+        <button class="secondary-btn smart-home" id="smart-home" type="button" data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button><div id="home-bank-slot"><article class="panel bank-panel" id="bank-panel">
           <header class="bank-title"><div><p class="priority-kicker" data-i18n="bank.kicker">PELAN TIGA AKAUN</p><h2 data-i18n="bank.title">Akaun saya</h2><p class="fine" id="bank-period" data-i18n="bank.notLinked">Baki direkod sendiri</p></div><button type="button" class="student-edit" id="bank-edit" data-i18n="bank.setup">Mula dengan baki sebenar</button></header>
           <div class="bank-total"><div><span data-i18n="bank.spendable">Baki tanpa simpanan</span><strong id="bank-spendable">—</strong></div><div><small data-i18n="bank.totalActual">Jumlah baki sebenar</small><b id="bank-total">—</b><div id="bank-allowance-block" hidden><small data-i18n="bank.allowance">Elaun asal</small><b id="bank-allowance">—</b></div></div></div>
           <div class="bank-quick">
@@ -281,6 +281,14 @@
 
       <!-- ═══ TRANSAKSI ═══ -->
       <section class="view view-narrow" id="view-transaksi" data-tab="transaksi" hidden>
+        <article class="panel smart-panel" id="smart-panel">
+          <div class="panel-head"><div><p class="priority-kicker">SMART SYNC</p><h2 data-i18n="smart.title">Transaksi masuk</h2><p class="fine" data-i18n="smart.note">Semak dahulu. Baki tidak berubah sehingga direkod.</p></div><span id="smart-count" class="smart-count">—</span></div>
+          <div class="smart-tools"><button class="secondary-btn" type="button" id="smart-refresh" data-i18n="smart.refresh">Semak masuk</button><button class="secondary-btn" type="button" id="smart-pair" data-i18n="smart.pair">Sambung iPhone</button><button class="secondary-btn" type="button" id="smart-receipt" data-i18n="smart.receipt">Isi daripada resit</button></div>
+          <p id="smart-status" class="fine" role="status" data-i18n="smart.off">Belum diaktifkan.</p>
+          <div id="smart-items"></div>
+          <details class="smart-devices"><summary data-i18n="smart.devices">Kunci peranti</summary><div id="smart-device-list"></div><p class="fine" data-i18n="smart.tokenNote">Kunci hanya untuk menghantar. Jangan kongsi atau hantar OTP, PIN atau nombor kad.</p></details>
+          <details class="smart-devices"><summary data-i18n="smart.instructions">Panduan Shortcuts</summary><p class="fine" data-i18n="smart.walletGuide"></p><p class="fine" data-i18n="smart.notifGuide"></p><p class="fine" data-i18n="smart.reviewGuide"></p></details>
+        </article>
         <article class="panel">
           <div class="month-nav"><button class="icon-btn" id="tx-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="tx-month" aria-live="polite"></span><button class="icon-btn" id="tx-next" type="button" aria-label="›">›</button></div>
           <div class="tx-sum"><div><span class="label" data-i18n="tx.income">Pendapatan</span><strong id="tx-s-in">—</strong></div><div><span class="label" data-i18n="tx.expense">Perbelanjaan</span><strong id="tx-s-out">—</strong></div><div><span class="label" data-i18n="tx.net">Bersih</span><strong id="tx-s-net">—</strong></div></div>
@@ -548,6 +556,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc15"></script>
+  <script type="module" src="app.js?v=5.0.0-rc16"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // Sync awan PILIHAN (Firebase Realtime Database). Aplikasi berfungsi penuh tanpanya.
 // Firebase dimuat secara dinamik: jika CDN gagal/luar talian, data tempatan tetap berjalan.
-import * as store from './store.js?v=5.0.0-rc15';
-import { withTimeout, now } from './utils.js?v=5.0.0-rc15';
+import * as store from './store.js?v=5.0.0-rc16';
+import { withTimeout, now } from './utils.js?v=5.0.0-rc16';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
 const config = {
@@ -46,6 +46,15 @@ function attach(user) {
   status.uid = user.uid; status.email = user.email || null; status.lastPullAt = 0;
   userRef = fb.ref(database, `users/${user.uid}`);
   listeners.forEach(fn => fn('status'));
+}
+
+// Never expose an anonymous identity or a refresh token to Smart Sync.
+export async function captureIdentity(expectedUid){
+  const user=authInst?.currentUser;
+  if(!user||user.isAnonymous||!user.email||user.uid!==expectedUid||status.uid!==expectedUid)throw Error('Smart Sync sign in');
+  const idToken=await user.getIdToken();
+  if(authInst?.currentUser?.uid!==expectedUid||status.uid!==expectedUid)throw Error('Smart Sync account changed');
+  return idToken;
 }
 
 // Akaun e-mel: SATU identiti dikongsi semua peranti. Daftar = naik taraf akaun tanpa nama sedia ada (uid & data kekal).

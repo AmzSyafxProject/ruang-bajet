@@ -1,5 +1,5 @@
 // Perancangan (Fasa 2): matlamat simpanan, hutang, langganan, kalendar. Fungsi tulen, integer sen.
-import { SAFE_ID, isDateStr, monthKey, daysInMonth, shiftMonth, pad2 } from './finance.js?v=5.0.0-rc14';
+import { SAFE_ID, isDateStr, monthKey, daysInMonth, shiftMonth, pad2 } from './finance.js?v=5.0.0-rc15';
 
 export const CYCLES = ['monthly', 'yearly'];
 export const emptyPlans = () => ({ goals: [], debts: [], subs: [] });

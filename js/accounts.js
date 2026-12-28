@@ -1,8 +1,9 @@
 // Balances are recorded, not read from a bank. The baseline excludes old cash
 // movements without deleting bills, transaction history or debt plans.
-import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc14';
-import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc14';
-export const BANKS=['bank','maybank_savings','ryt'];
+import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc15';
+import {normalizeStudentProfile} from './student.js?v=5.0.0-rc15';
+export const BANKS=['bank','maybank_savings','ryt']; // stable storage and RB1 code order
+export const BANK_PRIORITY=['bank','ryt','maybank_savings']; // UI and planning order
 const validSen=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
 export function normalizeBankPlan(p){
   if(!p||typeof p!=='object'||typeof p.cutoff!=='string'||!Number.isFinite(Date.parse(p.cutoff))||!/^\d{4}-(0[1-9]|1[0-2])$/.test(p.month||'')||!validSen(p.allowanceSen))return null;
@@ -33,10 +34,11 @@ export function bankAllocation({plan,balances,bills,previousBills=[],profile,tod
   const targets={food:(p.breakfastSen+p.lunchSen+p.dinnerSen)*days,transport:p.transportSen*days,essential:p.essentialSen*days};
   const extra=Number.isSafeInteger(extraSen)&&extraSen>0?extraSen:0;
   // Existing savings are never a funding source. Ryt remains earmarked for meals.
-  // Reserve bills in Main first, then split the remaining cash across living costs.
+  // Keep the full bill and transport reserve in Main before proposing a food transfer.
   const billReserve=Math.min(main,commitments),billGap=commitments-billReserve;
   const existingFood=Math.min(ryt,targets.food);
-  const [foodTopUp,transport]=distribute([targets.food-existingFood,targets.transport],main-billReserve);
+  const transport=Math.min(targets.transport,main-billReserve);
+  const foodTopUp=Math.min(targets.food-existingFood,main-billReserve-transport);
   const food=existingFood+foodTopUp;
   const essential=Math.min(targets.essential,Math.max(0,main-billReserve-foodTopUp-transport));
   const left=Math.max(0,main-billReserve-foodTopUp-transport-essential);
@@ -45,8 +47,11 @@ export function bankAllocation({plan,balances,bills,previousBills=[],profile,tod
   const savings=billGap===0&&food===targets.food&&transport===targets.transport&&essential===targets.essential&&reserve===extra
     ?Math.min(room,Number.isSafeInteger(savingTargetSen)&&savingTargetSen>0?savingTargetSen:Math.floor(room/2)):0;
   const allocation={bank:(balances.bank||0)-foodTopUp-savings,maybank_savings:(balances.maybank_savings||0)+savings,ryt:(balances.ryt||0)+foodTopUp};
-  const shortfall=billGap+targets.food-food+targets.transport-transport+targets.essential-essential+extra-reserve;
-  return {ym,days,total,available,protectedSavings,allocation,commitments,billReserve,billGap,targets,food,foodTopUp,transport,essential,reserve,savings,buffer:room-savings,shortfall,estimated,foodPerDay:Math.floor(food/days),previousDue:outstandingCommitments(previousBills)};
+  const mainRequired=commitments+targets.transport;
+  const mainGap=Math.max(0,mainRequired-main);
+  const foodGap=Math.max(0,targets.food-food);
+  const shortfall=billGap+foodGap+targets.transport-transport+targets.essential-essential+extra-reserve;
+  return {ym,days,total,available,protectedSavings,allocation,commitments,billReserve,billGap,mainRequired,mainGap,foodGap,targets,food,foodTopUp,transport,essential,reserve,savings,buffer:room-savings,shortfall,estimated,foodPerDay:Math.floor(food/days),previousDue:outstandingCommitments(previousBills)};
 }
 
 

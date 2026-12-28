@@ -1,15 +1,15 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc14';
-import * as sync from './js/sync.js?v=5.0.0-rc14';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc14';
-import * as F from './js/finance.js?v=5.0.0-rc14';
-import * as P from './js/plans.js?v=5.0.0-rc14';
-import * as R from './js/reports.js?v=5.0.0-rc14';
-import * as C from './js/coach.js?v=5.0.0-rc14';
-import * as S from './js/student.js?v=5.0.0-rc14';
-import * as A from './js/accounts.js?v=5.0.0-rc14';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc14';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc14';
+import * as store from './js/store.js?v=5.0.0-rc15';
+import * as sync from './js/sync.js?v=5.0.0-rc15';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc15';
+import * as F from './js/finance.js?v=5.0.0-rc15';
+import * as P from './js/plans.js?v=5.0.0-rc15';
+import * as R from './js/reports.js?v=5.0.0-rc15';
+import * as C from './js/coach.js?v=5.0.0-rc15';
+import * as S from './js/student.js?v=5.0.0-rc15';
+import * as A from './js/accounts.js?v=5.0.0-rc15';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc15';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc15';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -1025,6 +1025,7 @@ $('coach-ai-btn').onclick=async()=>{
 const bankPlan=()=>A.normalizeBankPlan(store.getSetting('bankPlan'));
 const bankTitles={bank:'main',maybank_savings:'saving',ryt:'food'};
 const bankPurpose={bank:'mainPurpose',maybank_savings:'savingPurpose',ryt:'foodPurpose'};
+const bankPriority={bank:['priorityMain','main'],ryt:['priorityFood','food'],maybank_savings:['prioritySaving','saving']};
 function accountPlan(today=F.dateStr()){
   const plan=bankPlan();if(!plan)return null;
   const current=F.monthKey(today),ym=plan.month<current?current:plan.month;
@@ -1042,11 +1043,12 @@ function renderBank(){
   $('bank-allowance').textContent=v?fmt(v.plan.allowanceSen):'—';
   $('bank-spendable').textContent=v?fmt(v.available):'—';
   $('bank-intro').hidden=!!v;$('bank-details').hidden=!v;$('bank-bar').hidden=!v;$('bank-transfer').hidden=!v;
-  $('bank-grid').innerHTML=A.BANKS.map((k,i)=>{
+  $('bank-grid').innerHTML=A.BANK_PRIORITY.map((k,i)=>{
     const logo=k==='ryt'?'<div class="bank-mark ryt"><img src="assets/ryt-bank.png" alt="Ryt Bank"></div>':'<div class="bank-mark maybank"><img src="assets/maybank.png" alt="Maybank"></div>';
     const actual=v?fmt(b[k]):'—';
     const subtitle=t('bank.'+bankPurpose[k])+(k==='maybank_savings'?' · '+t('bank.protected'):'');
-    return '<div class="bank-account" data-bank="'+k+'" style="--i:'+i+'"><div class="bank-account-top">'+logo+'<div><b>'+esc(t('bank.'+bankTitles[k]))+'</b><small>'+esc(subtitle)+'</small></div></div><div class="bank-account-numbers"><div><span>'+esc(t('bank.actualMain'))+'</span><strong>'+esc(actual)+'</strong></div></div></div>';
+    const [rank,rankClass]=bankPriority[k],badge='<span class="bank-priority-tag rank-'+rankClass+'"><b>'+String(i+1).padStart(2,'0')+'</b> '+esc(t('bank.'+rank))+'</span>';
+    return '<div class="bank-account" data-bank="'+k+'" style="--i:'+i+'">'+badge+'<div class="bank-account-top">'+logo+'<div><b>'+esc(t('bank.'+bankTitles[k]))+'</b><small>'+esc(subtitle)+'</small></div></div><div class="bank-account-numbers"><div><span>'+esc(t('bank.actualMain'))+'</span><strong>'+esc(actual)+'</strong></div></div></div>';
   }).join('');
   $('profile-name').textContent=getName();
   $('profile-initials').textContent=getName().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join('')||'RB';
@@ -1054,12 +1056,14 @@ function renderBank(){
   $('profile-location').textContent=t('student.mode.'+profile.mode)+(profile.area?' · '+profile.area:'');
   const rows=(v?A.activeLedger(ledger(),v.plan):ledger()).slice(0,5);
   $('bank-activity').innerHTML=rows.length?rows.map(x=>'<div class="account-activity-row"><span class="tx-badge k-'+x.kind+'">'+KIND_ICON[x.kind]+'</span><div><b>'+esc(x.note||catName(x.kind,x.category)||t('kind.'+x.kind))+'</b><small>'+esc(tr('pm.'+x.method,x.method)+(x.kind==='transfer'?' → '+tr('pm.'+x.to,x.to):''))+'</small></div><strong>'+esc(signed(x)+fmt(x.amountSen))+'</strong></div>').join(''):'<p class="muted">'+esc(t('tx.empty'))+'</p>';
-  $('bank-gap-alert').hidden=!v||!v.billGap;
+  $('bank-gap-alert').hidden=!v||!v.mainGap;
   if(!v)return;
   const prefix=v.estimated?'≈ ':'';
-  $('bank-gap-alert').textContent=t('bank.billGapNotice',{amt:prefix+fmt(v.billGap)});
-  for(const [id,amt] of [['commit',v.commitments],['transport',v.transport],['other',v.essential],['buffer',v.buffer],['save-add',v.savings],['food-add',v.foodTopUp],['bill-gap',v.billGap],['food-budget',v.food]])$('bank-'+id).textContent=prefix+fmt(amt);
-  for(const [cls,k] of [['main','bank'],['saving','maybank_savings'],['food','ryt']])document.querySelector('.bank-seg-'+cls).style.width=(v.total>0?Math.max(0,b[k])/v.total*100:0)+'%';
+  $('bank-gap-alert').textContent=t('bank.mainGapNotice',{amt:prefix+fmt(v.mainGap)});
+  $('bank-bill-gap-row').hidden=!v.billGap;
+  for(const [id,amt] of [['commit',v.commitments],['transport',v.targets.transport],['other',v.essential],['buffer',v.buffer],['save-add',v.savings],['food-add',v.foodTopUp],['bill-gap',v.billGap],['food-budget',v.food],['main-required',v.mainRequired],['main-gap',v.mainGap],['food-day',v.foodPerDay],['food-gap',v.foodGap],['reserve',v.reserve]])$('bank-'+id).textContent=prefix+fmt(amt);
+  const positiveTotal=A.BANKS.reduce((n,k)=>n+Math.max(0,b[k]),0);
+  for(const [cls,k] of [['main','bank'],['food','ryt'],['saving','maybank_savings']])document.querySelector('.bank-seg-'+cls).style.width=(positiveTotal>0?Math.max(0,b[k])/positiveTotal*100:0)+'%';
   $('bank-advice').dataset.state=v.shortfall?'short':'covered';
   $('bank-advice-title').textContent=v.shortfall?t('bank.short',{amt:prefix+fmt(v.shortfall)}):t('bank.covered');
   $('bank-advice-note').textContent=t(v.shortfall?'bank.shortNote':'bank.coveredNote');
@@ -1102,7 +1106,7 @@ $('bank-edit').onclick=async()=>{
   const field=(id,label,value)=>'<label>'+esc(label)+'<input type="text" inputmode="decimal" autocomplete="off" id="'+id+'" value="'+esc(value)+'"></label>';
   const codeUI='<details class="bank-prefill"><summary>'+esc(t('bank.prefill'))+'</summary><label>'+esc(t('bank.prefillLabel'))+'<input id="bank-prefill-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="150"></label><button type="button" id="bank-use-code" class="secondary-btn">'+esc(t('bank.prefillApply'))+'</button><p class="fine">'+esc(t('bank.prefillHint'))+'</p></details><p id="bank-prefill-status" class="fine bank-prefill-status" role="status" hidden></p>';
   let fields;
-  const pending=ask({title:t('bank.start'),eyebrow:t('bank.title'),body:'<label>'+esc(t('bank.month'))+'<select id="bank-month">'+options+'</select></label>'+field('bank-allowance-input',t('bank.allowanceField'),v?.plan.allowanceSen?String(v.plan.allowanceSen/100):'')+'<p class="fine">'+esc(t('bank.balanceField'))+'</p>'+A.BANKS.map(k=>field('bank-in-'+k,t('bank.'+bankTitles[k]),v?String(Math.max(0,v.balances[k])/100):k==='bank'?'':'0')).join('')+codeUI+'<p class="fine">'+esc(t('bank.syncCheck'))+' '+esc(t('bank.resetNote'))+'</p><p class="form-error" id="bank-error" role="alert" hidden></p>',actions:[{label:t('common.cancel'),value:false},{label:t('bank.confirm'),value:true,kind:'add-btn'}],validate(yes){
+  const pending=ask({title:t('bank.start'),eyebrow:t('bank.title'),body:'<label>'+esc(t('bank.month'))+'<select id="bank-month">'+options+'</select></label>'+field('bank-allowance-input',t('bank.allowanceField'),v?.plan.allowanceSen?String(v.plan.allowanceSen/100):'')+'<p class="fine">'+esc(t('bank.balanceField'))+'</p>'+A.BANK_PRIORITY.map(k=>field('bank-in-'+k,t('bank.'+bankTitles[k]),v?String(Math.max(0,v.balances[k])/100):k==='bank'?'':'0')).join('')+codeUI+'<p class="fine">'+esc(t('bank.syncCheck'))+' '+esc(t('bank.resetNote'))+'</p><p class="form-error" id="bank-error" role="alert" hidden></p>',actions:[{label:t('common.cancel'),value:false},{label:t('bank.confirm'),value:true,kind:'add-btn'}],validate(yes){
     if(!yes)return true;
     const opening=Object.fromEntries(A.BANKS.map(k=>[k,F.parseBillAmount($('bank-in-'+k).value)]));
     const allowanceSen=F.parseBillAmount($('bank-allowance-input').value||'0'),m=$('bank-month').value;
@@ -1255,7 +1259,8 @@ $('tx-list').onclick = e => {
 // ---- Transaksi: borang ----
 const txKinds = $('tx-kinds');
 txKinds.innerHTML = F.KINDS.map(k => `<button type="button" role="radio" data-k="${k}" aria-checked="false">${esc(t(`kind.${k}`))}</button>`).join('');
-const methodOpts = () => F.METHODS.map(m => `<option value="${m}">${esc(tr(`pm.${m}`, m))}</option>`).join('');
+const orderedMethods = () => bankPlan()?[...A.BANK_PRIORITY,...F.METHODS.filter(m=>!A.BANK_PRIORITY.includes(m))]:F.METHODS;
+const methodOpts = () => orderedMethods().map(m => `<option value="${m}">${esc(tr(`pm.${m}`, m))}</option>`).join('');
 function catOptions(kind, current) {
   const base = kind === 'income' ? F.INCOME_SOURCES : F.EXPENSE_CATS;
   const customs = [...new Set(ledger().filter(x => (x.kind === 'income') === (kind === 'income') && x.category && !base.includes(x.category) && ['income', 'expense', 'refund'].includes(x.kind)).map(x => x.category))];
@@ -1413,7 +1418,7 @@ $('pl-form').onsubmit = async e => {
 };
 const need = (name, amt) => (!name.trim() ? t('plan.errName') : !(amt > 0) ? t('plan.errAmount') : '');
 const okDate = d => d === '' || F.isDateStr(d);
-const methodOptions = () => F.METHODS.map(m => [m, tr(`pm.${m}`, m)]);
+const methodOptions = () => orderedMethods().map(m => [m, tr(`pm.${m}`, m)]);
 
 const PL = {
   'g-new': () => openPlanForm(t('plan.addGoal'), [{ id: 'n', label: t('plan.name') }, { id: 'a', label: t('plan.target') + ' (RM)', type: 'number' }, { id: 'd', label: t('plan.targetDate'), type: 'date' }], async v => {

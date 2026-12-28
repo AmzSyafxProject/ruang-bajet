@@ -992,11 +992,20 @@
   "spendable": "Balance excluding savings",
   "protected": "Protected",
   "showPlan": "View optional budget plan",
-  "protectedNote": "Existing savings are excluded from the plan. Suggestions never change your balances.",
+  "protectedNote": "Set aside bills and fuel first, then food. Existing savings are protected. Suggestions do not change actual balances.",
   "savingsAdd": "Additional savings",
   "foodTopUp": "Additional funds for Ryt",
   "billGap": "Bill shortfall in Maybank Main",
   "foodBudget": "Available food budget",
-  "billGapNotice": "Maybank Main is short by {amt} for unpaid bills. Check your balance before paying."
+  "billGapNotice": "Maybank Main is short by {amt} for unpaid bills. Check your balance before paying.",
+  "priorityMain": "Priority · Bills and fuel",
+  "priorityFood": "Daily · Food and drinks",
+  "prioritySaving": "Savings · After essentials",
+  "transportTarget": "Fuel / transport target",
+  "mainRequired": "Maybank Main target balance",
+  "mainGap": "Bills and fuel shortfall",
+  "mainGapNotice": "Maybank Main is short by {amt} for bills and fuel. Review before making transfers.",
+  "foodGap": "Food budget shortfall",
+  "extraReserve": "Reserved funds"
  }
 }

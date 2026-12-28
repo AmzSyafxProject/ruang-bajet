@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc14" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc15" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -76,16 +76,22 @@
           <header class="bank-title"><div><p class="priority-kicker" data-i18n="bank.kicker">PELAN TIGA AKAUN</p><h2 data-i18n="bank.title">Akaun saya</h2><p class="fine" id="bank-period" data-i18n="bank.notLinked">Baki direkod sendiri</p></div><button type="button" class="student-edit" id="bank-edit" data-i18n="bank.setup">Mula dengan baki sebenar</button></header>
           <div class="bank-total"><div><span data-i18n="bank.spendable">Baki tanpa simpanan</span><strong id="bank-spendable">—</strong></div><div><small data-i18n="bank.totalActual">Jumlah baki sebenar</small><b id="bank-total">—</b><div id="bank-allowance-block" hidden><small data-i18n="bank.allowance">Elaun asal</small><b id="bank-allowance">—</b></div></div></div>
           <div class="bank-quick">
+            <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
             <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
             <button type="button" id="quick-income"><i><svg viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6v-9"/></svg></i><span data-i18n="bank.quickIncome">Masuk</span></button>
             <button type="button" id="quick-transfer"><i><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></i><span data-i18n="bank.quickTransfer">Pindahan</span></button>
-            <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
           </div>
           <p id="bank-intro" class="fine" data-i18n="bank.intro"></p>
-          <div class="bank-bar" id="bank-bar" hidden aria-hidden="true"><i class="bank-seg-main"></i><i class="bank-seg-saving"></i><i class="bank-seg-food"></i></div>
-          <div class="bank-grid" id="bank-grid"></div><p class="bank-gap-alert" id="bank-gap-alert" role="status" hidden></p>
-          <details id="bank-details" hidden class="bank-plan-details"><summary data-i18n="bank.showPlan">Lihat cadangan bajet (pilihan)</summary><p class="fine" data-i18n="bank.protectedNote"></p><div class="bank-breakdown"><div><span data-i18n="bank.savingsAdd">Tambah simpanan</span><b id="bank-save-add">—</b></div><div><span data-i18n="bank.foodTopUp">Tambah ke Ryt Bank</span><b id="bank-food-add">—</b></div><div><span data-i18n="bank.billGap">Kekurangan bil di Maybank utama</span><b id="bank-bill-gap">—</b></div><div><span data-i18n="bank.foodBudget">Duit makan dirancang</span><b id="bank-food-budget">—</b></div></div>
-            <div class="bank-breakdown"><div><span data-i18n="bank.commit">Komitmen belum dibayar</span><b id="bank-commit">—</b></div><div><span data-i18n="bank.transport">Minyak / pengangkutan</span><b id="bank-transport">—</b></div><div><span data-i18n="bank.other">Keperluan lain</span><b id="bank-other">—</b></div><div><span data-i18n="bank.buffer">Baki penampan</span><b id="bank-buffer">—</b></div></div>
+          <div class="bank-bar" id="bank-bar" hidden aria-hidden="true"><i class="bank-seg-main"></i><i class="bank-seg-food"></i><i class="bank-seg-saving"></i></div>
+          <p class="bank-gap-alert" id="bank-gap-alert" role="status" hidden></p><div class="bank-grid" id="bank-grid"></div>
+          <details id="bank-details" hidden class="bank-plan-details"><summary data-i18n="bank.showPlan">Lihat cadangan bajet (pilihan)</summary><p class="fine" data-i18n="bank.protectedNote"></p>
+            <h3 class="bank-plan-heading"><i class="bank-rank rank-main">01</i><span data-i18n="bank.priorityMain">Wajib · Bil dan minyak</span></h3>
+            <div class="bank-breakdown"><div><span data-i18n="bank.commit">Komitmen belum dibayar</span><b id="bank-commit">—</b></div><div><span data-i18n="bank.transportTarget">Sasaran minyak / pengangkutan</span><b id="bank-transport">—</b></div><div><span data-i18n="bank.mainRequired">Sasaran baki Maybank utama</span><b id="bank-main-required">—</b></div><div><span data-i18n="bank.mainGap">Kekurangan bil dan minyak</span><b id="bank-main-gap">—</b></div></div>
+            <div id="bank-bill-gap-row" class="fine"><span data-i18n="bank.billGap">Kekurangan bil di Maybank utama</span>: <b id="bank-bill-gap">—</b></div>
+            <h3 class="bank-plan-heading"><i class="bank-rank rank-food">02</i><span data-i18n="bank.priorityFood">Harian · Makan minum</span></h3>
+            <div class="bank-breakdown"><div><span data-i18n="bank.foodBudget">Bajet makan tersedia</span><b id="bank-food-budget">—</b></div><div><span data-i18n="bank.foodDay">Cadangan sehari</span><b id="bank-food-day">—</b></div><div><span data-i18n="bank.foodTopUp">Tambahan ke Ryt Bank</span><b id="bank-food-add">—</b></div><div><span data-i18n="bank.foodGap">Kekurangan bajet makan</span><b id="bank-food-gap">—</b></div></div>
+            <h3 class="bank-plan-heading"><i class="bank-rank rank-saving">03</i><span data-i18n="bank.prioritySaving">Simpanan · Selepas keperluan</span></h3>
+            <div class="bank-breakdown"><div><span data-i18n="bank.other">Keperluan lain</span><b id="bank-other">—</b></div><div><span data-i18n="bank.extraReserve">Dana khas</span><b id="bank-reserve">—</b></div><div><span data-i18n="bank.savingsAdd">Tambahan ke simpanan</span><b id="bank-save-add">—</b></div><div><span data-i18n="bank.buffer">Baki penampan</span><b id="bank-buffer">—</b></div></div>
             <div class="bank-advice" id="bank-advice"><strong id="bank-advice-title">—</strong><p id="bank-advice-note"></p><p class="fine" id="bank-extra-note"></p></div>
             <p class="fine" data-i18n="bank.manual"></p>
           </details>
@@ -542,6 +548,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc14"></script>
+  <script type="module" src="app.js?v=5.0.0-rc15"></script>
 </body>
 </html>

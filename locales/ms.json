@@ -992,11 +992,20 @@
   "spendable": "Baki tanpa simpanan",
   "protected": "Dilindungi",
   "showPlan": "Lihat cadangan bajet (pilihan)",
-  "protectedNote": "Simpanan sedia ada tidak digunakan dalam pengiraan. Cadangan tidak mengubah baki anda.",
+  "protectedNote": "Bil dan minyak diperuntukkan dahulu, kemudian duit makan. Simpanan sedia ada dilindungi. Cadangan tidak mengubah baki sebenar.",
   "savingsAdd": "Tambahan ke simpanan",
   "foodTopUp": "Tambahan ke Ryt Bank",
   "billGap": "Kekurangan bil di Maybank utama",
   "foodBudget": "Bajet makan tersedia",
-  "billGapNotice": "Maybank utama belum cukup {amt} untuk bil tertunggak. Semak baki sebelum membayar."
+  "billGapNotice": "Maybank utama belum cukup {amt} untuk bil tertunggak. Semak baki sebelum membayar.",
+  "priorityMain": "Wajib · Bil dan minyak",
+  "priorityFood": "Harian · Makan minum",
+  "prioritySaving": "Simpanan · Selepas keperluan",
+  "transportTarget": "Sasaran minyak / pengangkutan",
+  "mainRequired": "Sasaran baki Maybank utama",
+  "mainGap": "Kekurangan bil dan minyak",
+  "mainGapNotice": "Maybank utama masih kurang {amt} untuk bil dan minyak. Semak sebelum membuat pindahan.",
+  "foodGap": "Kekurangan bajet makan",
+  "extraReserve": "Dana khas"
  }
 }

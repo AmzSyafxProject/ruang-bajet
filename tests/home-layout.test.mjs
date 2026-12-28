@@ -25,3 +25,10 @@ test('home account wallet is view-only and offers three selectable cards',()=>{
  const wallet=source.slice(source.indexOf('function walletAlign('),source.indexOf('function renderHomeCompact('));
  for(const write of ['store.addTx','store.resetBankBalances','store.setSetting','store.updateTx'])assert.ok(!wallet.includes(write),write+' not in wallet view');
 });
+test('settings groups preserve actual controls and keep destructive actions nested',()=>{
+ const s=views.tetapan;
+ for(const id of ['profile-edit','display-name','theme-seg','lang-seg','settings-cycle-month','settings-cloud-current','acct-form','sync-btn','smart-settings','smart-pair','smart-device-list','settings-partner','partner-create','partner-copy','partner-revoke','storage-panel','set-export','set-import','set-snapshot','snapshot-list','clear-cache','reset-btn','app-version'])assert.ok(s.includes('id="'+id+'"'),id);
+ assert.equal((s.match(/class="settings-group"/g)||[]).length,4);
+ assert.match(s,/<details class="settings-advanced">[\s\S]*id="reset-btn"[\s\S]*<\/details>/);
+ assert.ok(!s.includes('id="preview-fig"'),'never display a misleading sample balance in settings');
+});

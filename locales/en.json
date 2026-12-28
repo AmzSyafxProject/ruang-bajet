@@ -1256,5 +1256,33 @@
   "dangerNote": "Funds run out or fall short after essential costs.",
   "used": "Essential costs",
   "method": "Estimated score compares daily funds with a {amt}/day reference. Not a credit rating."
+ },
+ "settingsUI": {
+  "quick": "Quick access",
+  "personal": "Personal & display",
+  "connections": "Connections & sharing",
+  "data": "Data & support",
+  "nameSub": "Display name",
+  "nameLocal": "Your display name is stored on this device.",
+  "themeSub": "App theme",
+  "languageSub": "App language",
+  "cycleSub": "28th to 27th",
+  "cloudSub": "Account and cloud backup",
+  "smart": "Smart Sync",
+  "backupSub": "Backup, recovery and storage",
+  "aboutSub": "Version, developer and privacy",
+  "advanced": "App maintenance",
+  "cloudLocal": "This device only",
+  "cloudReady": "Cloud active",
+  "cloudPending": "Waiting to sync",
+  "cloudError": "Check connection",
+  "connected": "Connected",
+  "disabled": "Not enabled",
+  "checking": "Checking",
+  "attention": "Needs review",
+  "private": "Private · Read only",
+  "signIn": "Sign-in required",
+  "cloudTitle": "Cloud sync",
+  "noDevices": "No connected devices"
  }
 }

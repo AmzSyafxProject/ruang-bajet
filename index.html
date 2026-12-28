@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc17" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc18" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -77,10 +77,10 @@
           <div class="bank-total"><div><span data-i18n="bank.spendable">Baki tanpa simpanan</span><strong id="bank-spendable">—</strong></div><div><div><small data-i18n="bank.totalActual">Jumlah baki sebenar</small><b id="bank-total">—</b></div><div id="bank-allowance-block" hidden><small data-i18n="bank.allowance">Elaun asal</small><b id="bank-allowance">—</b></div></div></div>
           <section class="money-health" id="money-health" hidden aria-labelledby="mh-title">
             <div class="mh-head"><div><p class="priority-kicker" data-i18n="moneyHealth.eyebrow">FINANCIAL HEALTH</p><h3 id="mh-title" data-i18n="moneyHealth.title">Unjuran kewangan</h3></div><span id="mh-state" class="mh-state">—</span></div>
-            <div class="mh-overview"><div class="mh-ring-wrap"><svg viewBox="0 0 110 110" aria-hidden="true"><circle class="mh-ring-bg" cx="55" cy="55" r="44"/><circle class="mh-ring-use" cx="55" cy="55" r="44" pathLength="100" id="mh-ring"/></svg><div class="mh-ring-label"><strong id="mh-percent">—</strong><small data-i18n="moneyHealth.outPct">Dijangka keluar</small></div></div><div class="mh-values"><div><span data-i18n="moneyHealth.out">Belanja dirancang</span><b id="mh-out">—</b></div><div><span data-i18n="moneyHealth.left">Unjuran baki akhir</span><b id="mh-left">—</b></div><p id="mh-savings" class="fine">—</p></div></div>
-            <p id="mh-summary" class="mh-summary" role="status">—</p>
+            <div class="mh-overview"><div class="mh-ring-block"><div class="mh-ring-wrap"><svg viewBox="0 0 110 110" aria-hidden="true"><circle class="mh-ring-bg" cx="55" cy="55" r="44"/><circle class="mh-ring-use" cx="55" cy="55" r="44" pathLength="100" id="mh-ring"/></svg><div class="mh-ring-label"><strong id="mh-percent">—</strong></div></div><small class="mh-ring-caption" data-i18n="moneyHealth.outPct">Duit keluar</small></div><div class="mh-values"><div><span data-i18n="moneyHealth.out">Belanja dirancang</span><b id="mh-out">—</b></div><div><span data-i18n="moneyHealth.left">Unjuran baki akhir</span><b id="mh-left">—</b></div><p id="mh-savings" class="fine">—</p></div></div>
+            <p id="mh-summary" class="mh-summary" role="status">—</p><div class="mh-breakbar" id="mh-breakbar" aria-hidden="true"></div><div class="mh-legend" id="mh-legend"></div>
             <details class="mh-details"><summary data-i18n="moneyHealth.details">Lihat graf dan pecahan kos</summary><div class="mh-chart" id="mh-chart"></div><p class="fine" data-i18n="moneyHealth.chartNote">Simulasi: asingkan bil dahulu, kemudian kos harian diagih sama rata. Bukan transaksi sebenar.</p>
-              <div class="mh-breakbar" id="mh-breakbar" aria-hidden="true"></div><div class="mh-breakdown" id="mh-breakdown"></div>
+              <div class="mh-breakdown" id="mh-breakdown"></div>
               <p class="fine" data-i18n="moneyHealth.note">Anggaran berdasarkan baki tanpa simpanan, bil tertunggak dan sasaran kos harian. Pendapatan akan datang tidak ditambah.</p>
             </details>
           </section>
@@ -292,7 +292,7 @@
       <!-- ═══ TRANSAKSI ═══ -->
       <section class="view view-narrow" id="view-transaksi" data-tab="transaksi" hidden>
         <article class="panel smart-panel" id="smart-panel">
-          <div class="panel-head"><div><p class="priority-kicker">SMART SYNC</p><h2 data-i18n="smart.title">Transaksi masuk</h2><p class="fine" data-i18n="smart.note">Semak dahulu. Baki tidak berubah sehingga direkod.</p></div><span id="smart-count" class="smart-count">—</span></div>
+          <div class="panel-head"><div><p class="priority-kicker" data-i18n="smart.eyebrow">SMART SYNC</p><h2 data-i18n="smart.title">Transaksi masuk</h2><p class="fine" data-i18n="smart.note">Semak dahulu. Baki tidak berubah sehingga direkod.</p></div><span id="smart-count" class="smart-count">—</span></div>
           <div class="smart-tools"><button class="secondary-btn" type="button" id="smart-refresh" data-i18n="smart.refresh">Semak masuk</button><button class="secondary-btn" type="button" id="smart-pair" data-i18n="smart.pair">Sambung iPhone</button><button class="secondary-btn" type="button" id="smart-receipt" data-i18n="smart.receipt">Isi daripada resit</button></div>
           <p id="smart-status" class="fine" role="status" data-i18n="smart.off">Belum diaktifkan.</p>
           <div id="smart-items"></div>
@@ -566,6 +566,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc17"></script>
+  <script type="module" src="app.js?v=5.0.0-rc18"></script>
 </body>
 </html>

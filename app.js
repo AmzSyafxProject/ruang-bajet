@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc17';
-import * as sync from './js/sync.js?v=5.0.0-rc17';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc17';
-import * as F from './js/finance.js?v=5.0.0-rc17';
-import * as P from './js/plans.js?v=5.0.0-rc17';
-import * as R from './js/reports.js?v=5.0.0-rc17';
-import * as C from './js/coach.js?v=5.0.0-rc17';
-import * as S from './js/student.js?v=5.0.0-rc17';
-import * as A from './js/accounts.js?v=5.0.0-rc17';
-import * as CAP from './js/capture.js?v=5.0.0-rc17';
-import {projectHealth} from './js/health.js?v=5.0.0-rc17';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc17';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc17';
+import * as store from './js/store.js?v=5.0.0-rc18';
+import * as sync from './js/sync.js?v=5.0.0-rc18';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc18';
+import * as F from './js/finance.js?v=5.0.0-rc18';
+import * as P from './js/plans.js?v=5.0.0-rc18';
+import * as R from './js/reports.js?v=5.0.0-rc18';
+import * as C from './js/coach.js?v=5.0.0-rc18';
+import * as S from './js/student.js?v=5.0.0-rc18';
+import * as A from './js/accounts.js?v=5.0.0-rc18';
+import * as CAP from './js/capture.js?v=5.0.0-rc18';
+import {projectHealth} from './js/health.js?v=5.0.0-rc18';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc18';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc18';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -1041,8 +1041,11 @@ function renderMoneyHealth(v){
   const h=projectHealth(v),el=$('money-health');el.hidden=!h;
   if(!h)return;
   const prefix=h.estimated?'≈ ':'',amount=n=>prefix+fmt(n);
-  const ratio=h.outPct===null?'—':(Math.round(h.outPct*10)/10).toLocaleString(getLang()==='ms'?'ms-MY':'en-MY',{maximumFractionDigits:1})+'%';
+  const rounded=h.outPct===null?null:Math.round(h.outPct*10)/10;
+  const fullRatio=rounded===null?'—':rounded.toLocaleString(getLang()==='ms'?'ms-MY':'en-MY',{maximumFractionDigits:1})+'%';
+  const ratio=rounded!==null&&rounded>=1000?'>999%':fullRatio;
   $('mh-percent').textContent=ratio;
+  $('mh-percent').title=fullRatio;$('mh-percent').setAttribute('aria-label',fullRatio);
   $('mh-ring').style.strokeDasharray=(h.outPct===null?0:Math.max(0,Math.min(100,h.outPct)))+' 100';
   $('mh-out').textContent=amount(h.spending);$('mh-left').textContent=amount(h.remaining);
   $('mh-savings').textContent=t('moneyHealth.protected',{amt:fmt(h.protectedSavings)});
@@ -1052,6 +1055,7 @@ function renderMoneyHealth(v){
   const categories=[['bills',h.bills,'#e9b54a'],['food',h.food,'#a88cf5'],['transport',h.transport,'#70a7ed'],['essential',h.essential,'#dd91b1']];
   const denom=Math.max(h.spending,h.available,1);
   $('mh-breakbar').innerHTML=[...categories,['remaining',Math.max(0,h.remaining),'#36c6a1']].map(([key,n,color])=>'<i style="background:'+color+';width:'+Math.max(0,Math.min(100,n/denom*100))+'%"></i>').join('');
+  $('mh-legend').innerHTML=[...categories,...(h.remaining>0?[['bufferLegend',h.remaining,'#36c6a1']]:[])].map(([key,n,color])=>'<span><i style="background:'+color+'"></i>'+esc(t('moneyHealth.'+key))+'</span>').join('');
   $('mh-breakdown').innerHTML=categories.map(([key,n,color])=>'<div><span><i style="background:'+color+'"></i>'+esc(t('moneyHealth.'+key))+'</span><b>'+esc(amount(n))+'</b></div>').join('');
   const W=560,H=190,L=55,R=12,T=12,B=24,min=Math.min(0,...h.points),max=Math.max(100,...h.points,h.available),span=max-min;
   const xx=i=>L+(W-L-R)*i/h.days,yy=n=>T+(H-T-B)*(max-n)/span;
@@ -1069,6 +1073,7 @@ function renderBank(){
   $('bank-allowance-block').hidden=!v||v.plan.month!==v.ym||!v.plan.allowanceSen;
   $('bank-allowance').textContent=v?fmt(v.plan.allowanceSen):'—';
   $('bank-spendable').textContent=v?fmt(v.available):'—';
+  $('bank-spendable').classList.toggle('long-amount',!!v&&fmt(v.available).length>14);
   $('bank-intro').hidden=!!v;$('bank-details').hidden=!v;$('bank-bar').hidden=!v;$('bank-transfer').hidden=!v;
   $('bank-grid').innerHTML=A.BANK_PRIORITY.map((k,i)=>{
     const logo=k==='ryt'?'<div class="bank-mark ryt"><img src="assets/ryt-bank.png" alt="Ryt Bank"></div>':'<div class="bank-mark maybank"><img src="assets/maybank.png" alt="Maybank"></div>';

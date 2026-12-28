@@ -1057,17 +1057,18 @@
   "retry": "The record is not fully synced. Try again. The same entry will not be added twice.",
   "receiptNote": "Paste receipt text or use Live Text on an image. Amounts are detected on-device only. Never paste OTPs or card numbers.",
   "receiptText": "Receipt text (optional)",
-  "receiptCheck": "Check the receipt and enter the actual amount."
+  "receiptCheck": "Check the receipt and enter the actual amount.",
+  "eyebrow": "SMART SYNC"
  },
  "moneyHealth": {
   "eyebrow": "FINANCIAL HEALTH",
   "title": "Cash flow outlook",
-  "outPct": "Expected outflow",
+  "outPct": "Expected spend",
   "out": "Planned spending",
   "left": "Projected balance",
   "protected": "Protected savings {amt}",
   "short": "Shortfall",
-  "positive": "Positive balance",
+  "positive": "Costs covered",
   "noCash": "No balance",
   "noCashNote": "Enter account balances to see a projection.",
   "gap": "Planned costs exceed available funds by {amt}. Review bills and daily costs.",
@@ -1081,6 +1082,7 @@
   "essential": "Other essentials",
   "today": "Today",
   "day": "Day {n}",
-  "chartLabel": "Projected final balance {amt}"
+  "chartLabel": "Projected final balance {amt}",
+  "bufferLegend": "Remaining"
  }
 }

@@ -1155,5 +1155,26 @@
   "shortBig": "DUIT TAK CUKUP {amt}",
   "zeroBig": "TIADA BAKI BELANJA",
   "fuelPaid": "Belanja minyak / perjalanan yang direkod {amt} turut diambil kira."
+ },
+ "partner": {
+  "title": "Kongsi dengan partner",
+  "readOnly": "Baca sahaja",
+  "note": "Ringkasan dikemas kini selepas rekod disimpan ke awan. Tiada akses untuk ubah data atau buat bayaran.",
+  "signIn": "Log masuk dengan akaun Ruang Bajet dahulu.",
+  "loading": "Menyemak perkongsian…",
+  "error": "Sambungan gagal. Cuba lagi selepas data disimpan ke awan.",
+  "active": "Perkongsian aktif.",
+  "off": "Belum ada pautan peribadi.",
+  "updated": "Dikemas kini: {time}",
+  "create": "Cipta pautan peribadi",
+  "rotate": "Ganti pautan",
+  "copy": "Salin pautan",
+  "revoke": "Hentikan perkongsian",
+  "consent": "Kongsi baki boleh guna, jumlah simpanan, komitmen belum bayar, anggaran minyak, dana khas dan had belanja harian. Sesiapa yang mendapat pautan boleh melihat ringkasan ini. Tiada nombor akaun atau butiran transaksi. Awak boleh hentikan perkongsian bila-bila masa.",
+  "rotateNote": "Pautan lama akan tamat serta-merta.",
+  "link": "Pautan partner peribadi",
+  "linkNote": "Kongsi hanya dengan partner. Jangan siarkan pautan ini kepada umum.",
+  "copied": "Pautan disalin.",
+  "revokeNote": "Pautan partner tidak boleh dibuka lagi selepas perkongsian dihentikan."
  }
 }

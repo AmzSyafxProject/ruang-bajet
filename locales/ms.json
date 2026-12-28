@@ -1219,5 +1219,21 @@
   "today": "Hari ini",
   "inDays": "{n} hari lagi",
   "noActivity": "Belum ada transaksi direkod."
+ },
+ "wallet": {
+  "kicker": "AKAUN BANK",
+  "title": "Kad akaun saya",
+  "recorded": "Rekod",
+  "balance": "Baki direkod",
+  "income": "Pendapatan bulan ini",
+  "expense": "Belanja bulan ini",
+  "prev": "Kad sebelumnya",
+  "next": "Kad seterusnya",
+  "selectAccount": "Pilih akaun",
+  "select": "Pilih {name}",
+  "caption": "Rekod {month} · Pindahan tidak dikira sebagai pendapatan atau belanja",
+  "allActivity": "Semua",
+  "selectedActivity": "{name}",
+  "emptyActivity": "Tiada transaksi untuk akaun ini."
  }
 }

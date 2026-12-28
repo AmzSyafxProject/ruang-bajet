@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc24" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc25" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -73,8 +73,37 @@
         </div>
 
         <section class="home-money" id="home-money" aria-labelledby="home-money-title">
-  <div class="home-money-top"><div><p id="home-period" class="home-period">—</p><h2 id="home-money-title" data-i18n="clean.cash">Duit boleh guna</h2><strong id="home-cash">—</strong><small data-i18n="clean.cashNote">Tanpa simpanan</small></div><button class="home-account-link" type="button" data-go="akaun" data-i18n="clean.accounts">Akaun</button></div>
+  <div class="home-wallet-overview"><div class="home-money-top"><div><p id="home-period" class="home-period">—</p><h2 id="home-money-title" data-i18n="clean.cash">Duit boleh guna</h2><strong id="home-cash">—</strong><small data-i18n="clean.cashNote">Tanpa simpanan</small></div><button class="home-account-link" type="button" data-go="akaun" data-i18n="clean.accounts">Akaun</button></div>
   <div class="home-protected" id="home-protected" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg><span data-i18n="clean.protected">Simpanan dilindungi</span></span><b id="home-savings">—</b></div>
+</div>
+<section class="home-quick wallet-quick" aria-label="Tindakan"><div class="bank-quick">
+            <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
+            <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
+            <button type="button" id="quick-income"><i><svg viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6v-9"/></svg></i><span data-i18n="bank.quickIncome">Masuk</span></button>
+            <button type="button" id="quick-transfer"><i><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></i><span data-i18n="bank.quickTransfer">Pindahan</span></button>
+          </div></section>
+<section class="home-wallet" id="home-wallet" hidden aria-labelledby="wallet-title">
+  <div class="wallet-heading"><div><p class="home-detail-kicker" data-i18n="wallet.kicker">AKAUN BANK</p><h2 id="wallet-title" data-i18n="wallet.title">Kad akaun saya</h2></div><span class="wallet-counter" id="wallet-counter">1 / 3</span></div>
+  <div class="wallet-track" id="wallet-track" tabindex="0" role="region" data-i18n-attr="aria-label:wallet.title" aria-label="Kad akaun saya">
+    <article class="wallet-card wallet-main" id="wallet-card-bank" data-wallet-index="0" aria-labelledby="wallet-name-bank">
+    <div class="wallet-card-top"><div class="wallet-logo"><img src="assets/maybank.png" alt="" width="62" height="30"></div><div class="wallet-card-name"><b id="wallet-name-bank" data-i18n="bank.main">—</b><small data-i18n="bank.mainPurpose">—</small></div><span class="wallet-card-badge" data-i18n="wallet.recorded">—</span></div>
+    <div class="wallet-card-balance"><span data-i18n="wallet.balance">Baki direkod</span><strong id="wallet-balance-bank">—</strong></div>
+    <div class="wallet-card-stats"><div><span data-i18n="wallet.income">Pendapatan bulan ini</span><b id="wallet-income-bank">—</b></div><div><span data-i18n="wallet.expense">Belanja bulan ini</span><b id="wallet-expense-bank">—</b></div></div>
+    </article>
+    <article class="wallet-card wallet-ryt" id="wallet-card-ryt" data-wallet-index="1" aria-labelledby="wallet-name-ryt">
+    <div class="wallet-card-top"><div class="wallet-logo"><img src="assets/ryt-bank.png" alt="" width="62" height="30"></div><div class="wallet-card-name"><b id="wallet-name-ryt" data-i18n="bank.food">—</b><small data-i18n="bank.foodPurpose">—</small></div><span class="wallet-card-badge" data-i18n="wallet.recorded">—</span></div>
+    <div class="wallet-card-balance"><span data-i18n="wallet.balance">Baki direkod</span><strong id="wallet-balance-ryt">—</strong></div>
+    <div class="wallet-card-stats"><div><span data-i18n="wallet.income">Pendapatan bulan ini</span><b id="wallet-income-ryt">—</b></div><div><span data-i18n="wallet.expense">Belanja bulan ini</span><b id="wallet-expense-ryt">—</b></div></div>
+    </article>
+    <article class="wallet-card wallet-saving" id="wallet-card-maybank_savings" data-wallet-index="2" aria-labelledby="wallet-name-maybank_savings">
+    <div class="wallet-card-top"><div class="wallet-logo"><img src="assets/maybank.png" alt="" width="62" height="30"></div><div class="wallet-card-name"><b id="wallet-name-maybank_savings" data-i18n="bank.saving">—</b><small data-i18n="bank.savingPurpose">—</small></div><span class="wallet-card-badge" data-i18n="bank.protected">—</span></div>
+    <div class="wallet-card-balance"><span data-i18n="wallet.balance">Baki direkod</span><strong id="wallet-balance-maybank_savings">—</strong></div>
+    <div class="wallet-card-stats"><div><span data-i18n="wallet.income">Pendapatan bulan ini</span><b id="wallet-income-maybank_savings">—</b></div><div><span data-i18n="wallet.expense">Belanja bulan ini</span><b id="wallet-expense-maybank_savings">—</b></div></div>
+    </article>
+  </div>
+  <div class="wallet-controls"><button type="button" class="wallet-arrow" id="wallet-prev" data-i18n-attr="aria-label:wallet.prev" aria-label="Kad sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><div class="wallet-dots" id="wallet-dots" role="group" data-i18n-attr="aria-label:wallet.selectAccount"><button type="button" data-wallet-dot="0" aria-current="true"><i></i></button><button type="button" data-wallet-dot="1" aria-current="false"><i></i></button><button type="button" data-wallet-dot="2" aria-current="false"><i></i></button></div><button type="button" class="wallet-arrow" id="wallet-next" data-i18n-attr="aria-label:wallet.next" aria-label="Kad seterusnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
+  <p id="wallet-caption" class="wallet-caption">—</p>
+</section>
   <div class="home-budget-compact" id="home-budget-compact" hidden>
     <div class="home-limit"><span class="home-limit-art" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="31"/><path d="M24 31h32v23H24zM24 31l25-8v8M49 41h7"/><circle cx="48" cy="43" r="1.5"/></svg></span><span id="home-daily-label" data-i18n="clean.daily">Had belanja sehari</span><strong id="home-daily">—</strong><small id="home-days">—</small></div>
     <div class="home-budget-meter" id="home-budget-meter" aria-hidden="true" hidden><i id="home-meter-bills"></i><i id="home-meter-fuel"></i><i id="home-meter-reserve"></i><i id="home-meter-pool"></i></div><div class="home-math">
@@ -92,12 +121,7 @@
           <span class="money-alert-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg></span><div class="money-alert-copy"><small id="actual-alert-period"></small><strong id="actual-alert-title"></strong><b id="actual-alert-amount"></b><p id="actual-alert-note"></p></div><button class="secondary-btn" type="button" data-go="bajet" data-i18n="moneyHealth.reviewBudget">Semak bajet</button>
         </section>
 
-<section class="home-quick panel" aria-label="Tindakan"><div class="bank-quick">
-            <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
-            <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
-            <button type="button" id="quick-income"><i><svg viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6v-9"/></svg></i><span data-i18n="bank.quickIncome">Masuk</span></button>
-            <button type="button" id="quick-transfer"><i><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></i><span data-i18n="bank.quickTransfer">Pindahan</span></button>
-          </div></section><button class="secondary-btn smart-home" id="smart-home" type="button" hidden data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button><section class="panel home-priority home-detail-panel">
+<button class="secondary-btn smart-home" id="smart-home" type="button" hidden data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button><section class="panel home-priority home-detail-panel">
   <div class="home-priority-head"><div><p class="home-detail-kicker" data-i18n="detail.priority">KEUTAMAAN</p><h2 data-i18n="clean.next">Bayaran seterusnya</h2></div><button class="home-detail-link" id="home-bills-link" type="button"><span data-i18n="clean.viewBills">Lihat bil</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
   <div id="home-next-bill" class="home-payment-ticket">
     <div class="home-bill-date-icon" aria-hidden="true"><span id="home-next-mon">—</span><b id="home-next-day">—</b></div>
@@ -113,7 +137,7 @@
 </section>
 <article class="panel home-detail-panel" id="recent-tx-section">
   <div class="home-priority-head"><div><p class="home-detail-kicker" data-i18n="detail.activity">AKTIVITI</p><h2 data-i18n="dash.recent">Transaksi terkini</h2></div><button class="home-detail-link" type="button" data-go="transaksi"><span data-i18n="detail.all">Lihat semua</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
-  <ul class="home-activity-list" id="recent-tx"></ul>
+  <div class="wallet-activity-filter" id="wallet-activity-filter" hidden><button type="button" id="wallet-activity-all" aria-pressed="true" data-i18n="wallet.allActivity">Semua</button><button type="button" id="wallet-activity-selected" aria-pressed="false">—</button></div><ul class="home-activity-list" id="recent-tx"></ul>
 </article>
 </section>
 
@@ -603,6 +627,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc24"></script>
+  <script type="module" src="app.js?v=5.0.0-rc25"></script>
 </body>
 </html>

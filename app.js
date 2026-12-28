@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc24';
-import * as sync from './js/sync.js?v=5.0.0-rc24';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc24';
-import * as F from './js/finance.js?v=5.0.0-rc24';
-import * as P from './js/plans.js?v=5.0.0-rc24';
-import * as R from './js/reports.js?v=5.0.0-rc24';
-import * as C from './js/coach.js?v=5.0.0-rc24';
-import * as S from './js/student.js?v=5.0.0-rc24';
-import * as A from './js/accounts.js?v=5.0.0-rc24';
-import * as CAP from './js/capture.js?v=5.0.0-rc24';
-import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc24';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc24';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc24';
+import * as store from './js/store.js?v=5.0.0-rc25';
+import * as sync from './js/sync.js?v=5.0.0-rc25';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc25';
+import * as F from './js/finance.js?v=5.0.0-rc25';
+import * as P from './js/plans.js?v=5.0.0-rc25';
+import * as R from './js/reports.js?v=5.0.0-rc25';
+import * as C from './js/coach.js?v=5.0.0-rc25';
+import * as S from './js/student.js?v=5.0.0-rc25';
+import * as A from './js/accounts.js?v=5.0.0-rc25';
+import * as CAP from './js/capture.js?v=5.0.0-rc25';
+import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc25';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc25';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc25';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -1095,12 +1095,94 @@ function renderMoneyHealth(v){
 function timingText(days){
  return days===null?t('detail.noDate'):days<0?t('detail.overdue',{n:-days}):days===0?t('detail.today'):t('detail.inDays',{n:days});
 }
+// Wallet cards are a read-only view of the same recorded balances. Selecting a
+// card never moves money or changes the budget, savings or transaction defaults.
+let walletIndex=0,walletOnly=false,walletScrollTimer=null,walletWidth=0,walletTarget=null,walletTargetTimer=null;
+const walletKeys=A.BANK_PRIORITY;
+const walletTrack=$('wallet-track');
+const walletName=k=>t('bank.'+bankTitles[k]);
+function walletAlign(smooth=false){
+ const card=$('wallet-card-'+walletKeys[walletIndex]);
+ if(!walletTrack.clientWidth||!card)return;
+ clearTimeout(walletTargetTimer);
+ const animated=smooth&&!reduceMotion.matches;
+ walletTarget=animated?walletIndex:null;
+ walletTrack.scrollTo({left:card.offsetLeft,behavior:animated?'smooth':'auto'});
+ // Mobile browsers can interrupt a smooth scroll during a resize / focus change.
+ // Finish at the selected card if no manual swipe has superseded the animation.
+ if(animated)walletTargetTimer=setTimeout(()=>{
+  if(walletTarget===walletIndex){walletTarget=null;walletAlign(false);}
+ },800);
+}
+function walletSelect(index,scroll=true){
+ walletIndex=Math.max(0,Math.min(walletKeys.length-1,index));
+ const key=walletKeys[walletIndex];
+ $('wallet-counter').textContent=(walletIndex+1)+' / '+walletKeys.length;
+ $('wallet-prev').disabled=walletIndex===0;$('wallet-next').disabled=walletIndex===walletKeys.length-1;
+ for(const [i,k] of walletKeys.entries()){
+  const dot=$('wallet-dots').querySelector('[data-wallet-dot="'+i+'"]');
+  dot.setAttribute('aria-current',String(i===walletIndex));
+  dot.setAttribute('aria-label',t('wallet.select',{name:walletName(k)}));
+  $('wallet-card-'+k).classList.toggle('wallet-active',i===walletIndex);
+ }
+ $('wallet-activity-selected').textContent=walletName(key);
+ $('wallet-activity-all').setAttribute('aria-pressed',String(!walletOnly));
+ $('wallet-activity-selected').setAttribute('aria-pressed',String(walletOnly));
+ if(scroll)walletAlign(true);
+ renderHomeRecent();
+}
+$('wallet-prev').onclick=()=>walletSelect(walletIndex-1);
+$('wallet-next').onclick=()=>walletSelect(walletIndex+1);
+$('wallet-dots').onclick=e=>{const b=e.target.closest('[data-wallet-dot]');if(b)walletSelect(Number(b.dataset.walletDot));};
+walletTrack.addEventListener('keydown',e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();walletSelect(walletIndex+(e.key==='ArrowRight'?1:-1));}
+});
+function walletCancelTarget(){walletTarget=null;clearTimeout(walletTargetTimer);}
+walletTrack.addEventListener('pointerdown',walletCancelTarget,{passive:true});
+walletTrack.addEventListener('touchstart',walletCancelTarget,{passive:true});
+walletTrack.addEventListener('scroll',()=>{
+ clearTimeout(walletScrollTimer);
+ walletScrollTimer=setTimeout(()=>{
+  if(!walletTrack.clientWidth)return;
+  const x=walletTrack.scrollLeft;
+  if(walletTarget!==null){
+   if(Math.abs($('wallet-card-'+walletKeys[walletTarget]).offsetLeft-x)<3)walletCancelTarget();
+   else return;
+  }
+  let nearest=0,d=Infinity;
+  for(const [i,k] of walletKeys.entries()){
+   const distance=Math.abs($('wallet-card-'+k).offsetLeft-x);if(distance<d){d=distance;nearest=i;}
+  }
+  if(nearest!==walletIndex)walletSelect(nearest,false);
+ },120);
+},{passive:true});
+if(globalThis.ResizeObserver)new ResizeObserver(()=>{
+ const w=walletTrack.clientWidth;if(w&&w!==walletWidth){walletWidth=w;walletAlign(false);}
+}).observe(walletTrack);
+$('wallet-activity-all').onclick=()=>{walletOnly=false;walletSelect(walletIndex,false);};
+$('wallet-activity-selected').onclick=()=>{walletOnly=true;walletSelect(walletIndex,false);};
+function renderHomeWallet(v,today){
+ const visible=!!v,wasHidden=$('home-wallet').hidden;
+ $('home-wallet').hidden=!visible;$('wallet-activity-filter').hidden=!visible;
+ if(!visible){walletOnly=false;return;}
+ const month=F.monthKey(today),all=A.activeLedger(ledger(),v.plan);
+ for(const k of walletKeys){
+  const m=F.monthTotals(all.filter(x=>x.method===k),month,today);
+  $('wallet-balance-'+k).textContent=fmt(v.balances[k]);
+  $('wallet-income-'+k).textContent=fmt(m.incomeSen);
+  $('wallet-expense-'+k).textContent=fmt(m.grossExpenseSen);
+ }
+ $('wallet-caption').textContent=t('wallet.caption',{month:ymLabel(month)});
+ walletSelect(walletIndex,false);
+ if(wasHidden)requestAnimationFrame(()=>walletAlign(false));
+}
 function renderHomeCompact(){
  const v=accountPlan(),today=F.dateStr(),current=F.monthKey(today),ym=v?.ym||current;
  $('home-period').textContent=t('clean.period',{month:ymLabel(ym)});
  $('home-cash').textContent=v?fmt(v.available):'—';
  $('home-protected').hidden=!v;$('home-savings').textContent=v?fmt(v.protectedSavings):'—';
  $('home-budget-compact').hidden=!v;$('home-setup').hidden=!!v;
+ renderHomeWallet(v,today);
  if(v){
   const daily=v.simple?v.dailyCap:v.foodPerDay,pool=v.simple?v.dailyPool:v.food;
   $('home-daily-label').textContent=t(v.simple?'clean.daily':'clean.mealDaily');
@@ -1350,15 +1432,21 @@ function renderDash(list) {
   const rows=[st.overall,...st.cats.sort((x,y)=>y.pct-x.pct).slice(0,3)].filter(r=>r.limitSen>0);
   $('dash-budget-body').innerHTML=rows.length?rows.map(r=>budRow(r)).join(''):`<p class="muted">${esc(t('dash.budgetEmpty'))}</p>`;
   renderFlow(F.weeklyFlow(all,reportYm,today));
-  const rec=all.filter(x=>F.isActual(x,today)).slice(0,3);
+  renderHomeRecent();
+
+}
+
+function renderHomeRecent(){
+  const today=F.dateStr(),plan=bankPlan(),all=plan?A.activeLedger(ledger(),plan):ledger();
+  const key=walletKeys[walletIndex];
+  const rec=all.filter(x=>F.isActual(x,today)&&(!walletOnly||x.method===key||(x.kind==='transfer'&&x.to===key))).slice(0,3);
   $('recent-tx').innerHTML=rec.length?rec.map(x=>{
     const kind=t('kind.'+x.kind);
     const title=x.note||(x.kind==='transfer'?kind:catName(x.kind,x.category)||kind);
     const account=x.kind==='transfer'?tr('pm.'+x.method,x.method)+' → '+tr('pm.'+x.to,x.to):tr('pm.'+x.method,x.method);
     const date=fmtDate(new Date(x.date+'T00:00:00'));
     return `<li class="home-activity-row k-${esc(x.kind)}"><span class="home-tx-icon" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="home-tx-copy"><b>${esc(title)}</b><span>${esc(account)}</span><small>${esc(date)} · ${esc(kind)}</small></div><strong class="home-tx-value">${esc(signed(x)+fmt(x.amountSen))}</strong></li>`;
-  }).join(''):`<li class="home-activity-empty"><span class="home-tx-icon" aria-hidden="true">↔</span><span>${esc(t('detail.noActivity'))}</span></li>`;
-
+  }).join(''):`<li class="home-activity-empty"><span class="home-tx-icon" aria-hidden="true">↔</span><span>${esc(t(walletOnly?'wallet.emptyActivity':'detail.noActivity'))}</span></li>`;
 }
 
 function renderFlow(w) {

@@ -18,3 +18,10 @@ test('home activity and upcoming payment controls are present with dynamic value
  assert.ok(!source.includes('kind.\\${x.kind}'),'translation key must interpolate transaction kind');
  assert.ok(!source.includes('\\${x.date}T00:00:00'),'date must interpolate transaction date');
 });
+test('home account wallet is view-only and offers three selectable cards',()=>{
+ for(const id of ['home-wallet','wallet-track','wallet-card-bank','wallet-card-ryt','wallet-card-maybank_savings','wallet-dots','wallet-prev','wallet-next','wallet-activity-all','wallet-activity-selected'])assert.ok(views.utama.includes('id="'+id+'"'),id);
+ assert.equal((views.utama.match(/data-wallet-dot="[0-2]"/g)||[]).length,3);
+ const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ const wallet=source.slice(source.indexOf('function walletAlign('),source.indexOf('function renderHomeCompact('));
+ for(const write of ['store.addTx','store.resetBankBalances','store.setSetting','store.updateTx'])assert.ok(!wallet.includes(write),write+' not in wallet view');
+});

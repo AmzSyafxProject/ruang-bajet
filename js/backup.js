@@ -1,8 +1,8 @@
-import { t } from './i18n.js?v=5.0.0-rc24';
+import { t } from './i18n.js?v=5.0.0-rc25';
 // Eksport / import sandaran JSON.
-import { SCHEMA_VERSION, normalizeExpense, fromLegacy } from './utils.js?v=5.0.0-rc24';
-import { normalizeTx } from './finance.js?v=5.0.0-rc24';
-import { exportData, markBackup } from './store.js?v=5.0.0-rc24';
+import { SCHEMA_VERSION, normalizeExpense, fromLegacy } from './utils.js?v=5.0.0-rc25';
+import { normalizeTx } from './finance.js?v=5.0.0-rc25';
+import { exportData, markBackup } from './store.js?v=5.0.0-rc25';
 
 const pad = n => String(n).padStart(2, '0');
 

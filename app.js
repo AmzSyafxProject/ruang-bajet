@@ -1,15 +1,15 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc13';
-import * as sync from './js/sync.js?v=5.0.0-rc13';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc13';
-import * as F from './js/finance.js?v=5.0.0-rc13';
-import * as P from './js/plans.js?v=5.0.0-rc13';
-import * as R from './js/reports.js?v=5.0.0-rc13';
-import * as C from './js/coach.js?v=5.0.0-rc13';
-import * as S from './js/student.js?v=5.0.0-rc13';
-import * as A from './js/accounts.js?v=5.0.0-rc13';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc13';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc13';
+import * as store from './js/store.js?v=5.0.0-rc14';
+import * as sync from './js/sync.js?v=5.0.0-rc14';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc14';
+import * as F from './js/finance.js?v=5.0.0-rc14';
+import * as P from './js/plans.js?v=5.0.0-rc14';
+import * as R from './js/reports.js?v=5.0.0-rc14';
+import * as C from './js/coach.js?v=5.0.0-rc14';
+import * as S from './js/student.js?v=5.0.0-rc14';
+import * as A from './js/accounts.js?v=5.0.0-rc14';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc14';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc14';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -946,6 +946,7 @@ $('student-setup-cash').onclick=()=>$('sts-setup').click();
 $('student-setup-pay').onclick=()=>$('payday-edit').click();
 function renderStudent(v){
   const p=studentProfile(),plan=S.studentPlan(p,v.dailySen,v.days),a=plan.allocation;
+  if(v.bank&&a){a.food=Math.floor(v.bank.food/v.bank.days);a.transport=Math.floor(v.bank.transport/v.bank.days);a.essential=Math.floor(v.bank.essential/v.bank.days);a.surplus=Math.floor(v.bank.buffer/v.bank.days);plan.gapSen=Math.ceil((v.bank.targets.food-v.bank.food+v.bank.targets.transport-v.bank.transport+v.bank.targets.essential-v.bank.essential)/v.bank.days);}
   $('student-mode').textContent=t('student.modeLabel.'+p.mode);
   $('student-area').textContent=p.area||t('student.areaUnset');
   $('student-food-link').hidden=!p.area;
@@ -983,7 +984,7 @@ function renderCoach(all,list,today,safe,current,bank=null){
   const nextBills=next&&next!==THIS_YM()?store.monthlyExpenses(next,true):[];
   const cashData=!!bank||store.state.settings.has('openingSen')||all.some(x=>F.isActual(x,today)&&x.kind!=='transfer');
   const v=C.budgetCoach({txs:all,bills:bank?store.monthlyExpenses(F.monthKey(today),true):list,nextBills,today,payday:p,safeSen:safe.safeSen,budgets:store.getSetting('budgets'),cutPct:coachCut,hasCashData:cashData});
-  if(bank){v.dailySen=Math.floor((bank.food+bank.transport+bank.essential+bank.buffer)/bank.days);v.days=bank.days;v.availableSen=bank.available-bank.commitments;v.nextDueSen=0;v.estimates=bank.estimated;v.uncertain=0;}
+  if(bank){v.bank=bank;v.dailySen=Math.floor((bank.food+bank.transport+bank.essential+bank.buffer)/bank.days);v.days=bank.days;v.availableSen=bank.available-bank.commitments;v.nextDueSen=0;v.estimates=bank.estimated;v.uncertain=0;}
   $('coach-daily').previousElementSibling.textContent=t(bank?'bank.daily':'coach.daily');
   $('coach-daily').textContent=v.dailySen===null?'—':(v.estimates?'≈ ':'')+fmt(v.dailySen);
   $('coach-daily-note').textContent=!cashData?t('coach.needCash'):v.dailySen===null?t('coach.needPay'):t(bank?'bank.days':'coach.dailyNote',{n:v.days});
@@ -1036,16 +1037,16 @@ function renderBank(){
   const v=accountPlan(), b=v?.balances;
   $('bank-edit').textContent=t(v?'bank.edit':'bank.setup');
   $('bank-period').textContent=v?t('bank.plan',{month:ymLabel(v.ym)})+' · '+t('bank.days',{n:v.days}):t('bank.notLinked');
-  $('bank-total').textContent=v?fmt(v.available):'—';
+  $('bank-total').textContent=v?fmt(v.total):'—';
   $('bank-allowance-block').hidden=!v||v.plan.month!==v.ym||!v.plan.allowanceSen;
   $('bank-allowance').textContent=v?fmt(v.plan.allowanceSen):'—';
-  $('bank-used').textContent=v?fmt(Math.max(0,v.plan.allowanceSen-A.openingTotal(v.plan))):'—';
+  $('bank-spendable').textContent=v?fmt(v.available):'—';
   $('bank-intro').hidden=!!v;$('bank-details').hidden=!v;$('bank-bar').hidden=!v;$('bank-transfer').hidden=!v;
   $('bank-grid').innerHTML=A.BANKS.map((k,i)=>{
     const logo=k==='ryt'?'<div class="bank-mark ryt"><img src="assets/ryt-bank.png" alt="Ryt Bank"></div>':'<div class="bank-mark maybank"><img src="assets/maybank.png" alt="Maybank"></div>';
-    const actual=v?fmt(b[k]):'—',suggest=v?(v.estimated?'≈ ':'')+fmt(v.allocation[k]):'—';
-    const subtitle=t('bank.'+bankPurpose[k])+(k==='ryt'&&v?' · '+t('bank.foodDay')+' '+fmt(v.foodPerDay):'');
-    return '<div class="bank-account" data-bank="'+k+'" style="--i:'+i+'"><div class="bank-account-top">'+logo+'<div><b>'+esc(t('bank.'+bankTitles[k]))+'</b><small>'+esc(subtitle)+'</small></div></div><div class="bank-account-numbers"><div><span>'+esc(t('bank.actualMain'))+'</span><strong>'+esc(actual)+'</strong></div><div><span>'+esc(t('bank.target'))+'</span><strong>'+esc(suggest)+'</strong></div></div></div>';
+    const actual=v?fmt(b[k]):'—';
+    const subtitle=t('bank.'+bankPurpose[k])+(k==='maybank_savings'?' · '+t('bank.protected'):'');
+    return '<div class="bank-account" data-bank="'+k+'" style="--i:'+i+'"><div class="bank-account-top">'+logo+'<div><b>'+esc(t('bank.'+bankTitles[k]))+'</b><small>'+esc(subtitle)+'</small></div></div><div class="bank-account-numbers"><div><span>'+esc(t('bank.actualMain'))+'</span><strong>'+esc(actual)+'</strong></div></div></div>';
   }).join('');
   $('profile-name').textContent=getName();
   $('profile-initials').textContent=getName().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join('')||'RB';
@@ -1053,10 +1054,12 @@ function renderBank(){
   $('profile-location').textContent=t('student.mode.'+profile.mode)+(profile.area?' · '+profile.area:'');
   const rows=(v?A.activeLedger(ledger(),v.plan):ledger()).slice(0,5);
   $('bank-activity').innerHTML=rows.length?rows.map(x=>'<div class="account-activity-row"><span class="tx-badge k-'+x.kind+'">'+KIND_ICON[x.kind]+'</span><div><b>'+esc(x.note||catName(x.kind,x.category)||t('kind.'+x.kind))+'</b><small>'+esc(tr('pm.'+x.method,x.method)+(x.kind==='transfer'?' → '+tr('pm.'+x.to,x.to):''))+'</small></div><strong>'+esc(signed(x)+fmt(x.amountSen))+'</strong></div>').join(''):'<p class="muted">'+esc(t('tx.empty'))+'</p>';
+  $('bank-gap-alert').hidden=!v||!v.billGap;
   if(!v)return;
   const prefix=v.estimated?'≈ ':'';
-  for(const [id,amt] of [['commit',v.commitments],['transport',v.transport],['other',v.essential],['buffer',v.buffer]])$('bank-'+id).textContent=prefix+fmt(amt);
-  for(const [cls,k] of [['main','bank'],['saving','maybank_savings'],['food','ryt']])document.querySelector('.bank-seg-'+cls).style.width=(v.available>0?v.allocation[k]/v.available*100:0)+'%';
+  $('bank-gap-alert').textContent=t('bank.billGapNotice',{amt:prefix+fmt(v.billGap)});
+  for(const [id,amt] of [['commit',v.commitments],['transport',v.transport],['other',v.essential],['buffer',v.buffer],['save-add',v.savings],['food-add',v.foodTopUp],['bill-gap',v.billGap],['food-budget',v.food]])$('bank-'+id).textContent=prefix+fmt(amt);
+  for(const [cls,k] of [['main','bank'],['saving','maybank_savings'],['food','ryt']])document.querySelector('.bank-seg-'+cls).style.width=(v.total>0?Math.max(0,b[k])/v.total*100:0)+'%';
   $('bank-advice').dataset.state=v.shortfall?'short':'covered';
   $('bank-advice-title').textContent=v.shortfall?t('bank.short',{amt:prefix+fmt(v.shortfall)}):t('bank.covered');
   $('bank-advice-note').textContent=t(v.shortfall?'bank.shortNote':'bank.coveredNote');
@@ -1067,7 +1070,7 @@ $('bank-profile').onclick=$('profile-edit').onclick=()=>$('student-edit').click(
 $('quick-expense').onclick=()=>openTx(null,'expense');
 $('quick-income').onclick=()=>openTx(null,'income');
 $('quick-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';};
-$('bank-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';const v=accountPlan();if(v&&v.allocation.ryt>v.balances.ryt)$('tx-amount').value=String((v.allocation.ryt-v.balances.ryt)/100);};
+$('bank-transfer').onclick=()=>{openTx(null,'transfer');$('tx-method').value='bank';$('tx-to').value='ryt';};
 let queuedBankSetup=null;
 function takeBankSetupHash(){
   if(!location.hash.startsWith('#setup='))return false;
@@ -1118,7 +1121,7 @@ function renderDash(list) {
   if(bp){
     const bank=accountPlan(today);
     mt.legacyPaidSen=list.filter(b=>b.paid&&!history.some(x=>!x.deleted&&x.ref==='bill:'+b.id+':'+ym)).reduce((n,b)=>n+b.amountSen,0);
-    if(ym===bank.ym){mt.forecastSen=mt.cashSen-bank.commitments;mt.afterTargetSen=mt.forecastSen-bank.savings;}
+    if(ym===bank.ym){mt.afterCommitmentsSen=bank.available-bank.commitments;mt.forecastSen=mt.afterCommitmentsSen;mt.afterTargetSen=mt.forecastSen-bank.savings;}
   }
   renderBank();
   const cash = mt.cashSen, out = mt.outstandingSen, res = store.getSetting('reserve') || {};
@@ -1152,7 +1155,8 @@ function renderDash(list) {
   $('d-goal-card').hidden = !current;
   $('commit-month').textContent = ymLabel(THIS_YM());
   const planned = bp?Math.max(0,accountPlan(today).balances.maybank_savings):res.savings ? store.getSetting('targetSen') : 0, extra = res.extraSen || 0;
-  const s = F.safeToSpend({ cashSen: cash, outstandingSen: out, plannedSavingsSen: planned, reservedSen: extra });
+  const selectedBank=bp?accountPlan(today):null;
+  const s = F.safeToSpend({ cashSen: selectedBank?selectedBank.total:cash, outstandingSen: selectedBank&&ym===selectedBank.ym?selectedBank.commitments:out, plannedSavingsSen: planned, reservedSen: extra });
   const bank=bp?accountPlan(today):null;
   renderCoach(all,list,today,s,bank?ym===bank.ym:current,bank);
   $('dm-label').textContent = ymLabel(ym);
@@ -1161,7 +1165,7 @@ function renderDash(list) {
   $('sts-fig').dataset.neg = String(s.safeSen < 0);
   $('sts-cash').textContent = fmt(s.cashSen); $('sts-out').textContent = plannedFmt(s.outstandingSen);
   $('sts-sav').textContent = fmt(s.plannedSavingsSen); $('sts-res').textContent = fmt(s.reservedSen);
-  $('sts-sav-row').hidden = !res.savings; $('sts-res-row').hidden = !extra;
+  $('sts-sav-row').hidden = !bp&&!res.savings; $('sts-res-row').hidden = !extra;
   $('sts-total').textContent = plannedFmt(s.safeSen); $('sts-warn').hidden = s.safeSen >= 0;
   $('d-cash').textContent = fmt(cash);
   $('d-income').textContent = fmt(mt.incomeSen); $('d-income-note').textContent = mt.expectedIncomeSen ? t('dash.incomeNote', { amt: fmt(mt.expectedIncomeSen) }) : t('month.actualOnly');

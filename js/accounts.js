@@ -1,7 +1,7 @@
 // Balances are recorded, not read from a bank. The baseline excludes old cash
 // movements without deleting bills, transaction history or debt plans.
-import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc13';
-import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc13';
+import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc14';
+import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc14';
 export const BANKS=['bank','maybank_savings','ryt'];
 const validSen=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
 export function normalizeBankPlan(p){
@@ -26,18 +26,27 @@ export function bankAllocation({plan,balances,bills,previousBills=[],profile,tod
   const start=ym>current?ym+'-01':today,end=ym+'-'+String(daysInMonth(ym)).padStart(2,'0');
   const days=Math.max(1,Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)+1);
   const allBills=[...bills,...previousBills],commitments=outstandingCommitments(allBills),estimated=allBills.some(b=>b.estimated&&!b.paid&&!b.deleted);
-  const available=BANKS.reduce((s,k)=>s+balances[k],0),cash=Math.max(0,available),p=normalizeStudentProfile(profile);
+  const total=BANKS.reduce((s,k)=>s+(balances[k]||0),0);
+  const protectedSavings=Math.max(0,balances.maybank_savings||0);
+  const main=Math.max(0,balances.bank||0),ryt=Math.max(0,balances.ryt||0);
+  const available=(balances.bank||0)+(balances.ryt||0),p=normalizeStudentProfile(profile);
   const targets={food:(p.breakfastSen+p.lunchSen+p.dinnerSen)*days,transport:p.transportSen*days,essential:p.essentialSen*days};
   const extra=Number.isSafeInteger(extraSen)&&extraSen>0?extraSen:0;
-  const billReserve=Math.min(cash,commitments),remaining=cash-billReserve;
-  const [food,transport]=distribute([targets.food,targets.transport],remaining);
-  const essential=Math.min(targets.essential,Math.max(0,remaining-food-transport));
-  const left=Math.max(0,remaining-food-transport-essential);
+  // Existing savings are never a funding source. Ryt remains earmarked for meals.
+  // Reserve bills in Main first, then split the remaining cash across living costs.
+  const billReserve=Math.min(main,commitments),billGap=commitments-billReserve;
+  const existingFood=Math.min(ryt,targets.food);
+  const [foodTopUp,transport]=distribute([targets.food-existingFood,targets.transport],main-billReserve);
+  const food=existingFood+foodTopUp;
+  const essential=Math.min(targets.essential,Math.max(0,main-billReserve-foodTopUp-transport));
+  const left=Math.max(0,main-billReserve-foodTopUp-transport-essential);
   const reserve=Math.min(extra,left),room=left-reserve;
-  const savings=Math.min(room,Number.isSafeInteger(savingTargetSen)&&savingTargetSen>0?savingTargetSen:Math.floor(room/2));
-  const allocation={bank:cash-food-savings,maybank_savings:savings,ryt:food};
-  const required=commitments+targets.food+targets.transport+targets.essential+extra;
-  return {ym,days,available,allocation,commitments,billReserve,targets,food,transport,essential,reserve,savings,buffer:room-savings,shortfall:Math.max(0,required-available),estimated,foodPerDay:Math.floor(food/days),previousDue:outstandingCommitments(previousBills)};
+  // Additional savings, not the target balance of the savings account.
+  const savings=billGap===0&&food===targets.food&&transport===targets.transport&&essential===targets.essential&&reserve===extra
+    ?Math.min(room,Number.isSafeInteger(savingTargetSen)&&savingTargetSen>0?savingTargetSen:Math.floor(room/2)):0;
+  const allocation={bank:(balances.bank||0)-foodTopUp-savings,maybank_savings:(balances.maybank_savings||0)+savings,ryt:(balances.ryt||0)+foodTopUp};
+  const shortfall=billGap+targets.food-food+targets.transport-transport+targets.essential-essential+extra-reserve;
+  return {ym,days,total,available,protectedSavings,allocation,commitments,billReserve,billGap,targets,food,foodTopUp,transport,essential,reserve,savings,buffer:room-savings,shortfall,estimated,foodPerDay:Math.floor(food/days),previousDue:outstandingCommitments(previousBills)};
 }
 
 

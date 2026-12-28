@@ -945,11 +945,11 @@
   "days": "{n} hari hingga akhir bulan",
   "profile": "Profil kos",
   "transfer": "Rekod pindahan",
-  "manual": "Cadangan sahaja. Pindahkan wang dalam aplikasi bank, kemudian rekod di sini. Baki bukan data langsung bank.",
+  "manual": "Rekod hanya pindahan yang sudah dibuat sendiri. Aplikasi tidak mengakses atau memindahkan wang bank.",
   "short": "Kekurangan {amt}",
-  "shortNote": "Baki belum mencukupi untuk semua sasaran dan komitmen. Semak kos sebenar dan cari tambahan jika perlu. Jangan abaikan makan atau bil penting.",
+  "shortNote": "Semak bil, kos harian dan baki akaun. Simpanan sedia ada tidak digunakan. Tiada pindahan automatik.",
   "covered": "Keperluan asas diliputi",
-  "coveredNote": "Simpanan diperuntukkan selepas komitmen dan keperluan harian. Semak semula jika ada perubahan.",
+  "coveredNote": "Baki mencukupi untuk kos asas. Tambahan simpanan ialah cadangan sahaja.",
   "previous": "Termasuk komitmen bulan terdahulu {amt} yang belum dibayar.",
   "estimate": "Jumlah anggaran sehingga bil berubah disahkan.",
   "month": "Bulan elaun",
@@ -987,6 +987,16 @@
   "prefillInvalid": "Kod tidak sah. Semak dan cuba lagi.",
   "prefillReady": "Maklumat diisi. Semak baki dan tekan Simpan baki baharu.",
   "prefillHint": "Kod ini hanya mengisi borang. Tiada rekod diubah sehingga anda menyimpan.",
-  "syncCheck": "Pastikan anda menggunakan akaun yang sama dengan rekod komitmen sedia ada."
+  "syncCheck": "Pastikan anda menggunakan akaun yang sama dengan rekod komitmen sedia ada.",
+  "totalActual": "Jumlah baki sebenar",
+  "spendable": "Baki tanpa simpanan",
+  "protected": "Dilindungi",
+  "showPlan": "Lihat cadangan bajet (pilihan)",
+  "protectedNote": "Simpanan sedia ada tidak digunakan dalam pengiraan. Cadangan tidak mengubah baki anda.",
+  "savingsAdd": "Tambahan ke simpanan",
+  "foodTopUp": "Tambahan ke Ryt Bank",
+  "billGap": "Kekurangan bil di Maybank utama",
+  "foodBudget": "Bajet makan tersedia",
+  "billGapNotice": "Maybank utama belum cukup {amt} untuk bil tertunggak. Semak baki sebelum membayar."
  }
 }

@@ -1143,3 +1143,14 @@ html[data-theme=dark] .bank-account[data-bank=bank] .bank-account-numbers>div:la
 .bank-prefill button{margin-top:8px;width:100%}
 .bank-prefill .fine{margin-top:7px}
 .bank-prefill-status{padding:10px;background:var(--sage-soft);color:var(--accent-text);border-radius:11px}
+
+/* RC14: actual money first; optional estimates are separate. */
+.bank-plan-details{border:1px solid var(--line);border-radius:15px;padding:11px;min-width:0}
+.bank-plan-details summary{cursor:pointer;font-weight:700;font-size:.88rem;padding:5px 0;color:var(--text)}
+.bank-plan-details[open] summary{margin-bottom:10px}
+.bank-account-numbers{grid-template-columns:1fr}
+.bank-account-numbers>div:only-child{border:0!important;padding:0!important}
+.bank-account-numbers>div:only-child strong{color:var(--text)!important}
+.bank-account[data-bank=maybank_savings] .bank-account-top small{color:#159d86}
+html[data-theme=dark] .bank-account[data-bank=maybank_savings] .bank-account-top small{color:#7de4c7}
+.bank-gap-alert{background:#fff2e4;color:#78420c;padding:10px 12px;border-radius:12px;font-size:.8rem;margin:0;line-height:1.45}html[data-theme=dark] .bank-gap-alert{background:#472e22;color:#ffd4a9}

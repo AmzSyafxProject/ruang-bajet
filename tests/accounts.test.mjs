@@ -37,3 +37,23 @@ test('record transfers to named bank accounts',()=>{
   assert.equal(a.to,'maybank_savings');
   assert.equal(F.normalizeTx({...tx({kind:'expense',method:'ryt'}),updatedAt:plan.cutoff}).method,'ryt');
 });
+test('existing savings are excluded and additional savings are zero when essentials cannot be covered',()=>{
+  const balances={bank:100000,maybank_savings:60000,ryt:0}, orig={...balances};
+  const p=A.bankAllocation({plan,balances,bills:[{amountSen:45000,paid:false}],today:'2026-12-28'});
+  assert.equal(p.total,160000);assert.equal(p.available,100000);assert.equal(p.protectedSavings,60000);
+  assert.equal(p.savings,0);assert.equal(p.allocation.maybank_savings,60000);
+  assert.ok(p.foodTopUp<=55000);assert.ok(p.shortfall>0);assert.deepEqual(balances,orig);
+  assert.equal(Object.values(p.allocation).reduce((a,n)=>a+n,0),p.total);
+});
+test('already transferred food funds and savings are not silently reassigned to bills',()=>{
+  const balances={bank:4000,maybank_savings:75000,ryt:85000};
+  const p=A.bankAllocation({plan,balances,bills:[{amountSen:45000,paid:false}],today:'2026-12-28'});
+  assert.equal(p.billGap,41000);assert.equal(p.foodTopUp,0);assert.equal(p.savings,0);
+  assert.deepEqual(p.allocation,balances);assert.equal(p.available,89000);
+});
+test('additional savings comes only from surplus in main account, never existing savings or Ryt',()=>{
+  const balances={bank:100000,maybank_savings:90000,ryt:60000};
+  const p=A.bankAllocation({plan,balances,bills:[],today:'2027-01-28',savingTargetSen:25000});
+  assert.equal(p.savings,25000);assert.equal(p.allocation.maybank_savings,115000);
+  assert.equal(p.allocation.ryt,60000);assert.equal(p.allocation.bank,75000);
+});

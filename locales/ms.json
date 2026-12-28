@@ -1058,5 +1058,29 @@
   "receiptNote": "Salin teks resit, atau guna Live Text pada gambar. Amaun dikesan pada peranti sahaja. Jangan tampal OTP atau nombor kad.",
   "receiptText": "Teks resit (pilihan)",
   "receiptCheck": "Semak amaun resit dan isi jumlah sebenar."
+ },
+ "moneyHealth": {
+  "eyebrow": "FINANCIAL HEALTH",
+  "title": "Unjuran kewangan",
+  "outPct": "Dijangka keluar",
+  "out": "Belanja dirancang",
+  "left": "Unjuran baki akhir",
+  "protected": "Simpanan terlindung {amt}",
+  "short": "Kekurangan",
+  "positive": "Baki positif",
+  "noCash": "Tiada baki",
+  "noCashNote": "Masukkan baki akaun untuk melihat unjuran.",
+  "gap": "Kos dirancang melebihi baki sebanyak {amt}. Semak bil dan kos harian.",
+  "remaining": "Anggaran baki {amt} selepas kos untuk {n} hari.",
+  "details": "Lihat graf dan pecahan kos",
+  "chartNote": "Simulasi: asingkan bil dahulu, kemudian kos harian diagih sama rata. Bukan transaksi sebenar.",
+  "note": "Anggaran berdasarkan baki tanpa simpanan, bil tertunggak dan sasaran kos harian. Pendapatan akan datang tidak ditambah.",
+  "bills": "Komitmen",
+  "food": "Makan minum",
+  "transport": "Minyak / perjalanan",
+  "essential": "Keperluan lain",
+  "today": "Hari ini",
+  "day": "Hari {n}",
+  "chartLabel": "Unjuran baki akhir {amt}"
  }
 }

@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc21" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc22" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -127,6 +127,7 @@
           <div class="bank-actions"><button class="secondary-btn" type="button" id="bank-profile" data-i18n="bank.profile">Profil kos</button><button class="secondary-btn" type="button" id="bank-transfer" data-i18n="bank.transfer" hidden>Rekod pindahan</button></div>
         </article></div>
         <button class="secondary-btn smart-home" id="smart-home" type="button" data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button>
+        <details class="panel partner-panel"><summary><span data-i18n="partner.title">Kongsi dengan partner</span><span data-i18n="partner.readOnly">Baca sahaja</span></summary><p class="fine" id="partner-status" role="status"></p><p class="fine" id="partner-time"></p><p class="fine" data-i18n="partner.note">Ringkasan dikemas kini selepas rekod disimpan ke awan.</p><div class="partner-actions"><button class="secondary-btn" id="partner-create" type="button" data-i18n="partner.create">Cipta pautan peribadi</button><button class="secondary-btn" id="partner-copy" type="button" data-i18n="partner.copy" hidden>Salin pautan</button><button class="secondary-btn" id="partner-revoke" type="button" data-i18n="partner.revoke" hidden>Hentikan perkongsian</button></div></details>
         <div class="month-nav dash-month"><button class="icon-btn" id="dm-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="dm-label" aria-live="polite"></span><button class="icon-btn" id="dm-next" type="button" aria-label="›">›</button></div>
 
         <div class="payday-layout">
@@ -586,6 +587,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc21"></script>
+  <script type="module" src="app.js?v=5.0.0-rc22"></script>
 </body>
 </html>

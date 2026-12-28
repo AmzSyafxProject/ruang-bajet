@@ -1155,5 +1155,26 @@
   "shortBig": "SHORT BY {amt}",
   "zeroBig": "NO SPENDING MONEY LEFT",
   "fuelPaid": "Recorded fuel / travel spending of {amt} is accounted for."
+ },
+ "partner": {
+  "title": "Share with partner",
+  "readOnly": "Read only",
+  "note": "Summary updates after records are saved to the cloud. No permission to edit records or make payments.",
+  "signIn": "Sign in to your Ruang Bajet account first.",
+  "loading": "Checking sharing…",
+  "error": "Connection failed. Try again after cloud sync.",
+  "active": "Sharing is active.",
+  "off": "No private link yet.",
+  "updated": "Updated: {time}",
+  "create": "Create private link",
+  "rotate": "Replace link",
+  "copy": "Copy link",
+  "revoke": "Stop sharing",
+  "consent": "Share your available balance, total savings, unpaid commitments, estimated fuel, reserves and daily spending limit. Anyone with the link can view this summary. No account numbers or transaction details. You can stop sharing at any time.",
+  "rotateNote": "The previous link will stop working immediately.",
+  "link": "Private partner link",
+  "linkNote": "Share only with your partner. Do not publish this link.",
+  "copied": "Link copied.",
+  "revokeNote": "The partner link will stop working when sharing is disabled."
  }
 }

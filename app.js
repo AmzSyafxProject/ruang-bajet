@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc21';
-import * as sync from './js/sync.js?v=5.0.0-rc21';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc21';
-import * as F from './js/finance.js?v=5.0.0-rc21';
-import * as P from './js/plans.js?v=5.0.0-rc21';
-import * as R from './js/reports.js?v=5.0.0-rc21';
-import * as C from './js/coach.js?v=5.0.0-rc21';
-import * as S from './js/student.js?v=5.0.0-rc21';
-import * as A from './js/accounts.js?v=5.0.0-rc21';
-import * as CAP from './js/capture.js?v=5.0.0-rc21';
-import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc21';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc21';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc21';
+import * as store from './js/store.js?v=5.0.0-rc22';
+import * as sync from './js/sync.js?v=5.0.0-rc22';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc22';
+import * as F from './js/finance.js?v=5.0.0-rc22';
+import * as P from './js/plans.js?v=5.0.0-rc22';
+import * as R from './js/reports.js?v=5.0.0-rc22';
+import * as C from './js/coach.js?v=5.0.0-rc22';
+import * as S from './js/student.js?v=5.0.0-rc22';
+import * as A from './js/accounts.js?v=5.0.0-rc22';
+import * as CAP from './js/capture.js?v=5.0.0-rc22';
+import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc22';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc22';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc22';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -155,6 +155,7 @@ function render() {
   renderStatus();
   renderSettings();
   smartRender();
+  partnerRender();
 }
 
 function renderHome(list) {
@@ -1038,7 +1039,7 @@ const bankPlan=()=>A.normalizeBankPlan(store.getSetting('bankPlan'));
 const bankTitles={bank:'main',maybank_savings:'saving',ryt:'food'};
 const bankPurpose={bank:'mainPurpose',maybank_savings:'savingPurpose',ryt:'foodPurpose'};
 const bankPriority={bank:['priorityMain','main'],ryt:['priorityFood','food'],maybank_savings:['prioritySaving','saving']};
-function accountPlan(today=F.dateStr()){
+function accountPlan(today=F.dateStr(),forceSimple=false){
   const plan=bankPlan();if(!plan)return null;
   const current=F.monthKey(today),ym=plan.month<current?current:plan.month;
   const baselineMonth=F.recordMonth(plan.cutoff),priorMonth=ym>current?current:plan.month===ym&&baselineMonth<ym?baselineMonth:'';
@@ -1046,7 +1047,7 @@ function accountPlan(today=F.dateStr()){
   const profile=budgetProfile(ym);
   const travelBy=F.categoryTotals(A.activeLedger(ledger(),plan).filter(x=>!x.ref?.startsWith('bill:')),ym,today);
   const travelSpentSen=(travelBy.petrol||0)+(travelBy.pengangkutan||0);
-  const result=A.bankAllocation({plan,balances,profile,automatic:profile.budgetMode==='auto',simple:profile.budgetMode==='auto',travelSpentSen,today,bills:store.monthlyExpenses(ym,true),previousBills:priorMonth?store.monthlyExpenses(priorMonth,true):[],extraSen:res.extraSen||0,savingTargetSen:store.getSetting('targetSen')||0});
+  const result=A.bankAllocation({plan,balances,profile,automatic:forceSimple||profile.budgetMode==='auto',simple:forceSimple||profile.budgetMode==='auto',travelSpentSen,today,bills:store.monthlyExpenses(ym,true),previousBills:priorMonth?store.monthlyExpenses(priorMonth,true):[],extraSen:res.extraSen||0,savingTargetSen:store.getSetting('targetSen')||0});
   return {plan,balances,...result};
 }
 function renderMoneyHealth(v){
@@ -1690,6 +1691,81 @@ $('smart-receipt').onclick=async()=>{
 setInterval(()=>{if(smartEnabled()&&document.visibilityState==='visible')smartPull();},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&smartEnabled())smartPull();});
 
+// Partner sharing is explicit, read-only and restricted to aggregates. No bank or
+// ledger access is granted by the private link. A revoked link cannot be recreated by sync.
+let partnerOwner='',partnerShare=null,partnerBusy=false,partnerError=false,partnerLoaded=false,partnerLast='';
+const partnerSnapshot=()=>{
+ const v=accountPlan(F.dateStr(),true);if(!v)return null;
+ return {month:v.ym,days:v.days,available:v.available,bills:v.commitments,fuel:v.targets.transport,reserve:v.extraTarget,savings:v.protectedSavings,estimated:!!v.estimated};
+};
+function partnerCheck(){
+ const uid=smartUid();
+ if(uid!==partnerOwner){partnerOwner=uid;partnerShare=null;partnerLoaded=false;partnerError=false;partnerLast='';}
+ return uid;
+}
+function partnerSavedKey(uid){
+ try{const k=JSON.parse(prefGet('rb-partner-'+uid)||'null');return k?.id===partnerShare?.id&&/^[a-f0-9]{64}$/.test(k?.key||'')?k.key:'';}catch{return '';}
+}
+function partnerRender(){
+ const uid=partnerCheck(),s=partnerShare;
+ $('partner-status').textContent=t(!uid?'partner.signIn':partnerBusy?'partner.loading':partnerError?'partner.error':s?'partner.active':partnerLoaded?'partner.off':'partner.loading');
+ $('partner-time').textContent=s?.updated_at?t('partner.updated',{time:new Date(s.updated_at).toLocaleString(getLang()==='ms'?'ms-MY':'en-MY',{dateStyle:'short',timeStyle:'short'})}):'';
+ $('partner-create').textContent=t(s?'partner.rotate':'partner.create');
+ $('partner-create').disabled=!uid||partnerBusy||!partnerLoaded||!bankPlan();
+ $('partner-copy').hidden=!s||!partnerSavedKey(uid);$('partner-copy').disabled=partnerBusy;
+ $('partner-revoke').hidden=!s;$('partner-revoke').disabled=partnerBusy;
+}
+async function partnerPull(){
+ const uid=partnerCheck();
+ if(!uid||partnerBusy||!store.state.ready||sync.status.phase!=='idle'||store.pendingItems().length||!navigator.onLine)return;
+ partnerBusy=true;partnerRender();
+ try{
+  const r=await smartRequest('partner/status',uid);if(uid!==smartUid())return;
+  partnerShare=r.share;partnerLoaded=true;partnerError=false;
+  if(!partnerShare){partnerLast='';prefSet('rb-partner-'+uid,'');return;}
+  const snapshot=partnerSnapshot();if(!snapshot)return;
+  const signature=JSON.stringify([partnerShare.id,snapshot]);
+  if(signature!==partnerLast){
+   if(sync.status.phase!=='idle'||store.pendingItems().length)return;
+   const u=await smartRequest('partner/update',uid,{id:partnerShare.id,snapshot});
+   if(uid===smartUid()){partnerShare.updated_at=u.updated_at;partnerLast=signature;}
+  }
+ }catch{if(uid===smartUid())partnerError=true;}
+ finally{partnerBusy=false;partnerRender();}
+}
+function partnerLink(key){return new URL('preview/partner/#'+key,location.href).href;}
+async function partnerShowLink(key){
+ const p=ask({title:t('partner.link'),body:'<p class="fine">'+esc(t('partner.linkNote'))+'</p><textarea id="partner-link-value" readonly rows="3" aria-label="'+esc(t('partner.link'))+'"></textarea><button type="button" class="secondary-btn" id="partner-link-copy">'+esc(t('partner.copy'))+'</button>',actions:[{label:t('common.close'),value:true}]});
+ const box=$('partner-link-value');box.value=partnerLink(key);
+ $('partner-link-copy').onclick=async()=>{try{await navigator.clipboard.writeText(box.value);toast(t('partner.copied'),{kind:'ok'});}catch{box.focus();box.select();}};
+ await p;box.value='';$('dialog-body').innerHTML='';
+}
+$('partner-create').onclick=async()=>{
+ const uid=partnerCheck();if(!uid||partnerBusy||dialogResolve)return;
+ const ok=await ask({title:t(partnerShare?'partner.rotate':'partner.create'),body:'<p>'+esc(t('partner.consent'))+'</p>'+ (partnerShare?'<p>'+esc(t('partner.rotateNote'))+'</p>':''),actions:[{label:t('common.cancel'),value:false},{label:t('partner.create'),value:true,kind:'add-btn'}]});
+ if(!ok||uid!==smartUid())return;
+ partnerBusy=true;partnerRender();
+ try{
+  await sync.syncNow();if(uid!==smartUid()||sync.status.phase!=='idle'||store.pendingItems().length)throw Error('Cloud pending');
+  const snapshot=partnerSnapshot();if(!snapshot)throw Error('No balance');
+  const r=await smartRequest('partner/create',uid,snapshot);
+  partnerShare={id:r.id,updated_at:r.updated_at};partnerLast=JSON.stringify([r.id,snapshot]);partnerLoaded=true;partnerError=false;
+  prefSet('rb-partner-'+uid,JSON.stringify({id:r.id,key:r.key}));
+  await partnerShowLink(r.key);
+ }catch{partnerError=true;toast(t('partner.error'),{kind:'error'});}
+ finally{partnerBusy=false;partnerRender();}
+};
+$('partner-copy').onclick=()=>{const key=partnerSavedKey(partnerCheck());if(key&&!dialogResolve)partnerShowLink(key);};
+$('partner-revoke').onclick=async()=>{
+ const uid=partnerCheck(),id=partnerShare?.id;if(!uid||!id||partnerBusy||dialogResolve)return;
+ const ok=await ask({title:t('partner.revoke'),body:'<p>'+esc(t('partner.revokeNote'))+'</p>',actions:[{label:t('common.cancel'),value:false},{label:t('partner.revoke'),value:true,kind:'add-btn'}]});
+ if(!ok||uid!==smartUid())return;
+ partnerBusy=true;partnerRender();
+ try{await smartRequest('partner/revoke',uid,{id});partnerShare=null;partnerLast='';prefSet('rb-partner-'+uid,'');partnerError=false;}
+ catch{partnerError=true;}
+ finally{partnerBusy=false;partnerRender();partnerPull();}
+};
+setInterval(()=>{if(document.visibilityState==='visible')partnerPull();},60000);
 // ---------- Permulaan ----------
 store.subscribe(type => (type === 'status' ? renderStatus() : render()));
 sync.subscribe((type, detail) => {
@@ -1697,6 +1773,7 @@ sync.subscribe((type, detail) => {
   if (prefGet('rb-acct') === '1' && sync.status.uid && !sync.status.email && ['idle', 'error'].includes(sync.status.phase)) { try { localStorage.removeItem('rb-acct'); } catch { /* */ } showGate(); }
   renderStatus(); renderSettings(); smartRender();
   if(sync.status.phase==='idle'&&smartEnabled()&&!smartLoaded&&!smartBusy)smartPull();
+  if(sync.status.phase==='idle')partnerPull();else partnerRender();
 });
 addEventListener('online', renderStatus);
 addEventListener('offline', renderStatus);

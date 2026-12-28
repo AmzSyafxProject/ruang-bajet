@@ -1786,3 +1786,64 @@ input,select,textarea{max-width:100%;min-width:0}
 .settings-footer-note{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--muted);font-size:.72rem;line-height:1.3;padding:6px 0 14px;text-align:center}.settings-footer-note img{border-radius:8px;flex:none}@keyframes settings-expand{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:350px){.settings-profile-main{grid-template-columns:44px minmax(0,1fr) auto;gap:8px}.settings-profile .profile-avatar{width:44px;height:44px}.settings-profile-copy h2{font-size:1.05rem}.settings-shortcut{padding:10px 8px}.settings-shortcut b{font-size:.76rem}.settings-shortcut small{font-size:.62rem}#view-tetapan .settings-row>summary{gap:9px;padding:10px}.settings-row-text>b{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){#view-tetapan .settings-body{animation:none!important}.settings-chevron,.settings-shortcut{transition:none!important}}
+
+/* RC28 · iOS-inspired fixed glass shell. App zoom is reversible in Settings. */
+html[data-zoom=lock]{touch-action:pan-x pan-y;overscroll-behavior-x:none}
+html[data-zoom=lock] body{touch-action:pan-x pan-y}
+html[data-zoom=lock] button,html[data-zoom=lock] a,html[data-zoom=lock] summary{touch-action:manipulation}
+html[data-zoom=allow] .wallet-track{touch-action:auto}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1rem)}
+html{scroll-padding-top:calc(74px + env(safe-area-inset-top,0px))}
+:root{--ios-header:62px;--ios-nav:73px;--ios-glass:rgba(248,251,255,.93);--ios-stroke:rgba(72,107,145,.20);--ios-glow:rgba(22,46,76,.15)}
+:root[data-theme=dark]{--ios-glass:rgba(18,30,48,.94);--ios-stroke:rgba(150,184,224,.19);--ios-glow:rgba(0,0,0,.4)}
+#topbar{position:sticky;top:0;isolation:isolate;z-index:60;background:var(--ios-glass);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border-bottom:1px solid var(--ios-stroke);box-shadow:0 6px 22px -18px var(--ios-glow);padding-top:env(safe-area-inset-top,0px)}
+#topbar .appbar-in{min-height:var(--ios-header);height:var(--ios-header);gap:10px;padding-block:7px;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));align-items:center;justify-content:flex-start}
+#topbar .menu-btn,#topbar #top-add{width:44px;height:44px;min-width:44px;border:1px solid var(--ios-stroke);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 10px -7px var(--ios-glow);transition:transform .2s,background .2s}
+#topbar #top-add{background:linear-gradient(140deg,#b9f1de,#62d6b5);color:#143d39;border-color:#86e0c6;box-shadow:0 4px 12px #2eae9233}
+#topbar .menu-btn:active,#topbar #top-add:active{transform:scale(.92)}#topbar .icon-btn svg{width:22px;height:22px;stroke-width:1.8}
+#topbar .appbar-brand{display:flex;flex:1 1 auto;min-width:0;gap:9px;align-items:center}#topbar .appbar-brand img{width:36px;height:36px;border-radius:11px;box-shadow:0 3px 8px -4px #0c233f77}#topbar .appbar-brand>div{min-width:0;flex:1}#topbar .appbar-brand small{display:block;color:var(--muted);font-size:.61rem;line-height:1.15;letter-spacing:.09em;font-weight:750}#topbar .page-title{font-size:clamp(1rem,.85rem + .6vw,1.2rem);line-height:1.25;color:var(--ink);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;letter-spacing:-.025em}
+#topbar .top-meta{display:flex;align-items:center;gap:7px;flex:none;min-width:0;margin:0}
+.sync-cluster{display:grid;position:relative;grid-template:44px/44px;flex:none;align-items:center;justify-items:center}
+#topbar .status-chip{grid-area:1/1;width:44px;height:44px;border-radius:15px;max-width:none;padding:0;display:grid;place-items:center;border:1px solid var(--ios-stroke);background:var(--surface);box-shadow:none}
+#topbar .status-dot{height:10px;width:10px;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 8%,transparent);color:var(--muted)}
+#topbar .status-chip[data-kind=ok] .status-dot{color:var(--positive);background:currentColor}#topbar .status-chip[data-kind=warn] .status-dot{color:var(--warn);background:currentColor}#topbar .status-chip[data-kind=err] .status-dot{color:var(--danger);background:currentColor}
+#topbar .status-chip #saved-status{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);white-space:nowrap;overflow:hidden}
+#topbar .retry-btn{grid-area:1/1;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:15px;background:var(--surface);border:1px solid var(--ios-stroke);color:var(--danger);position:relative;transition:transform .18s}
+#topbar .retry-btn[hidden]{display:none}#topbar .retry-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#topbar .retry-btn:active{transform:scale(.93)}#topbar .retry-btn::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;background:var(--danger);border-radius:50%;border:1px solid var(--surface)}
+@media(min-width:900px){.sync-cluster{grid-template:44px/minmax(44px,auto)}#topbar .status-chip{width:auto;min-width:44px;display:flex;gap:8px;padding-inline:12px}#topbar .status-chip #saved-status{position:static;width:auto;height:auto;clip:auto;max-width:190px;overflow:hidden;text-overflow:ellipsis;font-size:.75rem}#topbar .sync-cluster[data-retry=true]{grid-template:44px/44px}#topbar .sync-cluster[data-retry=true] .status-chip #saved-status{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0)}}
+@media(max-width:1023.98px){
+ :root{--nav-h:calc(var(--ios-nav) + 18px)}
+ #topbar{position:fixed;left:0;right:0;top:0;width:100%;box-sizing:border-box}
+ body{padding-top:calc(var(--ios-header) + env(safe-area-inset-top,0px) + 1px);padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 18px)}
+ #ptr-indicator{top:calc(var(--ios-header) + env(safe-area-inset-top,0px) + 8px)}
+ #app-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;justify-items:stretch;left:max(9px,env(safe-area-inset-left,0px));right:max(9px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-width:520px;margin-inline:auto;height:var(--ios-nav);padding:5px;gap:0;border-radius:28px;border:1px solid var(--ios-stroke);background:var(--ios-glass);-webkit-backdrop-filter:blur(24px) saturate(165%);backdrop-filter:blur(24px) saturate(165%);box-shadow:0 8px 28px var(--ios-glow),inset 0 1px 0 rgba(255,255,255,.10);overflow:visible;touch-action:none;isolation:isolate}
+ #app-nav .nav-ind{display:block!important;left:0;top:5px;bottom:5px;height:auto;border:1px solid var(--ios-stroke);border-radius:21px;background:color-mix(in srgb,var(--surface-2) 82%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);pointer-events:none;z-index:0;transition:transform 330ms cubic-bezier(.22,.9,.32,1),width 330ms cubic-bezier(.22,.9,.32,1),opacity 150ms}
+ #app-nav .nav-ind:not(.ready){opacity:0}
+ #app-nav .nav-ind.dragging{top:5px;bottom:5px;opacity:.9;scale:1.025;box-shadow:0 5px 18px var(--ios-glow)}
+ #app-nav>a{height:auto;min-height:60px;margin:0;padding:3px 1px 2px!important;gap:3px;border-radius:20px;display:flex;justify-content:center;align-items:center;color:var(--muted);background:transparent!important;z-index:1;position:relative;touch-action:none}
+ #app-nav>a::before{display:none!important}
+ #app-nav>a .nav-glyph{min-width:0;width:38px;height:33px;min-height:33px;border-radius:12px;padding:0;background:transparent;color:var(--muted);display:grid;place-items:center;transition:color .2s,transform .2s,background .2s}
+ #app-nav>a .nav-glyph svg{width:23px;height:23px;stroke-width:1.75;animation:none;transform:none;stroke:currentColor;transition:stroke .2s,transform .2s}
+ #app-nav>a .nav-label{display:block;font-size:clamp(.59rem,2.65vw,.72rem)!important;font-weight:650;line-height:1.2;white-space:nowrap;overflow:visible;text-overflow:clip;padding:0}
+ #app-nav>a[aria-current=page]{color:var(--tab-tone,var(--accent-text))}
+ #app-nav>a[aria-current=page] .nav-glyph,#app-nav>a[data-hover] .nav-glyph{color:var(--tab-tone,var(--accent-text));background:color-mix(in srgb,var(--tab-tone,var(--accent-text)) 14%,transparent)}
+ #app-nav>a[data-tab=utama] .nav-glyph{width:43px;height:35px;min-height:35px;border-radius:14px;background:linear-gradient(145deg,#aaf1d8,#62ccab);color:#143f39;border:1px solid #75dabb;box-shadow:0 4px 10px #1d98702b}
+ #app-nav>a[data-tab=utama] .nav-glyph svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.9}
+ #app-nav>a[data-tab=utama][aria-current=page] .nav-glyph{background:linear-gradient(145deg,#c4f5e5,#66d9b7);box-shadow:0 5px 14px #2cbe9a4a;color:#143f39;transform:translateY(-1px)}
+ #app-nav>a:active .nav-glyph{transform:scale(.90)}
+ .kb-open #app-nav{transform:translateY(145%);opacity:0;pointer-events:none}
+ .toasts{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 10px)}
+ .priority-panel{scroll-margin-top:calc(var(--ios-header) + env(safe-area-inset-top,0px) + 12px)}
+}
+@media(max-width:350px){#topbar .appbar-in{gap:7px;padding-inline:9px}#topbar .appbar-brand{gap:6px}#topbar .appbar-brand img{width:32px;height:32px}#topbar .appbar-brand small{font-size:.53rem}#topbar .page-title{font-size:.92rem}#topbar .top-meta{gap:4px}#app-nav{left:6px;right:6px;border-radius:24px;padding:4px}#app-nav>a .nav-label{font-size:.59rem!important}}
+.zoom-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 2px;border-top:1px solid var(--line);font-size:.85rem}.zoom-setting>span{display:grid;gap:4px;min-width:0}.zoom-setting small{font-size:.72rem;color:var(--muted);font-weight:500;line-height:1.35}.zoom-setting input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:28px;min-height:28px;padding:0;margin:0;border-radius:99px;position:relative;background:var(--surface-2);border:1px solid var(--line);flex:none;cursor:pointer;transition:background .2s}.zoom-setting input[type=checkbox]::before{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}.zoom-setting input:checked{background:#239c80;border-color:#239c80}.zoom-setting input:checked::before{transform:translateX(20px)}
+@media(prefers-reduced-motion:reduce){#app-nav .nav-ind,#app-nav .nav-glyph,#topbar .icon-btn,.zoom-setting input,.zoom-setting input::before{transition:none!important}}
+@media print{body{padding-top:0!important;padding-bottom:0!important}}
+/* A single, short transition keeps content present during fast tab changes. */
+.view.entering{animation:ios-page-in 190ms cubic-bezier(.22,.8,.25,1) both}
+.view.entering>*,.view.entering .summary-grid>*,.view.entering .duo>*,.view.entering .hero>*,.view.entering .bill-visual,.view.entering .finance-tile,.view.entering .student-panel,.view.entering .student-tile,.view.entering .bank-panel,.view.entering .bank-account,.view.entering .payday-layout,.view.entering .smart-home{animation:none!important}
+#topbar .page-title.swap{animation:ios-title-in 170ms ease-out both}
+#app-nav a,#topbar button{-webkit-tap-highlight-color:transparent}
+@keyframes ios-page-in{from{opacity:.90;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ios-title-in{from{opacity:.85;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.view.entering,#topbar .page-title.swap{animation:none!important}}

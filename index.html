@@ -2,14 +2,14 @@
 <html lang="ms" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#F4F7FA" />
   <meta name="color-scheme" content="light dark" />
   <title>Ruang Bajet — dashboard kewangan peribadi</title>
   <script>/* tema & bahasa sebelum cat pertama — elak kerlipan */
     try{var th=localStorage.getItem('rb-theme')||'system',h=document.documentElement;
     h.dataset.theme=(th==='dark'||(th==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light';
-    h.dataset.themePref=th;h.lang=localStorage.getItem('rb-lang')==='en'?'en':'ms';}catch(e){}
+    h.dataset.themePref=th;h.dataset.zoom=localStorage.getItem('rb-zoom')==='1'?'allow':'lock';if(h.dataset.zoom==='allow')document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, viewport-fit=cover';h.lang=localStorage.getItem('rb-lang')==='en'?'en':'ms';}catch(e){}
   </script>
   <link rel="icon" type="image/svg+xml" href="logo.svg?v=rc9">
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=rc9">
@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc27" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc28" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -37,8 +37,8 @@
       <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="drawer" data-i18n-attr="aria-label:nav.menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="appbar-brand"><img src="logo.svg?v=rc9" alt="" width="34" height="34"><div><small>RUANG BAJET</small><h1 class="page-title" id="page-title">Utama</h1></div></div>
       <div class="top-meta">
-        <div class="status-chip" id="status-chip" data-kind="load" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="saved-status">Memuatkan…</span></div>
-        <button class="retry-btn" id="status-retry" type="button" hidden data-i18n="common.retry">Cuba lagi</button>
+        <div class="sync-cluster" id="sync-cluster"><div class="status-chip" id="status-chip" data-kind="load" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="saved-status">Memuatkan…</span></div>
+        <button class="retry-btn" id="status-retry" type="button" hidden data-i18n-attr="aria-label:common.retry;title:common.retry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 .5 7M19 3v5h-5"/></svg></button></div>
         <button class="icon-btn lime" id="top-add" type="button" data-i18n-attr="aria-label:nav.add;title:nav.add" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
@@ -483,7 +483,7 @@
             <button type="button" role="radio" data-theme-pref="dark"><span class="theme-sample theme-dark" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="set.dark">Gelap</span></button>
             <button type="button" role="radio" data-theme-pref="system"><span class="theme-sample theme-system" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="set.system">Ikut sistem</span></button>
           </div>
-          <p class="fine" data-i18n="set.themeNote"></p>
+          <p class="fine" data-i18n="set.themeNote"></p><label class="zoom-setting"><span><b data-i18n="settingsUI.zoomTitle">Benarkan zum</b><small data-i18n="settingsUI.zoomNote">Hidupkan jika perlu membesarkan paparan.</small></span><input id="zoom-toggle" type="checkbox" role="switch"></label>
           </div></details><details class="panel settings-fold settings-row " id="settings-language"><summary><span class="settings-icon tone-teal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span><div class="settings-row-text"><b data-i18n="set.language"></b><small id="settings-lang-current">—</small></div><span class="settings-chevron" aria-hidden="true"></span></summary><div class="settings-body"><div class="seg" role="radiogroup" id="lang-seg" data-i18n-attr="aria-label:set.language">
             <button type="button" role="radio" data-lang="ms">Bahasa Melayu</button>
             <button type="button" role="radio" data-lang="en">English</button>
@@ -532,9 +532,9 @@
 
   <nav class="app-nav" id="app-nav" data-i18n-attr="aria-label:nav.menu" aria-label="Menu utama">
     <span class="nav-ind" aria-hidden="true"></span>
-    <a href="#utama" data-tab="utama"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21h-6v-7H9v7H3z"/></svg></span><span class="nav-label" data-i18n="nav.home">Utama</span></a>
     <a href="#akaun" data-tab="akaun"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-label" data-i18n="nav.accounts">Akaun</span></a>
     <a href="#transaksi" data-tab="transaksi"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></span><span class="nav-label" data-i18n="month.navTransactions">Transaksi</span></a>
+    <a href="#utama" data-tab="utama"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21h-6v-7H9v7H3z"/></svg></span><span class="nav-label" data-i18n="nav.home">Utama</span></a>
     <a href="#bajet" data-tab="bajet"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><span class="nav-label" data-i18n="nav.budget">Bajet</span></a>
     <a href="#tetapan" data-tab="tetapan"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="nav-label" data-i18n="nav.profile">Profil</span></a>
     <button class="nav-fab" id="nav-fab" type="button" hidden data-i18n-attr="aria-label:nav.add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -606,6 +606,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc27"></script>
+  <script type="module" src="app.js?v=5.0.0-rc28"></script>
 </body>
 </html>

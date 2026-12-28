@@ -32,3 +32,11 @@ test('settings groups preserve actual controls and keep destructive actions nest
  assert.match(s,/<details class="settings-advanced">[\s\S]*id="reset-btn"[\s\S]*<\/details>/);
  assert.ok(!s.includes('id="preview-fig"'),'never display a misleading sample balance in settings');
 });
+test('mobile shell places Home at center and supports reversible zoom lock',()=>{
+ const nav=html.slice(html.indexOf('<nav class="app-nav"'),html.indexOf('</nav>',html.indexOf('<nav class="app-nav"')));
+ assert.deepEqual([...nav.matchAll(/<a href="#[^"]+" data-tab="([^"]+)"/g)].map(m=>m[1]),['akaun','transaksi','utama','bajet','tetapan']);
+ assert.match(html,/<meta name="viewport" content="[^"]*maximum-scale=1, user-scalable=no/);
+ assert.ok(views.tetapan.includes('id="zoom-toggle"'));
+ const script=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ assert.ok(script.includes("prefSet('rb-zoom'"));
+});

@@ -1,6 +1,6 @@
 // Utiliti kecil yang dikongsi semua modul.
-import { t, moneyFmt, fmtDateTimeL } from './i18n.js?v=5.0.0-rc13';
-export const APP_VERSION = '5.0.0-rc13';
+import { t, moneyFmt, fmtDateTimeL } from './i18n.js?v=5.0.0-rc14';
+export const APP_VERSION = '5.0.0-rc14';
 export const SCHEMA_VERSION = 3;
 
 // Wang disimpan sebagai integer sen supaya tiada ralat titik apung.

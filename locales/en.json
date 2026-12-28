@@ -945,11 +945,11 @@
   "days": "{n} days until month end",
   "profile": "Cost profile",
   "transfer": "Record transfer",
-  "manual": "Suggestions only. Transfer money in your bank app, then record it here. Balances are not live bank data.",
+  "manual": "Only record transfers you have already made yourself. This app cannot access or move bank funds.",
   "short": "Shortfall {amt}",
-  "shortNote": "Funds cannot cover all targets and commitments. Review actual costs and seek extra funds if needed. Do not skip meals or essential bills.",
+  "shortNote": "Review bills, daily expenses and account balances. Existing savings are excluded. No automatic transfers.",
   "covered": "Essential costs covered",
-  "coveredNote": "Savings are allocated after bills and daily essentials. Review if costs change.",
+  "coveredNote": "Essential costs are covered. Additional savings are optional.",
   "previous": "Includes {amt} unpaid commitments from an earlier month.",
   "estimate": "Estimated until variable bills are confirmed.",
   "month": "Allowance month",
@@ -987,6 +987,16 @@
   "prefillInvalid": "Invalid code. Check and try again.",
   "prefillReady": "Balances filled. Review them and select Save new balances.",
   "prefillHint": "This code only fills the form. Nothing changes until you save.",
-  "syncCheck": "Make sure you are using the same account as your existing commitments."
+  "syncCheck": "Make sure you are using the same account as your existing commitments.",
+  "totalActual": "Total recorded balance",
+  "spendable": "Balance excluding savings",
+  "protected": "Protected",
+  "showPlan": "View optional budget plan",
+  "protectedNote": "Existing savings are excluded from the plan. Suggestions never change your balances.",
+  "savingsAdd": "Additional savings",
+  "foodTopUp": "Additional funds for Ryt",
+  "billGap": "Bill shortfall in Maybank Main",
+  "foodBudget": "Available food budget",
+  "billGapNotice": "Maybank Main is short by {amt} for unpaid bills. Check your balance before paying."
  }
 }

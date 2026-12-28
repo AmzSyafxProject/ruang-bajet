@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc16" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc17" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -72,9 +72,18 @@
           <h2 class="hero-title" data-i18n="month.heading">Ringkasan bulanan</h2>
         </div>
 
-        <button class="secondary-btn smart-home" id="smart-home" type="button" data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button><div id="home-bank-slot"><article class="panel bank-panel" id="bank-panel">
+        <div id="home-bank-slot"><article class="panel bank-panel" id="bank-panel">
           <header class="bank-title"><div><p class="priority-kicker" data-i18n="bank.kicker">PELAN TIGA AKAUN</p><h2 data-i18n="bank.title">Akaun saya</h2><p class="fine" id="bank-period" data-i18n="bank.notLinked">Baki direkod sendiri</p></div><button type="button" class="student-edit" id="bank-edit" data-i18n="bank.setup">Mula dengan baki sebenar</button></header>
-          <div class="bank-total"><div><span data-i18n="bank.spendable">Baki tanpa simpanan</span><strong id="bank-spendable">—</strong></div><div><small data-i18n="bank.totalActual">Jumlah baki sebenar</small><b id="bank-total">—</b><div id="bank-allowance-block" hidden><small data-i18n="bank.allowance">Elaun asal</small><b id="bank-allowance">—</b></div></div></div>
+          <div class="bank-total"><div><span data-i18n="bank.spendable">Baki tanpa simpanan</span><strong id="bank-spendable">—</strong></div><div><div><small data-i18n="bank.totalActual">Jumlah baki sebenar</small><b id="bank-total">—</b></div><div id="bank-allowance-block" hidden><small data-i18n="bank.allowance">Elaun asal</small><b id="bank-allowance">—</b></div></div></div>
+          <section class="money-health" id="money-health" hidden aria-labelledby="mh-title">
+            <div class="mh-head"><div><p class="priority-kicker" data-i18n="moneyHealth.eyebrow">FINANCIAL HEALTH</p><h3 id="mh-title" data-i18n="moneyHealth.title">Unjuran kewangan</h3></div><span id="mh-state" class="mh-state">—</span></div>
+            <div class="mh-overview"><div class="mh-ring-wrap"><svg viewBox="0 0 110 110" aria-hidden="true"><circle class="mh-ring-bg" cx="55" cy="55" r="44"/><circle class="mh-ring-use" cx="55" cy="55" r="44" pathLength="100" id="mh-ring"/></svg><div class="mh-ring-label"><strong id="mh-percent">—</strong><small data-i18n="moneyHealth.outPct">Dijangka keluar</small></div></div><div class="mh-values"><div><span data-i18n="moneyHealth.out">Belanja dirancang</span><b id="mh-out">—</b></div><div><span data-i18n="moneyHealth.left">Unjuran baki akhir</span><b id="mh-left">—</b></div><p id="mh-savings" class="fine">—</p></div></div>
+            <p id="mh-summary" class="mh-summary" role="status">—</p>
+            <details class="mh-details"><summary data-i18n="moneyHealth.details">Lihat graf dan pecahan kos</summary><div class="mh-chart" id="mh-chart"></div><p class="fine" data-i18n="moneyHealth.chartNote">Simulasi: asingkan bil dahulu, kemudian kos harian diagih sama rata. Bukan transaksi sebenar.</p>
+              <div class="mh-breakbar" id="mh-breakbar" aria-hidden="true"></div><div class="mh-breakdown" id="mh-breakdown"></div>
+              <p class="fine" data-i18n="moneyHealth.note">Anggaran berdasarkan baki tanpa simpanan, bil tertunggak dan sasaran kos harian. Pendapatan akan datang tidak ditambah.</p>
+            </details>
+          </section>
           <div class="bank-quick">
             <button type="button" data-go="komitmen"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></i><span data-i18n="bank.quickBills">Bil</span></button>
             <button type="button" id="quick-expense"><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></i><span data-i18n="bank.quickExpense">Belanja</span></button>
@@ -97,23 +106,31 @@
           </details>
           <div class="bank-actions"><button class="secondary-btn" type="button" id="bank-profile" data-i18n="bank.profile">Profil kos</button><button class="secondary-btn" type="button" id="bank-transfer" data-i18n="bank.transfer" hidden>Rekod pindahan</button></div>
         </article></div>
+        <button class="secondary-btn smart-home" id="smart-home" type="button" data-go="transaksi"><span data-i18n="smart.home">Smart Sync · transaksi masuk</span><b id="smart-home-count">—</b></button>
         <div class="month-nav dash-month"><button class="icon-btn" id="dm-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="dm-label" aria-live="polite"></span><button class="icon-btn" id="dm-next" type="button" aria-label="›">›</button></div>
 
         <div class="payday-layout">
-          <article class="payday-card" id="payday-card" aria-labelledby="payday-heading">
-            <div class="payday-top"><div><p class="payday-kicker" data-i18n="pay.title">GAJI SETERUSNYA</p><h2 id="payday-heading">—</h2><span class="payday-status" id="payday-status">—</span></div><button class="payday-edit" id="payday-edit" type="button" aria-label="Tetapkan hari gaji" data-i18n-attr="aria-label:pay.edit" data-i18n="pay.edit">Tetapkan</button></div>
-            <div class="payday-figs"><div><span data-i18n="pay.expected">Gaji dijangka</span><strong id="payday-expected">—</strong></div><div><span data-i18n="pay.received">Gaji diterima bulan ini</span><strong id="payday-received">—</strong></div></div>
-            <div class="payday-foot"><span id="payday-source" class="fine">—</span><button class="payday-add" id="salary-add" type="button" data-i18n="pay.record">+ Rekod gaji</button></div>
-          </article>
           <article class="month-hero" aria-labelledby="month-head">
             <div class="month-hero-top"><div><p class="month-kicker" data-i18n="month.kicker">KOMITMEN BULANAN</p><h2 id="month-head" data-i18n="month.mustPay">Belum dibayar</h2><strong class="month-big" id="d-bills-left">—</strong></div><span class="month-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="12" width="28" height="29" rx="6"/><path d="M16 7v10M32 7v10M10 21h28M17 29h6M17 35h12"/></svg></span></div>
             <div class="month-track" aria-hidden="true"><i id="d-bills-progress"></i></div>
             <div class="month-split"><div><span data-i18n="month.total">Jumlah komitmen</span><b id="d-total-bills">—</b></div><div><span data-i18n="month.paid">Sudah dibayar</span><b id="d-paid-bills">—</b></div></div>
             <div class="month-after"><div><span id="d-after-label" data-i18n="month.afterCash">Baki selepas komitmen</span><strong id="d-after">—</strong></div><button id="d-open-bills" class="month-button" type="button" data-go="komitmen" data-i18n="month.manage">Urus bil →</button></div><button type="button" id="first-bill" class="first-bill" hidden><span class="first-bill-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v6l4 3"/><circle cx="12" cy="12" r="9"/></svg></span><span><small data-i18n="pay.firstBill">Keutamaan pertama</small><b id="first-bill-name">—</b></span><strong id="first-bill-amount">—</strong><span aria-hidden="true">›</span></button>
           </article>
+          <article class="payday-card" id="payday-card" aria-labelledby="payday-heading">
+            <div class="payday-top"><div><p class="payday-kicker" data-i18n="pay.title">GAJI SETERUSNYA</p><h2 id="payday-heading">—</h2><span class="payday-status" id="payday-status">—</span></div><button class="payday-edit" id="payday-edit" type="button" aria-label="Tetapkan hari gaji" data-i18n-attr="aria-label:pay.edit" data-i18n="pay.edit">Tetapkan</button></div>
+            <div class="payday-figs"><div><span data-i18n="pay.expected">Gaji dijangka</span><strong id="payday-expected">—</strong></div><div><span data-i18n="pay.received">Gaji diterima bulan ini</span><strong id="payday-received">—</strong></div></div>
+            <div class="payday-foot"><span id="payday-source" class="fine">—</span><button class="payday-add" id="salary-add" type="button" data-i18n="pay.record">+ Rekod gaji</button></div>
+          </article>
         </div>
         <p id="d-current-note" class="fine" hidden data-i18n="month.historyNote">Jumlah bulan lampau adalah berdasarkan jadual komitmen dan rekod bayaran. Komitmen lama tanpa rekod bayaran ialah anggaran, bukan baki bank.</p>
         <p id="d-legacy-note" class="fine" hidden data-i18n="month.legacyNote">Bil lama bertanda bayar tanpa transaksi lejar.</p>
+        <article class="panel due-panel priority-panel">
+          <div class="panel-head"><div><p id="priority-kicker" class="priority-kicker" data-i18n="pay.action">TINDAKAN BULAN INI</p><h2 id="priority-heading" data-i18n="pay.priority">Keutamaan bayaran</h2><p class="fine" data-i18n="pay.priorityHint">Disusun mengikut tarikh bayaran.</p></div><button id="d-view-all" type="button" class="text-action" data-go="komitmen" data-i18n="pay.allBills">Semua bil →</button></div>
+          <div class="priority-totals" id="priority-totals"><div class="priority-urgent"><span data-i18n="pay.urgent">Tertunggak / hari ini</span><strong id="priority-urgent">—</strong></div><div class="priority-before" id="priority-before-card"><span data-i18n="pay.beforePay">Hingga hari gaji</span><strong id="priority-before">—</strong></div></div>
+          <ul id="monthly-due" class="monthly-due priority-list"></ul>
+          <button type="button" class="text-action" id="priority-toggle" hidden></button>
+          <p class="fine" data-i18n="pay.priorityFoot">Jumlah hingga hari gaji termasuk bil tertunggak bagi bulan ini. Tandakan bayaran selepas selesai. Baki hutang dipaparkan berasingan.</p>
+        </article>
         <article class="panel coach-panel student-panel" id="coach-panel">
           <div class="coach-heading">
             <div class="coach-emblem" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 12l13-7 13 7-13 7L3 12zM8 15v8q8 5 16 0v-8M29 12v8"/></svg></div>
@@ -144,13 +161,6 @@
           <article class="finance-tile" id="d-goal-card"><span class="finance-icon saving-icon"><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 13-3l3-1v6l-2 2v4h-4l-1-2h-4l-1 2H6v-4L3 12v-2zM11 6h3M16 10h.01"/></svg></span><div><span data-i18n="pay.savings">Simpanan matlamat</span><strong id="d-goal-saved">—</strong><button id="d-goal-link" type="button" class="text-action" data-i18n="pay.manageSavings">Urus simpanan →</button></div></article>
           <article class="finance-tile" id="d-cash-card"><span class="finance-icon balance-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg></span><div><span data-i18n="dash.cash">Baki tunai sebenar</span><strong id="d-cash">—</strong><small id="d-cash-current" data-i18n="pay.cashNote">Semua akaun direkod</small></div></article>
         </div>
-        <article class="panel due-panel priority-panel">
-          <div class="panel-head"><div><p id="priority-kicker" class="priority-kicker" data-i18n="pay.action">TINDAKAN BULAN INI</p><h2 id="priority-heading" data-i18n="pay.priority">Keutamaan bayaran</h2><p class="fine" data-i18n="pay.priorityHint">Disusun mengikut tarikh bayaran.</p></div><button id="d-view-all" type="button" class="text-action" data-go="komitmen" data-i18n="pay.allBills">Semua bil →</button></div>
-          <div class="priority-totals" id="priority-totals"><div class="priority-urgent"><span data-i18n="pay.urgent">Tertunggak / hari ini</span><strong id="priority-urgent">—</strong></div><div class="priority-before" id="priority-before-card"><span data-i18n="pay.beforePay">Hingga hari gaji</span><strong id="priority-before">—</strong></div></div>
-          <ul id="monthly-due" class="monthly-due priority-list"></ul>
-          <button type="button" class="text-action" id="priority-toggle" hidden></button>
-          <p class="fine" data-i18n="pay.priorityFoot">Jumlah hingga hari gaji termasuk bil tertunggak bagi bulan ini. Tandakan bayaran selepas selesai. Baki hutang dipaparkan berasingan.</p>
-        </article>
         <article class="panel bill-visual" id="bill-visual">
           <div class="panel-head"><div><p class="priority-kicker" data-i18n="variable.kicker">PELAN KOMITMEN</p><h2 data-i18n="variable.breakdown">Pecahan komitmen</h2></div><button id="variable-manage" type="button" class="text-action" data-go="komitmen" data-i18n="variable.manage">Urus →</button></div>
           <div class="bill-visual-body"><div class="bill-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="48"/><circle class="ring-fixed" cx="60" cy="60" r="48" pathLength="100"/><circle class="ring-variable" cx="60" cy="60" r="48" pathLength="100"/></svg><div><strong id="bill-ring-count">0</strong><small data-i18n="variable.items">komitmen</small></div></div>
@@ -556,6 +566,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc16"></script>
+  <script type="module" src="app.js?v=5.0.0-rc17"></script>
 </body>
 </html>

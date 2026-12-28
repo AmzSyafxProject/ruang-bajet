@@ -12,3 +12,9 @@ test('main dashboard is focused; detailed controls belong to the right categorie
  }
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'no duplicate IDs');
 });
+test('home activity and upcoming payment controls are present with dynamic values',()=>{
+ for(const id of ['home-next-status','home-next-day','home-next-mon','home-next-amount','home-payday-link','home-debt-link','recent-tx'])assert.ok(views.utama.includes('id="'+id+'"'));
+ const source=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ assert.ok(!source.includes('kind.\\${x.kind}'),'translation key must interpolate transaction kind');
+ assert.ok(!source.includes('\\${x.date}T00:00:00'),'date must interpolate transaction date');
+});

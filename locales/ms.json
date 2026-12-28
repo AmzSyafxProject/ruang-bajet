@@ -1205,5 +1205,19 @@
   "zero": "Tiada baki untuk belanja harian",
   "reportMonth": "Ringkasan untuk {month}",
   "appearanceSettings": "Penampilan, bahasa & profil"
+ },
+ "detail": {
+  "priority": "KEUTAMAAN",
+  "activity": "AKTIVITI",
+  "all": "Lihat semua",
+  "estimate": "Anggaran",
+  "payday": "Gaji seterusnya",
+  "setPayday": "Tetapkan tarikh",
+  "noDebt": "Tiada baki hutang direkod",
+  "noDate": "Tiada tarikh",
+  "overdue": "Lewat {n} hari",
+  "today": "Hari ini",
+  "inDays": "{n} hari lagi",
+  "noActivity": "Belum ada transaksi direkod."
  }
 }

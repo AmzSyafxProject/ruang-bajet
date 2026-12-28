@@ -30,3 +30,13 @@ export function actualBudgetAlert(status){
  rows.filter(r=>r.state==='over').sort((a,b)=>b.pct-a.pct)[0]||
  rows.filter(r=>r.state==='warn').sort((a,b)=>b.pct-a.pct)[0]||null;
 }
+
+// A transparent planning indicator, not a credit rating. RM15/day is a
+// reference for food and daily spending, not a compulsory allocation.
+export function financialScore({available,bills,fuel,reserve,days}){
+ const reference=1500,mandatory=bills+fuel+reserve;
+ const remaining=available-mandatory,daily=Math.floor(Math.max(0,remaining)/Math.max(1,days));
+ const score=Math.max(0,Math.min(100,Math.floor(daily/reference*100)));
+ const level=remaining<=0?'danger':score>=100?'safe':score>=75?'caution':'risk';
+ return {score,level,daily,reference,usedPct:available>0?mandatory/available*100:null};
+}

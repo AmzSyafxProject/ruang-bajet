@@ -1,12 +1,12 @@
-import { t } from './i18n.js?v=5.0.0-rc25';
+import { t } from './i18n.js?v=5.0.0-rc26';
 // Perkhidmatan data: satu-satunya tempat yang membaca/menulis rekod.
 // UI -> store (memori) -> IndexedDB (utama) -> outbox -> sync.js (Firebase, pilihan).
-import { tx, all, openDb } from './db.js?v=5.0.0-rc25';
-import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js?v=5.0.0-rc25';
-import { DEFAULT_STUDENT_PROFILE } from './student.js?v=5.0.0-rc25';
-import {captureId} from './capture.js?v=5.0.0-rc25';
-import { normalizeBankPlan, isBeforeBaseline } from './accounts.js?v=5.0.0-rc25';
-import { normalizeTx, dateStr, monthKey, commitmentsForMonth, recordMonth, billTerms, reviseBill, billPaidInMonth } from './finance.js?v=5.0.0-rc25';
+import { tx, all, openDb } from './db.js?v=5.0.0-rc26';
+import { now, uid, normalizeExpense, fromLegacy, APP_VERSION, SCHEMA_VERSION } from './utils.js?v=5.0.0-rc26';
+import { DEFAULT_STUDENT_PROFILE } from './student.js?v=5.0.0-rc26';
+import {captureId} from './capture.js?v=5.0.0-rc26';
+import { normalizeBankPlan, isBeforeBaseline } from './accounts.js?v=5.0.0-rc26';
+import { normalizeTx, dateStr, monthKey, periodMonth, arrearsForMonth, commitmentsForMonth, recordMonth, billTerms, reviseBill, billLedgerId, billPaidInMonth } from './finance.js?v=5.0.0-rc26';
 
 const LEGACY_KEY = 'ruang-bajet'; // localStorage versi lama — dibaca sahaja, TIDAK dipadam
 const STORES = ['expenses', 'ledger', 'settings', 'outbox', 'snapshots'];
@@ -43,10 +43,11 @@ const setLocal = (s, error = null, retry = null) => { state.local = { state: s, 
 // ---------- Bacaan ----------
 export const liveExpenses = () =>
   [...state.expenses.values()].filter(e => !e.deleted).sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
-export const monthlyExpenses = (ym = monthKey(dateStr()), includeHistory = false) =>
+export const monthlyExpenses = (ym = periodMonth(dateStr()), includeHistory = false) =>
   commitmentsForMonth([...state.expenses.values()], [...state.ledger.values()], ym)
     .filter(e => includeHistory || (state.expenses.has(e.id) && !state.expenses.get(e.id).deleted))
     .sort((a,b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+export const arrears=(ym=periodMonth(dateStr()))=>arrearsForMonth([...state.expenses.values()],[...state.ledger.values()],ym);
 export const liveLedger = () =>
   [...state.ledger.values()].filter(e => !e.deleted).sort((a, b) => (a.date === b.date ? (a.createdAt < b.createdAt ? 1 : -1) : a.date < b.date ? 1 : -1));
 export const getSetting = key => (state.settings.has(key) ? state.settings.get(key).value : DEFAULTS[key]);
@@ -179,7 +180,7 @@ function commit(build) {
 
 export function addExpense(fields) {
   const ts = now();
-  const rec = normalizeExpense({ ...fields, id: uid(), paid: false, createdAt: ts, updatedAt: ts });
+  const rec = normalizeExpense({ ...fields, id: uid(), paid: false, startMonth:periodMonth(dateStr()), createdAt: ts, updatedAt: ts });
   if (!rec) return Promise.reject(new Error(t('err.invalidItem')));
   return commit(s => { putExp(s, rec); return () => { memExp(rec); return rec; }; });
 }
@@ -187,7 +188,7 @@ export function updateExpense(id, patch) {
   return commit(s => {
     const cur = state.expenses.get(id);
     if (!cur) throw new Error(t('err.notFound'));
-    const ym = monthKey(dateStr());
+    const ym = periodMonth(dateStr());
     const fields = {...cur, ...patch};
     const changingTerms = fields.amountSen !== cur.amountSen || (fields.mode || 'fixed') !== (cur.mode || 'fixed');
     const revisions = changingTerms ? reviseBill(cur, fields, ym) : cur.revisions;
@@ -201,7 +202,7 @@ export function updateExpense(id, patch) {
 export function setBillMonthAmount(id, ym, amountSen) {
   return commit(s => {
     const cur = state.expenses.get(id);
-    if (!cur || cur.deleted || ym !== monthKey(dateStr()) || billTerms(cur, ym).mode !== 'variable' ||
+    if (!cur || cur.deleted || ym > periodMonth(dateStr()) || !commitmentsForMonth([cur], [...state.ledger.values()],ym).length || billTerms(cur, ym).mode !== 'variable' ||
         billPaidInMonth(cur, [...state.ledger.values()], ym) || !Number.isSafeInteger(amountSen) || amountSen < 0 || amountSen > 1e12) throw new Error(t('err.invalidItem'));
     const rec = normalizeExpense({...cur, monthlyAmounts:{...cur.monthlyAmounts,[ym]:amountSen}, updatedAt:after(cur.updatedAt)});
     putExp(s,rec); return () => {memExp(rec); return rec;};
@@ -247,10 +248,10 @@ export const restoreTx = id => updateTx(id, { deleted: false });
 
 // Tanda bil dibayar/belum: satu transaksi atomik. Bayaran direkod SEKALI dalam lejar (rujukan idempoten
 // 'bill:<id>:<YYYY-MM>') — tanda semula tidak menggandakan; nyahtanda memadam (tombstone) rekod itu.
-export function setBillPaid(id, paid, ym = monthKey(dateStr()), confirmedSen = undefined) {
+export function setBillPaid(id, paid, ym = periodMonth(dateStr()), confirmedSen = undefined) {
   return commit(s => {
     const existing = state.expenses.get(id);
-    if (!existing || existing.deleted || ym !== monthKey(dateStr())) throw new Error(t('err.notFound'));
+    if (!existing || existing.deleted || ym > periodMonth(dateStr()) || !commitmentsForMonth([existing], [...state.ledger.values()],ym).length) throw new Error(t('err.notFound'));
     let cur = existing;
     // One transaction for confirmation and payment. Never write an amount into an
     // already-paid record, another month, or a recurring fixed commitment.
@@ -265,13 +266,17 @@ export function setBillPaid(id, paid, ym = monthKey(dateStr()), confirmedSen = u
     const zeroSettled = {...cur.zeroSettled};
     if (paid && terms.amountSen === 0) zeroSettled[ym] = true;
     else delete zeroSettled[ym];
-    const exp = normalizeExpense({ ...cur, zeroSettled, paid: !!paid, paidMonth: paid ? ym : null, id, updatedAt: after(cur.updatedAt) });
+    const legacySettled={...cur.legacySettled};
+    const oldMonth=cur.paidMonth||(cur.paid?recordMonth(cur.updatedAt):'');
+    if(oldMonth&&oldMonth!==ym&&billPaidInMonth(cur,[...state.ledger.values()],oldMonth)&&!Array.from(state.ledger.values()).some(x=>x.ref==='bill:'+id+':'+oldMonth)&&!cur.zeroSettled?.[oldMonth])legacySettled[oldMonth]=true;
+    if(!paid)delete legacySettled[ym];
+    const exp = normalizeExpense({ ...cur, zeroSettled,legacySettled, paid: !!paid, paidMonth: paid ? ym : null, id, updatedAt: after(cur.updatedAt) });
     if (!exp) throw new Error(t('err.invalidItem'));
     const ref = `bill:${id}:${ym}`;
     const prev = [...state.ledger.values()].find(x => x.ref === ref);
     let led = null;
     if (paid) {
-      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, createdAt: isBeforeBaseline(prev,normalizeBankPlan(getSetting('bankPlan'))) ? after(normalizeBankPlan(getSetting('bankPlan')).cutoff) : prev.createdAt } : {}) } : { id: uid(), kind: 'expense', amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: after(normalizeBankPlan(getSetting('bankPlan'))?.cutoff) };
+      const base = prev ? { ...prev, deleted: false, ...(prev.deleted ? { amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, createdAt: isBeforeBaseline(prev,normalizeBankPlan(getSetting('bankPlan'))) ? after(normalizeBankPlan(getSetting('bankPlan')).cutoff) : prev.createdAt } : {}) } : { id: billLedgerId(id,ym), kind: 'expense', amountSen: terms.amountSen, date: dateStr(), category: cur.category, note: cur.name, method: 'bank', ref, createdAt: after(normalizeBankPlan(getSetting('bankPlan'))?.cutoff) };
       if (terms.amountSen > 0) led = normalizeTx({ ...base, updatedAt: after(prev?.updatedAt) });
       else if (prev && !prev.deleted) throw new Error(t('err.invalidItem'));
     } else if (prev && !prev.deleted) led = normalizeTx({ ...prev, deleted: true, updatedAt: after(prev.updatedAt) });

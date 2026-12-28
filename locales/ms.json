@@ -1235,5 +1235,26 @@
   "allActivity": "Semua",
   "selectedActivity": "{name}",
   "emptyActivity": "Tiada transaksi untuk akaun ini."
+ },
+ "cycle": {
+  "title": "Kitaran bajet",
+  "explain": "Bajet baharu bermula 28hb hingga 27hb bulan berikutnya. Baki, simpanan dan rekod lama kekal.",
+  "arrears": "Tunggakan",
+  "included": "Termasuk tunggakan",
+  "oldBills": "Tunggakan bulan terdahulu",
+  "payOld": "Rekod bayaran mengikut bulan asal dalam senarai keutamaan di bawah."
+ },
+ "score": {
+  "title": "Skor kewangan",
+  "safe": "Selamat",
+  "caution": "Berjaga-jaga",
+  "risk": "Berisiko",
+  "danger": "Bahaya",
+  "safeNote": "Baki harian {amt} mencapai paras rujukan.",
+  "cautionNote": "Baki harian {amt}. Kurangkan belanja jika boleh.",
+  "riskNote": "Baki harian hanya {amt}. Semak kos penting.",
+  "dangerNote": "Baki tidak mencukupi atau habis selepas kos penting.",
+  "used": "Kos penting",
+  "method": "Anggaran skor berdasarkan baki harian berbanding rujukan {amt}/hari. Bukan penarafan kredit."
  }
 }

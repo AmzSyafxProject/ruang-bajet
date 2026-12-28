@@ -10,6 +10,31 @@ export const isDateStr = s => typeof s === 'string' && DATE_RE.test(s) && !Numbe
 export const pad2 = n => String(n).padStart(2, '0');
 export const dateStr = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 export const monthKey = s => s.slice(0, 7);
+// Budget month is named for the month in which the cycle ends.
+export const CYCLE_DAY=28;
+export const periodMonth=(date,day=CYCLE_DAY)=>day>1&&Number(date.slice(8,10))>=day?shiftMonth(monthKey(date),1):monthKey(date);
+export function periodRange(ym,day=CYCLE_DAY){
+ const prev=shiftMonth(ym,-1);
+ const start=day===1?ym+'-01':prev+'-'+pad2(day);
+ const end=day===1?ym+'-'+pad2(daysInMonth(ym)):ym+'-'+pad2(day-1);
+ return {start,end};
+}
+export const dayDiff=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);
+export const periodDue=(ym,d,day=CYCLE_DAY)=>{
+ if(!d)return '';
+ const m=day>1&&d>=day?shiftMonth(ym,-1):ym;
+ return m+'-'+pad2(Math.min(d,daysInMonth(m)));
+};
+// Existing records used calendar-month refs. Never create speculative arrears
+// before the rollout month; explicit startMonth identifies newly created bills.
+export const ARREARS_START='2026-12';
+export function arrearsForMonth(bills,txs,ym,start=ARREARS_START){
+ const result=[];
+ for(let m=start;m<ym;m=shiftMonth(m,1)){
+  for(const b of commitmentsForMonth(bills,txs,m))if(!b.paid&&!b.deleted)result.push({...b,period:m});
+ }
+ return result;
+}
 export const daysInMonth = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); };
 export const shiftMonth = (ym, delta) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + delta, 1); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`; };
 
@@ -61,8 +86,8 @@ export function balanceByMethod(txs, today = dateStr()) {
 }
 
 // Jumlah bulan (ym='YYYY-MM'): hanya rekod sebenar. Perbelanjaan bersih = perbelanjaan − bayaran balik.
-export function monthTotals(txs, ym, today = dateStr()) {
-  const inM = txs.filter(x => monthKey(x.date) === ym);
+export function monthTotals(txs, ym, today = dateStr(), cycleDay=1) {
+  const inM = txs.filter(x => periodMonth(x.date,cycleDay) === ym);
   const act = inM.filter(x => isActual(x, today));
   const sum = k => act.filter(x => x.kind === k).reduce((s, x) => s + x.amountSen, 0);
   const incomeSen = sum('income'), grossExpenseSen = sum('expense'), refundSen = sum('refund');
@@ -71,9 +96,9 @@ export function monthTotals(txs, ym, today = dateStr()) {
   return { incomeSen, grossExpenseSen, refundSen, expenseSen, netSen: incomeSen - expenseSen, expectedIncomeSen, count: live(inM).length };
 }
 // Perbelanjaan bersih mengikut kategori (bayaran balik menolak kategori yang sama; tidak turun bawah 0).
-export function categoryTotals(txs, ym, today = dateStr()) {
+export function categoryTotals(txs, ym, today = dateStr(), cycleDay=1) {
   const by = {};
-  for (const x of txs.filter(x => monthKey(x.date) === ym && isActual(x, today))) {
+  for (const x of txs.filter(x => periodMonth(x.date,cycleDay) === ym && isActual(x, today))) {
     if (x.kind === 'expense') by[x.category] = (by[x.category] || 0) + x.amountSen;
     else if (x.kind === 'refund') by[x.category] = (by[x.category] || 0) - x.amountSen;
   }
@@ -81,10 +106,10 @@ export function categoryTotals(txs, ym, today = dateStr()) {
   return by;
 }
 // Aliran tunai mingguan dalam bulan (minggu 1-5 mengikut hari 1-7, 8-14, 15-21, 22-28, 29+).
-export function weeklyFlow(txs, ym, today = dateStr()) {
+export function weeklyFlow(txs, ym, today = dateStr(), cycleDay=1) {
   const w = Array.from({ length: 5 }, () => ({ incomeSen: 0, expenseSen: 0 }));
-  for (const x of txs.filter(x => monthKey(x.date) === ym && isActual(x, today))) {
-    const i = Math.min(4, Math.floor((Number(x.date.slice(8, 10)) - 1) / 7));
+  for (const x of txs.filter(x => periodMonth(x.date,cycleDay) === ym && isActual(x, today))) {
+    const i = Math.min(4, Math.floor(dayDiff(x.date,periodRange(ym,cycleDay).start)/7));
     if (x.kind === 'income') w[i].incomeSen += x.amountSen;
     else if (x.kind === 'expense') w[i].expenseSen += x.amountSen;
     else if (x.kind === 'refund') w[i].expenseSen -= x.amountSen;
@@ -97,8 +122,17 @@ export function recordMonth(timestamp) {
   const d = new Date(timestamp);
   return Number.isNaN(d.getTime()) ? '' : monthKey(dateStr(d));
 }
+// Stable identity for new bill payments prevents two devices creating
+// separate ledger records for the same installment. Existing IDs stay intact.
+export function billLedgerId(id,ym){
+ const key='b_'+ym+'_'+id;
+ if(key.length<=64)return key;
+ let a=2166136261,b=2246822519;
+ for(const c of id){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b^c.charCodeAt(0),3266489917);}
+ return 'b_'+ym+'_'+id.slice(0,36)+'_'+(a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');
+}
 export function billPaidInMonth(bill, txs, ym) {
-  if (bill.zeroSettled?.[ym]) return true;
+  if (bill.zeroSettled?.[ym] || bill.legacySettled?.[ym]) return true;
   const prefix = `bill:${bill.id}:`;
   const refs = txs.filter(x => x.kind === 'expense' && x.ref?.startsWith(prefix));
   const match = refs.filter(x => x.ref === prefix + ym);
@@ -127,7 +161,7 @@ export function billTerms(bill, ym) {
 // Preserve previous template amounts when a recurring amount or type is changed.
 export function reviseBill(bill, fields, ym) {
   const revisions = {...bill.revisions};
-  const start = recordMonth(bill.createdAt) || ym;
+  const start = bill.startMonth || recordMonth(bill.createdAt) || ym;
   if (!Object.keys(revisions).length && start < ym) revisions[start] = {mode:bill.mode === 'variable' ? 'variable' : 'fixed', amountSen:bill.amountSen};
   revisions[ym] = {mode:fields.mode === 'variable' ? 'variable' : 'fixed', amountSen:fields.amountSen};
   return revisions;
@@ -137,7 +171,7 @@ export function commitmentsForMonth(bills, txs, ym) {
   for (const b of bills) {
     const payment = txs.find(x => x.kind === 'expense' && !x.deleted && x.ref === `bill:${b.id}:${ym}`);
     if (b.deleted && !payment) continue;
-    if (recordMonth(b.createdAt) > ym && !payment) continue;
+    if ((b.startMonth || recordMonth(b.createdAt)) > ym && !payment) continue;
     const terms = billTerms(b, ym);
     const paid = !!billPaidInMonth({...b, amountSen:terms.amountSen}, txs, ym);
     result.push({ ...b, ...terms, paid, amountSen: payment?.amountSen ?? (b.zeroSettled?.[ym] ? 0 : terms.amountSen), estimated: !paid && terms.estimated });
@@ -152,15 +186,15 @@ export function commitmentsForMonth(bills, txs, ym) {
   }
   return result;
 }
-export function monthlyOverview(txs, bills, ym, today, openingSen, incomePlanSen, targetSen, paydaySchedule) {
-  const m = monthTotals(txs, ym, today);
+export function monthlyOverview(txs, bills, ym, today, openingSen, incomePlanSen, targetSen, paydaySchedule, cycleDay=1) {
+  const m = monthTotals(txs, ym, today,cycleDay);
   const totalSen = bills.reduce((n,b) => n + b.amountSen, 0);
   const outstandingSen = outstandingCommitments(bills);
   const paidSen = totalSen - outstandingSen;
   const cashSen = cashBalance(txs, openingSen, today);
   // Pelan pendapatan ialah sasaran, bukan transaksi tambahan. Jangan tambah dua kali.
   const salary=paydayInfo(txs,paydaySchedule,today);
-  const scheduledSen=salary.source==='schedule'&&monthKey(salary.date)===ym?(salary.amountSen||0):0;
+  const scheduledSen=salary.source==='schedule'&&periodMonth(salary.date,cycleDay)===ym?(salary.amountSen||0):0;
   const forecastIncomeSen = Math.max(incomePlanSen || 0, m.incomeSen + m.expectedIncomeSen + scheduledSen);
   const afterCommitmentsSen = cashSen - outstandingSen;
   const legacyPaidSen = bills.filter(b => b.paid && !txs.some(x => !x.deleted && x.ref === `bill:${b.id}:${ym}`)).reduce((n,b) => n + b.amountSen,0);
@@ -189,9 +223,9 @@ export function paydayInfo(txs, schedule, today = dateStr()) {
   return { date, source, amountSen, days, receivedSen };
 }
 // Susunan berdasarkan tarikh, bukan jenis hutang atau nasihat kewangan. Komitmen tanpa tarikh ditanda berasingan.
-export function prioritizeBills(bills, ym, today, payday = '') {
+export function prioritizeBills(bills, ym, today, payday = '',cycleDay=1) {
   const rows = bills.filter(b => !b.paid && !b.deleted).map(b => {
-    const date = b.dueDay ? `${ym}-${pad2(Math.min(b.dueDay,daysInMonth(ym)))}` : '';
+    const date = periodDue(b.period||ym,b.dueDay,cycleDay);
     const status = !date ? 'undated' : date < today ? 'late' : date === today ? 'today' : payday && date <= payday ? 'before' : 'later';
     return { ...b,date,status };
   }).sort((a,b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99') || b.amountSen - a.amountSen);

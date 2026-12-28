@@ -1219,5 +1219,21 @@
   "today": "Today",
   "inDays": "In {n} days",
   "noActivity": "No recorded transactions yet."
+ },
+ "wallet": {
+  "kicker": "BANK ACCOUNTS",
+  "title": "My account cards",
+  "recorded": "Recorded",
+  "balance": "Recorded balance",
+  "income": "Income this month",
+  "expense": "Spent this month",
+  "prev": "Previous card",
+  "next": "Next card",
+  "selectAccount": "Select account",
+  "select": "Select {name}",
+  "caption": "{month} records · Transfers excluded from income and spending",
+  "allActivity": "All",
+  "selectedActivity": "{name}",
+  "emptyActivity": "No transactions for this account."
  }
 }

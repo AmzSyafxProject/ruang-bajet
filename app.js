@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc23';
-import * as sync from './js/sync.js?v=5.0.0-rc23';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc23';
-import * as F from './js/finance.js?v=5.0.0-rc23';
-import * as P from './js/plans.js?v=5.0.0-rc23';
-import * as R from './js/reports.js?v=5.0.0-rc23';
-import * as C from './js/coach.js?v=5.0.0-rc23';
-import * as S from './js/student.js?v=5.0.0-rc23';
-import * as A from './js/accounts.js?v=5.0.0-rc23';
-import * as CAP from './js/capture.js?v=5.0.0-rc23';
-import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc23';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc23';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc23';
+import * as store from './js/store.js?v=5.0.0-rc24';
+import * as sync from './js/sync.js?v=5.0.0-rc24';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc24';
+import * as F from './js/finance.js?v=5.0.0-rc24';
+import * as P from './js/plans.js?v=5.0.0-rc24';
+import * as R from './js/reports.js?v=5.0.0-rc24';
+import * as C from './js/coach.js?v=5.0.0-rc24';
+import * as S from './js/student.js?v=5.0.0-rc24';
+import * as A from './js/accounts.js?v=5.0.0-rc24';
+import * as CAP from './js/capture.js?v=5.0.0-rc24';
+import {projectHealth,healthSeverity,actualBudgetAlert} from './js/health.js?v=5.0.0-rc24';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc24';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc24';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -1092,6 +1092,9 @@ function renderMoneyHealth(v){
 }
 // Home is a current-cash summary. Full calculations, reports and controls live
 // in their owning categories. No changes to balances or budget calculations.
+function timingText(days){
+ return days===null?t('detail.noDate'):days<0?t('detail.overdue',{n:-days}):days===0?t('detail.today'):t('detail.inDays',{n:days});
+}
 function renderHomeCompact(){
  const v=accountPlan(),today=F.dateStr(),current=F.monthKey(today),ym=v?.ym||current;
  $('home-period').textContent=t('clean.period',{month:ymLabel(ym)});
@@ -1108,6 +1111,11 @@ function renderHomeCompact(){
   $('home-fuel').textContent='≈ '+fmt(v.targets.transport);
   const reserve=v.simple?v.extraTarget:Math.max(0,store.getSetting('reserve')?.extraSen||0);
   $('home-extra-row').hidden=!reserve;$('home-extra').textContent=fmt(reserve);
+  $('home-budget-meter').hidden=!v.simple;
+  if(v.simple){
+   const denom=Math.max(1,v.available,v.commitments+v.targets.transport+reserve);
+   for(const [id,n] of [['bills',v.commitments],['fuel',v.targets.transport],['reserve',reserve],['pool',v.dailyPool]])$('home-meter-'+id).style.width=Math.max(0,Math.min(100,n/denom*100))+'%';
+  }
   $('home-short').hidden=!(v.shortfall||!daily);
   $('home-short').textContent=v.shortfall?t('clean.short',{amt:fmt(v.shortfall)}):t('clean.zero');
   $('home-money').dataset.state=v.shortfall||!daily?'short':'ok';
@@ -1121,12 +1129,24 @@ function renderHomeCompact(){
  $('home-next-name').textContent=first?.name||'—';
  $('home-next-date').textContent=first?(first.date?fmtDate(new Date(first.date+'T00:00:00')):t('pay.undated')):'—';
  $('home-next-amount').textContent=first?(first.estimated?'≈ ':'')+fmt(first.amountSen):'—';
+ const dueDate=first?.date?new Date(first.date+'T00:00:00'):null;
+ $('home-next-mon').textContent=dueDate?new Intl.DateTimeFormat(getLang()==='ms'?'ms-MY':'en-MY',{month:'short'}).format(dueDate):'—';
+ $('home-next-day').textContent=dueDate?String(dueDate.getDate()).padStart(2,'0'):'—';
+ const dueDays=first?.date?Math.round((Date.parse(first.date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000):null;
+ const dueState=dueDays===null?'undated':dueDays<0?'late':dueDays===0?'today':'later';
+ $('home-next-bill').dataset.due=dueState;
+ $('home-next-status').textContent=timingText(dueDays);
+ $('home-next-estimate').hidden=!first?.estimated;
  $('home-bills-link').dataset.month=firstMonth;
  const plans=P.normalizePlans(store.getSetting('plans'));
- $('home-debt').textContent=fmt(plans.debts.reduce((n,d)=>n+Math.max(0,P.debtRemaining({...d,payments:d.payments.filter(p=>p.date<=today)})),0));
+ const debts=plans.debts.map(d=>Math.max(0,P.debtRemaining({...d,payments:d.payments.filter(p=>p.date<=today)}))).filter(n=>n>0);
+ $('home-debt').textContent=fmt(debts.reduce((sum,n)=>sum+n,0));
+ $('home-debt-state').textContent=debts.length?t('pay.debtCount',{n:debts.length}):t('detail.noDebt');
+ $('home-debt-link').dataset.clear=String(!debts.length);
  const p=F.paydayInfo(ledger(),store.getSetting('payday'),today);
- $('home-payday').hidden=!p.date;
  $('home-payday-date').textContent=p.date?fmtDate(new Date(p.date+'T00:00:00')):'—';
+ $('home-payday-state').textContent=p.date?timingText(p.days):t('detail.setPayday');
+ $('home-payday-link').dataset.due=p.days===null?'undated':p.days<0?'late':p.days===0?'today':'later';
 }
 $('home-setup-btn').onclick=()=>$('bank-edit').click();
 $('home-bills-link').onclick=()=>{
@@ -1331,7 +1351,13 @@ function renderDash(list) {
   $('dash-budget-body').innerHTML=rows.length?rows.map(r=>budRow(r)).join(''):`<p class="muted">${esc(t('dash.budgetEmpty'))}</p>`;
   renderFlow(F.weeklyFlow(all,reportYm,today));
   const rec=all.filter(x=>F.isActual(x,today)).slice(0,3);
-  $('recent-tx').innerHTML=rec.length?rec.map(x=>`<li><span class="t">${esc(x.note||catName(x.kind,x.category)||t(`kind.\${x.kind}`))}</span><span class="s">${esc(fmtDate(new Date(`\${x.date}T00:00:00`)))} · ${esc(t(`kind.\${x.kind}`))}</span><span class="v k-${x.kind}">${signed(x)}${fmt(x.amountSen)}</span></li>`).join(''):`<li><span class="empty">${esc(t('tx.empty'))}</span></li>`;
+  $('recent-tx').innerHTML=rec.length?rec.map(x=>{
+    const kind=t('kind.'+x.kind);
+    const title=x.note||(x.kind==='transfer'?kind:catName(x.kind,x.category)||kind);
+    const account=x.kind==='transfer'?tr('pm.'+x.method,x.method)+' → '+tr('pm.'+x.to,x.to):tr('pm.'+x.method,x.method);
+    const date=fmtDate(new Date(x.date+'T00:00:00'));
+    return `<li class="home-activity-row k-${esc(x.kind)}"><span class="home-tx-icon" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="home-tx-copy"><b>${esc(title)}</b><span>${esc(account)}</span><small>${esc(date)} · ${esc(kind)}</small></div><strong class="home-tx-value">${esc(signed(x)+fmt(x.amountSen))}</strong></li>`;
+  }).join(''):`<li class="home-activity-empty"><span class="home-tx-icon" aria-hidden="true">↔</span><span>${esc(t('detail.noActivity'))}</span></li>`;
 
 }
 

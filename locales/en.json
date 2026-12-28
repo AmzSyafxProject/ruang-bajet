@@ -1205,5 +1205,19 @@
   "zero": "No daily spending money left",
   "reportMonth": "Summary for {month}",
   "appearanceSettings": "Appearance, language & profile"
+ },
+ "detail": {
+  "priority": "PRIORITY",
+  "activity": "ACTIVITY",
+  "all": "View all",
+  "estimate": "Estimate",
+  "payday": "Next payday",
+  "setPayday": "Set a date",
+  "noDebt": "No outstanding debt recorded",
+  "noDate": "No due date",
+  "overdue": "{n} days overdue",
+  "today": "Today",
+  "inDays": "In {n} days",
+  "noActivity": "No recorded transactions yet."
  }
 }

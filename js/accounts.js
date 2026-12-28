@@ -1,7 +1,7 @@
 // Balances are recorded, not read from a bank. The baseline excludes old cash
 // movements without deleting bills, transaction history or debt plans.
-import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc20';
-import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc20';
+import {dateStr,monthKey,daysInMonth,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc21';
+import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc21';
 export const BANKS=['bank','maybank_savings','ryt']; // stable storage and RB1 code order
 export const BANK_PRIORITY=['bank','ryt','maybank_savings']; // UI and planning order
 const validSen=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
@@ -22,7 +22,7 @@ export function accountBalances(txs,p,today=dateStr()){
   return b;
 }
 // Reserve unpaid commitments and living costs first. No actual bank transfers.
-export function bankAllocation({plan,balances,bills,previousBills=[],profile,today=dateStr(),extraSen=0,savingTargetSen=0,automatic=false}){
+export function bankAllocation({plan,balances,bills,previousBills=[],profile,today=dateStr(),extraSen=0,savingTargetSen=0,automatic=false,simple=false,travelSpentSen=0}){
   const current=monthKey(today),ym=plan.month<current?current:plan.month;
   const start=ym>current?ym+'-01':today,end=ym+'-'+String(daysInMonth(ym)).padStart(2,'0');
   const days=Math.max(1,Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(start+'T00:00:00Z'))/86400000)+1);
@@ -36,6 +36,38 @@ export function bankAllocation({plan,balances,bills,previousBills=[],profile,tod
   const available=(balances.bank||0)+(balances.ryt||0),p=normalizeStudentProfile(profile);
   const targets={food:(p.breakfastSen+p.lunchSen+p.dinnerSen)*days,transport:p.transportSen*days,essential:p.essentialSen*days};
   const extra=Number.isSafeInteger(extraSen)&&extraSen>0?extraSen:0;
+  if(simple){
+    // All recorded spendable cash, excluding the protected savings account.
+    const afterBills=available-commitments;
+    // Reserve only the remaining fuel estimate. Recorded petrol/transport spending
+    // already deducted from the bank balance also uses the period's travel allocation.
+    const cutoffDay=dateStr(new Date(plan.cutoff));
+    const horizonStart=cutoffDay>ym+'-01'&&cutoffDay<=today&&monthKey(cutoffDay)===ym?cutoffDay:ym+'-01';
+    const horizonDays=Math.max(days,Math.round((Date.parse(end+'T00:00:00Z')-Date.parse(horizonStart+'T00:00:00Z'))/86400000)+1);
+    const travelSpent=Number.isSafeInteger(travelSpentSen)?Math.max(0,travelSpentSen):0;
+    const fuel=Math.max(0,Math.min(targets.transport,p.transportSen*horizonDays-travelSpent));
+    const afterFuel=afterBills-fuel;
+    const dailyPool=Math.max(0,afterFuel-extra);
+    const shortfall=Math.max(0,-(afterFuel-extra));
+    const dailyCap=Math.floor(dailyPool/days);
+    const billReserve=Math.min(commitments,Math.max(0,available));
+    const transport=Math.min(fuel,Math.max(0,afterBills));
+    const reserve=Math.min(extra,Math.max(0,afterFuel));
+    const mainRequired=commitments+fuel;
+    // Optional transfers align account purposes, not actual transactions.
+    // Do not suggest transfers from or to an account with a negative recorded balance.
+    const canSuggest=(balances.bank||0)>=0&&(balances.ryt||0)>=0;
+    const mainGoal=mainRequired+extra;
+    const rebalanceToMain=canSuggest?Math.min(actualRyt,Math.max(0,mainGoal-actualMain)):0;
+    const foodTopUp=canSuggest?Math.max(0,actualMain-mainGoal):0;
+    const allocation={bank:(balances.bank||0)+rebalanceToMain-foodTopUp,ryt:(balances.ryt||0)-rebalanceToMain+foodTopUp,maybank_savings:balances.maybank_savings||0};
+    return {ym,days,total,available,protectedSavings,allocation,automatic:true,simple:true,budgetProfile:profile,
+      commitments,afterBills,afterFuel,dailyPool,dailyCap,extraTarget:extra,travelSpent,
+      billReserve,billGap:Math.max(0,commitments-actualMain),mainRequired,mainGap:Math.max(0,mainRequired-actualMain),
+      targets:{food:dailyPool,transport:fuel,essential:0},food:dailyPool,foodPerDay:dailyCap,foodTopUp,rebalanceToMain,
+      foodGap:0,transport,essential:0,reserve,savings:0,buffer:dailyPool-dailyCap*days,shortfall,estimated,
+      previousDue:outstandingCommitments(previousBills)};
+  }
   // Existing savings are never a funding source. Ryt remains earmarked for meals.
   // Keep the full bill and transport reserve in Main before proposing a food transfer.
   const billReserve=Math.min(main,commitments),billGap=commitments-billReserve;

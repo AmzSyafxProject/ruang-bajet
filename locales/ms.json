@@ -1083,6 +1083,24 @@
   "today": "Hari ini",
   "day": "Hari {n}",
   "chartLabel": "Anggaran baki hujung bulan {amt}",
-  "bufferLegend": "Lebihan"
+  "bufferLegend": "Lebihan",
+  "forecastLabel": "ANGGARAN HINGGA HUJUNG BULAN",
+  "shortBig": "DUIT DIJANGKA TAK CUKUP",
+  "emptyBig": "BAKI DIJANGKA HABIS",
+  "tightBig": "BAKI DIJANGKA SIKIT",
+  "positiveBig": "BAJET DIJANGKA CUKUP",
+  "noCashBig": "TIADA BAKI",
+  "shortAction": "Duit tambahan diperlukan. Kurangkan belanja pilihan, semak bil dan jangan usik simpanan.",
+  "emptyAction": "Tiada lebihan selepas semua bil dan belanja.",
+  "tightAction": "Berjimat. Baki dijangka kurang daripada 20%.",
+  "positiveAction": "Lebihan yang dijangka selepas bil dan kos harian.",
+  "actualLabel": "BELANJA DIREKOD · {month}",
+  "overBig": "BELANJA MELEBIHI BAJET",
+  "nearBig": "HAMPIR HABIS BAJET",
+  "overNote": "Lebihan daripada had {cat}. Sudah guna {pct}% ({amt}).",
+  "nearNote": "Baki had {cat}. Sudah guna {pct}% ({amt}).",
+  "reviewBudget": "Semak bajet",
+  "emptyPill": "Baki habis",
+  "tightPill": "Baki sedikit"
  }
 }

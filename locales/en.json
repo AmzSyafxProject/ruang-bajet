@@ -1083,6 +1083,24 @@
   "today": "Today",
   "day": "Day {n}",
   "chartLabel": "Projected final balance {amt}",
-  "bufferLegend": "Remaining"
+  "bufferLegend": "Remaining",
+  "forecastLabel": "ESTIMATE TO MONTH END",
+  "shortBig": "FUNDS EXPECTED TO RUN SHORT",
+  "emptyBig": "NO BALANCE EXPECTED TO REMAIN",
+  "tightBig": "LOW PROJECTED BALANCE",
+  "positiveBig": "BUDGET EXPECTED TO COVER COSTS",
+  "noCashBig": "NO AVAILABLE BALANCE",
+  "shortAction": "Extra funds needed. Review bills and optional spending. Keep savings protected.",
+  "emptyAction": "No funds left after all planned bills and spending.",
+  "tightAction": "Spend carefully. Less than 20% of available funds is projected to remain.",
+  "positiveAction": "Estimated funds left after bills and daily expenses.",
+  "actualLabel": "RECORDED SPENDING · {month}",
+  "overBig": "SPENDING OVER BUDGET",
+  "nearBig": "BUDGET ALMOST USED UP",
+  "overNote": "Amount over the limit for {cat}. Recorded {pct}% ({amt}).",
+  "nearNote": "Remaining limit for {cat}. Recorded {pct}% ({amt}).",
+  "reviewBudget": "Review budget",
+  "emptyPill": "No funds left",
+  "tightPill": "Low balance"
  }
 }

@@ -29,12 +29,22 @@ function chart(v){
 }
 function render(){
  const v=calculate(numbers()),outPct=percent(v.used),leftPct=percent(v.remaining);
+ const severity=v.left<0?'short':v.available<=0?'none':v.left===0?'empty':v.remaining<20?'tight':'positive';
+ $('preview-alert').dataset.severity=severity;
+ $('hero-used').dataset.severity=severity;
+ $('ring-value').dataset.severity=severity;
+ set('preview-alert-title',({short:'DUIT DIJANGKA TAK CUKUP',empty:'BAKI DIJANGKA HABIS',tight:'BAKI DIJANGKA SIKIT',positive:'BAJET DIJANGKA CUKUP',none:'TIADA BAKI'})[severity]);
+ set('preview-alert-amount',severity==='none'?'—':money(Math.abs(v.left)));
+ set('preview-alert-note',({short:'Duit tambahan diperlukan jika semua kos contoh dibayar. Kurangkan belanja pilihan.',empty:'Duit akan habis jika semua kos contoh dibayar.',tight:'Berjimat. Baki dijangka kurang daripada 20%.',positive:'Lebihan dijangka selepas semua bil dan kos contoh.',none:'Masukkan baki contoh untuk mula mengira.'})[severity]);
+ set('alert-percent',outPct);
  set('period-text',v.days+' hari berbaki');set('available',money(v.available));set('hero-percent',outPct);set('hero-out',money(v.out));set('hero-left',money(v.left));set('protected-savings',money(v.savings));set('all-balance','Jumlah '+money(v.total));
  $('hero-used').style.width=(v.used===null?(v.out?100:0):Math.min(100,v.used))+'%';
  const c=2*Math.PI*77,spent=v.available?Math.min(1,v.out/v.available):0,rest=v.available?Math.max(0,1-spent):0;
  $('ring-value').style.strokeDasharray=(spent*c)+' '+c;$('ring-rest').style.strokeDasharray=(rest*c)+' '+c;$('ring-rest').style.strokeDashoffset=-(spent*c);
- set('remaining-percent',leftPct);set('ring-caption',v.available?'daripada baki awal':'tiada baki awal');
- set('health-status',v.left<0?'Defisit':v.available===0?'Tiada baki':v.left===0?'Tiada lebihan':'Baki positif');$('health-status').classList.toggle('bad',v.left<=0);
+ const ringDisplay=v.remaining!==null&&Math.abs(v.remaining)>=1000?(v.remaining<0?'<−999%':'>999%'):leftPct;
+ set('remaining-percent',ringDisplay);$('remaining-percent').title=leftPct;$('remaining-percent').setAttribute('aria-label',leftPct);
+ set('ring-caption',v.available?'Baki dijangka daripada baki awal':'Tiada baki awal');
+ set('health-status',v.left<0?'Tak cukup':v.available===0?'Tiada baki':v.left===0?'Baki habis':severity==='tight'?'Baki sedikit':'Baki cukup');$('health-status').classList.toggle('bad',v.left<=0);
  set('health-note',v.left<0?'Kos dirancang melebihi baki sebanyak '+money(-v.left)+'. Semak kos atau tambah dana. Simpanan kekal dilindungi.':v.available===0?'Masukkan baki contoh untuk mula mengira.':v.left===0?'Baki habis jika semua kos dirancang berlaku.':v.remaining<20?'Baki masih positif, tetapi ruang perbelanjaan tambahan terhad.':'Baki dijangka masih ada selepas semua kos yang dimasukkan.');
  set('kpi-bills',money(v.bills));set('kpi-bills-note',percent(pct(v.bills,v.available))+' daripada baki');set('kpi-food',money(v.foodTotal));set('kpi-food-note',money(v.food)+' sehari');set('kpi-left',money(v.left));set('kpi-left-note',leftPct+' daripada baki');
  set('main-balance',money(v.main));set('ryt-balance',money(v.ryt));set('savings-balance',money(v.savings));set('main-status',v.mainGap?'Kurang '+money(v.mainGap):'Cukup untuk bil dan minyak');set('ryt-status',v.foodGap?'Kurang '+money(v.foodGap)+' ikut sasaran':'Cukup ikut sasaran makan');

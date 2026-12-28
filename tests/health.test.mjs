@@ -10,3 +10,22 @@ test('shortfalls are shown instead of drawing on savings; zero balance does not 
  const p={available:60000,protectedSavings:250000,commitments:45000,targets:{food:30000,transport:10000,essential:5000},days:30};
  assert.equal(projectHealth(p).remaining,-30000);assert.equal(projectHealth(p).outPct,150);assert.equal(projectHealth({...p,available:0}).outPct,null);assert.equal(projectHealth(null),null);
 });
+
+test('financial urgency separates forecast shortage, fully used, low and covered',async()=>{
+ const {healthSeverity}=await import('../js/health.js');
+ for(const [h,expected] of [
+  [{available:100,remaining:-1,remainingPct:-1},'short'],
+  [{available:100,remaining:0,remainingPct:0},'empty'],
+  [{available:100,remaining:19,remainingPct:19},'tight'],
+  [{available:100,remaining:20,remainingPct:20},'positive'],
+  [{available:0,remaining:0,remainingPct:null},'none'],
+  [{available:0,remaining:-100,remainingPct:null},'short']])assert.equal(healthSeverity(h),expected);
+});
+test('actual budget warning prefers over-limit overall and does not invent a limit',async()=>{
+ const {actualBudgetAlert}=await import('../js/health.js');
+ const row=(key,state,pct,limitSen=100)=>({key,state,pct,limitSen});
+ assert.equal(actualBudgetAlert({overall:row('*','none',0,0),cats:[]}),null);
+ assert.equal(actualBudgetAlert({overall:row('*','over',1.1),cats:[row('food','over',2)]}).key,'*');
+ assert.equal(actualBudgetAlert({overall:row('*','warn',.9),cats:[row('food','over',2)]}).key,'food');
+ assert.equal(actualBudgetAlert({overall:row('*','ok',.7),cats:[row('food','warn',.9)]}).key,'food');
+});

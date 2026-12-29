@@ -1,6 +1,6 @@
 'use strict';
-import {financialScore} from '../../js/health.js?v=5.0.0-rc28';
-import {periodMonth} from '../../js/finance.js?v=5.0.0-rc28';
+import {financialScore} from '../../js/health.js?v=5.0.0-rc29';
+import {periodMonth} from '../../js/finance.js?v=5.0.0-rc29';
 const api='https://ruang-bajet-smart-sync.amzsyafx.chatgpt.site/v1/partner/view';
 const key=location.hash.slice(1);
 const $=id=>document.getElementById(id);

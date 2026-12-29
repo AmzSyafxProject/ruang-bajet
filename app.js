@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc28';
-import * as sync from './js/sync.js?v=5.0.0-rc28';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc28';
-import * as F from './js/finance.js?v=5.0.0-rc28';
-import * as P from './js/plans.js?v=5.0.0-rc28';
-import * as R from './js/reports.js?v=5.0.0-rc28';
-import * as C from './js/coach.js?v=5.0.0-rc28';
-import * as S from './js/student.js?v=5.0.0-rc28';
-import * as A from './js/accounts.js?v=5.0.0-rc28';
-import * as CAP from './js/capture.js?v=5.0.0-rc28';
-import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc28';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc28';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc28';
+import * as store from './js/store.js?v=5.0.0-rc29';
+import * as sync from './js/sync.js?v=5.0.0-rc29';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc29';
+import * as F from './js/finance.js?v=5.0.0-rc29';
+import * as P from './js/plans.js?v=5.0.0-rc29';
+import * as R from './js/reports.js?v=5.0.0-rc29';
+import * as C from './js/coach.js?v=5.0.0-rc29';
+import * as S from './js/student.js?v=5.0.0-rc29';
+import * as A from './js/accounts.js?v=5.0.0-rc29';
+import * as CAP from './js/capture.js?v=5.0.0-rc29';
+import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc29';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc29';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc29';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -24,13 +24,14 @@ const getName = () => (prefGet('rb-name') ?? 'Amzar').trim() || 'Amzar';
 // Nombor "naik" ke nilai baharu (render pertama terus; hormati prefers-reduced-motion).
 function tween(el, to, f = fmt) {
   cancelAnimationFrame(el._raf);
-  const from = ui.replay ? 0 : (el._v ?? to);
+  const from = ui.replay ? 0 : (el._displayed ?? to);
   el._v = to;
-  if (from === to || reduceMotion.matches) { el.textContent = f(to); return; }
-  const t0 = performance.now(), dur = 600;
+  if (from === to || reduceMotion.matches) { el._displayed = to; el.textContent = f(to); return; }
+  const t0 = performance.now(), dur = 240;
   const step = now => {
     const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-    el.textContent = p < 1 ? f(from + (to - from) * e) : f(to);
+    el._displayed = p < 1 ? from + (to - from) * e : to;
+    el.textContent = f(el._displayed);
     if (p < 1) el._raf = requestAnimationFrame(step);
   };
   el._raf = requestAnimationFrame(step);
@@ -43,7 +44,7 @@ const setP = (el, r) => el.style.setProperty('--p', clamp01(r));
 const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
 
 // ---------- Tema ----------
-const THEME_BG = { light: '#F1F5F9', dark: '#101A2A' };
+const THEME_BG = { light: '#eff3fa', dark: '#0c1729' };
 const sysDark = matchMedia('(prefers-color-scheme: dark)');
 // Keep accidental gesture zoom off within the app, not at OS accessibility level.
 // Safari may override viewport limits; permit intentional zoom via Settings.
@@ -115,7 +116,7 @@ function ask({ title, body = '', eyebrow = t('dlg.confirm'), actions, validate }
 $('dialog').onclick = e => { if (e.target.id === 'dialog' && dialogResolve) dialogResolve(null); };
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (dialogResolve) dialogResolve(null); else closeModal();
+  if (dialogResolve) dialogResolve(null); else if ($('tx-modal').classList.contains('open')) closeTx(); else closeModal();
 });
 
 // ---------- Status simpan ----------
@@ -1199,7 +1200,7 @@ function renderHomeScore(v){
  const el=$('home-health');el.hidden=!v;if(!v)return;
  const p=v.simple?v:accountPlan(F.dateStr(),true);
  const score=financialScore({available:p.available,bills:p.commitments,fuel:p.targets.transport,reserve:p.extraTarget,days:p.days});
- el.dataset.level=score.level;$('home-score-number').textContent=score.score;
+ el.dataset.level=score.level;$('home-score-number').textContent=score.score;$('pulse-score-value').textContent=score.score+'/100';
  $('home-score-ring').style.strokeDashoffset=100-score.score;
  $('home-score-status').textContent=t('score.'+score.level);
  $('home-score-note').textContent=t('score.'+score.level+'Note',{amt:fmt(score.daily)});
@@ -1210,8 +1211,9 @@ function renderHomeCompact(){
  const v=accountPlan(),today=F.dateStr(),current=F.periodMonth(today),ym=v?.ym||current;
  $('home-period').textContent=t('clean.period',{month:ymLabel(ym)});
  const range=F.periodRange(ym);$('home-cycle').textContent=fmtDate(new Date(range.start+'T00:00:00'))+' – '+fmtDate(new Date(range.end+'T00:00:00'));
+ $('setup-period').textContent=$('home-period').textContent;$('setup-cycle').textContent=$('home-cycle').textContent;
  $('home-arrears').hidden=!v?.previousDue;$('home-arrears-value').textContent=v?fmt(v.previousDue):'—';renderHomeScore(v);
- $('home-cash').textContent=v?fmt(v.available):'—';
+ if(v)tween($('home-cash'),v.available,n=>fmt(Math.round(n)));else{cancelAnimationFrame($('home-cash')._raf);delete $('home-cash')._displayed;$('home-cash').textContent='—';}
  $('home-protected').hidden=!v;$('home-savings').textContent=v?fmt(v.protectedSavings):'—';
  $('home-budget-compact').hidden=!v;$('home-setup').hidden=!!v;
  renderHomeWallet(v,today);
@@ -1219,13 +1221,13 @@ function renderHomeCompact(){
   const daily=v.simple?v.dailyCap:v.foodPerDay,pool=v.simple?v.dailyPool:v.food;
   $('home-daily-label').textContent=t(v.simple?'clean.daily':'clean.mealDaily');
   $('home-pool-label').textContent=t(v.simple?'clean.pool':'clean.mealPool');
-  $('home-daily').textContent='≈ '+fmt(daily);$('home-pool').textContent='≈ '+fmt(pool);
+  tween($('home-daily'),daily,n=>'≈ '+fmt(Math.round(n)));$('home-pool').textContent='≈ '+fmt(pool);
   $('home-days').textContent=t('bank.days',{n:v.days});
   $('home-bills').textContent=(v.estimated?'≈ ':'')+fmt(v.commitments);
   $('home-fuel').textContent='≈ '+fmt(v.targets.transport);
   const reserve=v.simple?v.extraTarget:Math.max(0,store.getSetting('reserve')?.extraSen||0);
   $('home-extra-row').hidden=!reserve;$('home-extra').textContent=fmt(reserve);
-  $('home-budget-meter').hidden=!v.simple;
+  $('home-budget-meter').hidden=!v.simple;$('pulse-allocation').hidden=!v.simple;
   if(v.simple){
    const denom=Math.max(1,v.available,v.commitments+v.targets.transport+reserve);
    for(const [id,n] of [['bills',v.commitments],['fuel',v.targets.transport],['reserve',reserve],['pool',v.dailyPool]])$('home-meter-'+id).style.width=Math.max(0,Math.min(100,n/denom*100))+'%';

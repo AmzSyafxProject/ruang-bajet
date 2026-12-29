@@ -1286,5 +1286,9 @@
   "noDevices": "No connected devices",
   "zoomTitle": "Allow zoom",
   "zoomNote": "Enable if you need to magnify the app."
+ },
+ "pulse": {
+  "allocation": "Bills · Fuel · Reserved · Daily spending",
+  "breakdown": "Full breakdown"
  }
 }

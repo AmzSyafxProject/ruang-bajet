@@ -1,7 +1,7 @@
 // Balances are recorded, not read from a bank. The baseline excludes old cash
 // movements without deleting bills, transaction history or debt plans.
-import {dateStr,monthKey,daysInMonth,periodMonth,periodRange,dayDiff,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc30';
-import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc30';
+import {dateStr,monthKey,daysInMonth,periodMonth,periodRange,dayDiff,isActual,cashEffect,outstandingCommitments} from './finance.js?v=5.0.0-rc31';
+import {normalizeStudentProfile,distribute} from './student.js?v=5.0.0-rc31';
 export const BANKS=['bank','maybank_savings','ryt']; // stable storage and RB1 code order
 export const BANK_PRIORITY=['bank','ryt','maybank_savings']; // UI and planning order
 const validSen=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;

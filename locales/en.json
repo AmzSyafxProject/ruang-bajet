@@ -1182,7 +1182,7 @@
   "cashNote": "Excluding savings",
   "accounts": "Accounts",
   "protected": "Protected savings",
-  "daily": "Daily spending limit",
+  "daily": "Daily limit",
   "bills": "Unpaid commitments",
   "fuel": "Estimated fuel",
   "pool": "Food & daily spending",
@@ -1197,7 +1197,7 @@
   "incomePlan": "Payday & financial summary",
   "moreReport": "Detailed report",
   "todayTitle": "Your overview",
-  "mealDaily": "Suggested food per day",
+  "mealDaily": "Daily food budget",
   "mealPool": "Food budget",
   "period": "Budget for {month}",
   "notSet": "Balance not set",
@@ -1245,7 +1245,7 @@
   "payOld": "Record payments for their original cycle in the priority list below."
  },
  "score": {
-  "title": "Financial health score",
+  "title": "Health score",
   "safe": "Safe",
   "caution": "Caution",
   "risk": "At risk",
@@ -1298,6 +1298,7 @@
   "pool": "Spending left",
   "bankNote": "About balances",
   "cashNote": "How it is calculated",
-  "breakdown": "Budget breakdown"
+  "breakdown": "Budget breakdown",
+  "daysLeft": "{n} days left"
  }
 }

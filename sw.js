@@ -1,7 +1,7 @@
 // Release-scoped app shell. Exact cache keys prevent mixing versions offline.
 // This caches only static resources, never bank records or authentication data.
-const VERSION='5.0.0-rc29';
-const CACHE='ruang-bajet-shell-v37';
+const VERSION='5.0.0-rc30';
+const CACHE='ruang-bajet-shell-v38';
 const FILES=['styles.css','money-pulse.css','app.js','js/utils.js','js/finance.js','js/plans.js','js/reports.js','js/coach.js','js/student.js','js/accounts.js','js/health.js','js/capture.js','js/db.js','js/store.js','js/backup.js','js/sync.js','js/i18n.js'];
 const SHELL=['./','index.html',...FILES.map(x=>x+'?v='+VERSION),'assets/pulse-sculpture.webp','assets/maybank.png','assets/ryt-bank.png','manifest.json','icon-192.png','icon-512.png','favicon-16.png','favicon-32.png','favicon.ico','apple-touch-icon.png','apple-touch-icon-rc9.png','logo.svg','logo.svg?v=rc9','apple-touch-icon-rc9.png?v=rc9','icon-192.png?v=rc9','icon-512.png?v=rc9','favicon.ico?v=rc9','favicon-16.png?v=rc9','favicon-32.png?v=rc9'];
 const exactPath=new Set(SHELL.map(s=>new URL(s,self.registration.scope).href));
@@ -16,7 +16,7 @@ self.addEventListener('install',e=>{
 });
 self.addEventListener('activate',e=>{
   // Keep the immediately preceding shell until the next release for open old tabs.
-  e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('ruang-bajet-shell-')&&![CACHE,'ruang-bajet-shell-v36'].includes(k))await caches.delete(k);await self.clients.claim();})());
+  e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('ruang-bajet-shell-')&&![CACHE,'ruang-bajet-shell-v37'].includes(k))await caches.delete(k);await self.clients.claim();})());
 });
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

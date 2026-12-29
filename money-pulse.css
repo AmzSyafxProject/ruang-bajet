@@ -412,3 +412,122 @@ button.add-btn,button.secondary-btn,.pl-btn{min-height:44px}
 #view-utama .pulse-score-details .score-metric strong{color:var(--ink)}
 #view-utama .pulse-score-details #home-score-estimate{opacity:1}
 #view-utama #home-short:not([hidden]){margin:0;min-width:0}
+/* RC30 · Visual Focus. Fewer containers and captions, real charts and numbers first. */
+:root{--focus-bills:#e8b54f;--focus-fuel:#83adf9;--focus-reserve:#bd9eff;--focus-pool:#74dcb7}
+#view-utama .home-money{gap:12px}
+#view-utama .home-greeting{margin:0 0 10px}
+#view-utama .pulse-hero{padding:15px 15px 13px}
+#view-utama .pulse-hero .pulse-period{margin-top:7px}
+#view-utama .pulse-hero .pulse-period #home-cycle{font-size:.68rem;margin:3px 0 9px}
+#view-utama .pulse-hero #home-daily{font-size:clamp(1.7rem,8.6vw,2.7rem)}
+#view-utama .pulse-hero #home-health{padding:6px 8px;background:#10213ce8;border-color:#b6d4f537}
+#view-utama .pulse-hero #home-health .score-copy>b{font-size:.8rem}
+#view-utama .pulse-hero .pulse-allocation{margin-top:12px;padding-top:10px}
+#view-utama .pulse-allocation .home-budget-meter{height:8px!important;gap:2px}
+.pulse-legend{display:flex;gap:6px;flex-wrap:wrap;align-items:start;margin-top:10px;min-width:0}
+.pulse-legend>div{flex:1 1 0;min-width:0;display:grid;gap:4px}
+.pulse-legend>div[hidden]{display:none!important}
+.pulse-legend span,.budget-legend span{display:flex;gap:5px;align-items:center;line-height:1.25;font-size:.66rem;font-weight:600}
+.pulse-legend span{color:#d3e1f6}
+.pulse-legend b{font-size:.77rem;line-height:1.2;color:#fff;letter-spacing:-.025em;font-weight:750;overflow-wrap:anywhere}
+.pulse-legend span::before,.budget-legend span::before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--legend);flex:none}
+.legend-bills{--legend:var(--focus-bills)}.legend-fuel{--legend:var(--focus-fuel)}.legend-reserve{--legend:var(--focus-reserve)}.legend-pool{--legend:var(--focus-pool)}
+#view-utama #home-meter-bills{background:var(--focus-bills)!important}
+#view-utama #home-meter-fuel{background:var(--focus-fuel)!important}
+#view-utama #home-meter-reserve{background:var(--focus-reserve)!important}
+#view-utama #home-meter-pool{background:var(--focus-pool)!important}
+#view-utama .flow-breakdown{justify-self:stretch}
+#view-utama .flow-breakdown>summary{min-height:44px;justify-content:center;font-weight:650}
+#view-utama .home-wallet-overview{border-radius:19px;padding:14px;box-shadow:none}
+#view-utama .home-wallet-overview #home-cash{font-size:clamp(1.4rem,6vw,1.9rem)}
+#view-utama .home-quick .bank-quick{gap:4px;padding:4px 0}
+#view-utama .home-quick .bank-quick>button,#view-utama .home-quick #quick-expense{border:0;background:transparent;color:var(--ink);box-shadow:none;min-height:66px;padding:1px 2px;gap:6px;align-content:center;font-weight:650;font-size:.7rem}
+#view-utama .home-quick .bank-quick>button i{border:1px solid var(--line);width:44px;height:44px;border-radius:15px;box-shadow:none}
+#view-utama .home-quick #quick-expense i{color:#fff;background:#315bdc;border-color:#315bdc;box-shadow:0 4px 10px #315bdc32}
+#view-utama .home-wallet .wallet-heading{margin-bottom:9px}
+#view-utama .home-wallet .wallet-card{min-height:151px;padding:13px 14px;gap:8px}
+#view-utama .home-wallet .wallet-card-stats{padding-top:7px}
+#view-utama .wallet-controls{gap:8px}
+#view-utama .wallet-caption{font-size:.72rem;line-height:1.35}
+#view-utama .wallet-help{margin:0;text-align:center}
+#view-utama .wallet-help summary{justify-content:center;font-size:.68rem;min-height:36px}
+#view-utama .home-priority,#view-utama #recent-tx-section{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:15px 0 4px;box-shadow:none}
+#view-utama .home-detail-link{border:0;background:transparent;color:var(--accent-text);min-height:44px}
+#view-utama .home-priority-head h2{font-size:1.11rem}
+#view-utama #home-next-bill{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:16px}
+#view-utama #home-next-bill>div.home-ticket-foot{border:0;padding:0}
+#view-utama .home-secondary{gap:8px;margin-top:9px}
+#view-utama .home-mini-card{border:1px solid var(--line);border-radius:15px;box-shadow:none;padding:12px;background:var(--surface)}
+#view-utama .home-mini-card .home-mini-text b{font-weight:780}
+#view-utama .wallet-activity-filter{gap:6px;margin:3px 0 7px}
+#view-utama .wallet-activity-filter>button{border-color:transparent;background:var(--surface-2)}
+#view-utama .wallet-activity-filter>button[aria-pressed=true]{background:var(--sage-soft);color:var(--accent-text);border-color:var(--line)}
+#view-utama #recent-tx .home-activity-row{padding:11px 0}
+#view-utama .home-tx-copy small{font-size:.69rem}
+#view-utama .actual-alert:not([hidden]),#view-utama .smart-home:not([hidden]){margin:0 0 12px}
+#view-utama #home-short:not([hidden]){padding:11px 13px;font-size:.9rem}
+.quiet-help{margin-top:6px;font-size:.76rem;border:0}
+.quiet-help summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;font-weight:650;color:var(--accent-text)}
+.quiet-help summary::-webkit-details-marker,.smart-summary::-webkit-details-marker{display:none}
+.quiet-help summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .16s}
+.quiet-help[open] summary::before{transform:rotate(45deg)}
+.quiet-help p{margin:0 0 9px;line-height:1.5}
+#view-akaun #bank-panel{padding:14px;box-shadow:none}
+#view-akaun .bank-title{margin-bottom:13px}
+#view-akaun .bank-title h2{font-size:1.35rem}
+#view-akaun .bank-account{padding:12px;border-radius:15px;box-shadow:none}
+#view-akaun .bank-priority-tag{background:transparent;border:0;padding:0;font-size:.72rem}
+#view-akaun .bank-bar{height:8px}
+#view-akaun .bank-actions .secondary-btn{background:var(--accent);color:var(--on-pri)}
+#view-transaksi .tx-sum,#view-laporan #rp-sum{gap:0;padding:12px}
+#view-transaksi .tx-sum>div,#view-laporan #rp-sum>div{padding:6px 9px;background:transparent;border:0;border-radius:0}
+#view-transaksi .tx-sum>div+div,#view-laporan #rp-sum>div+div{border-left:1px solid #ffffff2c}
+.flow-mini-track{height:5px;background:#ffffff23;border-radius:20px;overflow:hidden;margin-top:8px}
+.flow-mini-track i{height:100%;width:0;display:block;background:#74dcb7;border-radius:20px;transition:width .24s ease-out}
+.flow-mini-track.out i{background:#eabc74}
+#view-transaksi .smart-panel{padding:0;border:1px solid var(--line);background:var(--surface);box-shadow:none;border-radius:16px}
+.smart-summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto 12px;align-items:center;gap:10px;padding:12px;min-height:64px;cursor:pointer;list-style:none}
+.smart-summary>span:nth-child(2){display:grid;gap:2px}
+.smart-summary>span:nth-child(2) b{font-size:.92rem}
+.smart-summary>span:nth-child(2) small{font-size:.7rem;color:var(--muted)}
+.focus-symbol{display:grid;place-items:center;width:40px;height:40px;background:var(--sage-soft);color:var(--accent-text);border-radius:12px}
+.focus-symbol svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.focus-chevron{width:8px;height:8px;transform:rotate(-45deg);border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transition:transform .16s}
+.smart-panel[open] .focus-chevron{transform:rotate(45deg)}
+#view-transaksi .smart-count{font-size:.86rem;padding:5px 9px;min-width:30px;border-radius:10px}
+.smart-body{padding:0 12px 14px;border-top:1px solid var(--line)}
+#view-transaksi .smart-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-transaksi .smart-tools button{font-size:.75rem}
+#view-transaksi .smart-panel .smart-body .fine{margin-top:10px}
+#view-transaksi .list-tools,#view-data .list-tools{gap:7px}
+#view-bajet .simple-budget{padding:12px;gap:10px}
+#view-bajet .simple-result{padding:16px}
+#view-bajet .simple-result>span{font-size:.7rem;text-transform:none;letter-spacing:0}
+#view-bajet .simple-help{border-top:1px solid var(--line);margin-top:3px;padding-top:3px}
+#view-bajet .simple-help>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+#view-bajet .simple-steps{margin-top:9px}
+#view-bajet .simple-steps>div{padding:9px 8px}
+#view-bajet #auto-budget-note{font-size:.77rem;line-height:1.4}
+.budget-legend{display:flex;flex-wrap:wrap;gap:5px 12px;color:var(--muted);padding:0 2px}
+#auto-seg-bills{background:var(--focus-bills)}#auto-seg-transport{background:var(--focus-fuel)}#auto-seg-extra{background:var(--focus-reserve)}#auto-seg-food{background:var(--focus-pool)}
+#view-bajet .auto-bar{height:10px}
+#view-bajet .auto-bar>i::after{animation-duration:2.3s;animation-iteration-count:1}
+#view-bajet .bank-hub-links a{box-shadow:none}
+#view-komitmen .category-fold,#view-rancang .category-fold,#view-laporan .category-fold{box-shadow:none}
+#view-komitmen .category-fold>summary,#view-rancang .category-fold>summary,#view-laporan .category-fold>summary{min-height:44px;font-weight:700}
+#view-komitmen .priority-kicker,#view-rancang .payday-kicker,#view-laporan .mh-kicker{letter-spacing:0}
+#view-komitmen .panel,#view-rancang .panel,#view-laporan .panel,#view-jadual .panel,#view-rutin .panel,#view-data .panel{box-shadow:none}
+#view-rutin .panel-head .eyebrow,#view-data .panel-head .eyebrow,#view-jadual .panel-head .eyebrow{display:none}
+#view-tetapan .settings-shortcut{box-shadow:none}
+#view-tetapan .settings-group-content{border-radius:17px}
+#view-tetapan .settings-row>summary{min-height:57px}
+#view-tetapan .settings-group-heading{font-size:.74rem;letter-spacing:.02em;text-transform:none}
+@media(min-width:730px){#view-utama .pulse-hero{padding:19px 21px}#view-utama .pulse-legend b{font-size:.87rem}#view-utama .pulse-legend span{font-size:.71rem}#view-utama .home-wallet .wallet-card{min-height:191px}#view-utama .pulse-hero #home-daily{font-size:clamp(2rem,4vw,3rem)}}
+@media(max-width:350px){#view-utama .pulse-hero{padding:12px}#view-utama .pulse-hero #home-daily{font-size:1.55rem}.pulse-legend{gap:4px}.pulse-legend span{font-size:.59rem}.pulse-legend b{font-size:.7rem}#view-utama .home-quick .bank-quick>button{font-size:.63rem}#view-transaksi .smart-summary{gap:7px;padding:10px}}
+@media(prefers-reduced-motion:reduce){.flow-mini-track i,.focus-chevron,.quiet-help summary::before{transition:none!important}}
+#view-utama #home-budget-compact{gap:0}
+#view-utama .pulse-score-details .wallet-caption{padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid var(--line);font-size:.7rem}
+#view-bajet .simple-help>summary{gap:8px}
+#view-bajet .simple-help>summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .16s}
+#view-bajet .simple-help[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){#view-bajet .simple-help>summary::before{transition:none!important}}

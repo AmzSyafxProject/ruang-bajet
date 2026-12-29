@@ -1,5 +1,5 @@
 // Analitik & laporan (Fasa 3). Fungsi tulen, integer sen. Semua angka datang daripada lejar sebenar.
-import { monthKey, periodMonth, shiftMonth, monthTotals, categoryTotals, savingsRate, dateStr } from './finance.js?v=5.0.0-rc29';
+import { monthKey, periodMonth, shiftMonth, monthTotals, categoryTotals, savingsRate, dateStr } from './finance.js?v=5.0.0-rc30';
 
 // Trend n bulan berakhir pada endYm (tertua dahulu).
 export function monthlyTrend(txs, endYm, n, today = dateStr(),cycleDay=1) {

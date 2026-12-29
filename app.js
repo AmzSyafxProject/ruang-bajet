@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc29';
-import * as sync from './js/sync.js?v=5.0.0-rc29';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc29';
-import * as F from './js/finance.js?v=5.0.0-rc29';
-import * as P from './js/plans.js?v=5.0.0-rc29';
-import * as R from './js/reports.js?v=5.0.0-rc29';
-import * as C from './js/coach.js?v=5.0.0-rc29';
-import * as S from './js/student.js?v=5.0.0-rc29';
-import * as A from './js/accounts.js?v=5.0.0-rc29';
-import * as CAP from './js/capture.js?v=5.0.0-rc29';
-import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc29';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc29';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc29';
+import * as store from './js/store.js?v=5.0.0-rc30';
+import * as sync from './js/sync.js?v=5.0.0-rc30';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc30';
+import * as F from './js/finance.js?v=5.0.0-rc30';
+import * as P from './js/plans.js?v=5.0.0-rc30';
+import * as R from './js/reports.js?v=5.0.0-rc30';
+import * as C from './js/coach.js?v=5.0.0-rc30';
+import * as S from './js/student.js?v=5.0.0-rc30';
+import * as A from './js/accounts.js?v=5.0.0-rc30';
+import * as CAP from './js/capture.js?v=5.0.0-rc30';
+import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc30';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc30';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc30';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -1228,6 +1228,7 @@ function renderHomeCompact(){
   const reserve=v.simple?v.extraTarget:Math.max(0,store.getSetting('reserve')?.extraSen||0);
   $('home-extra-row').hidden=!reserve;$('home-extra').textContent=fmt(reserve);
   $('home-budget-meter').hidden=!v.simple;$('pulse-allocation').hidden=!v.simple;
+  $('pulse-bills').textContent=(v.estimated?'≈ ':'')+fmt(v.commitments);$('pulse-fuel').textContent=fmt(v.targets.transport);$('pulse-pool').textContent='≈ '+fmt(pool);$('pulse-reserve-row').hidden=!reserve;$('pulse-reserve').textContent=fmt(reserve);
   if(v.simple){
    const denom=Math.max(1,v.available,v.commitments+v.targets.transport+reserve);
    for(const [id,n] of [['bills',v.commitments],['fuel',v.targets.transport],['reserve',reserve],['pool',v.dailyPool]])$('home-meter-'+id).style.width=Math.max(0,Math.min(100,n/denom*100))+'%';
@@ -1472,13 +1473,13 @@ function renderDash(list) {
 function renderHomeRecent(){
   const today=F.dateStr(),plan=bankPlan(),all=plan?A.activeLedger(ledger(),plan):ledger();
   const key=walletKeys[walletIndex];
-  const rec=all.filter(x=>F.isActual(x,today)&&(!walletOnly||x.method===key||(x.kind==='transfer'&&x.to===key))).slice(0,3);
+  const rec=all.filter(x=>F.isActual(x,today)&&(!walletOnly||x.method===key||(x.kind==='transfer'&&x.to===key))).slice(0,2);
   $('recent-tx').innerHTML=rec.length?rec.map(x=>{
     const kind=t('kind.'+x.kind);
     const title=x.note||(x.kind==='transfer'?kind:catName(x.kind,x.category)||kind);
     const account=x.kind==='transfer'?tr('pm.'+x.method,x.method)+' → '+tr('pm.'+x.to,x.to):tr('pm.'+x.method,x.method);
     const date=fmtDate(new Date(x.date+'T00:00:00'));
-    return `<li class="home-activity-row k-${esc(x.kind)}"><span class="home-tx-icon" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="home-tx-copy"><b>${esc(title)}</b><span>${esc(account)}</span><small>${esc(date)} · ${esc(kind)}</small></div><strong class="home-tx-value">${esc(signed(x)+fmt(x.amountSen))}</strong></li>`;
+    return `<li class="home-activity-row k-${esc(x.kind)}"><span class="home-tx-icon" aria-hidden="true">${KIND_ICON[x.kind]}</span><div class="home-tx-copy"><b>${esc(title)}</b><small>${esc(account)} · ${esc(date)}</small></div><strong class="home-tx-value">${esc(signed(x)+fmt(x.amountSen))}</strong></li>`;
   }).join(''):`<li class="home-activity-empty"><span class="home-tx-icon" aria-hidden="true">↔</span><span>${esc(t(walletOnly?'wallet.emptyActivity':'detail.noActivity'))}</span></li>`;
 }
 
@@ -1515,6 +1516,8 @@ function renderTx() {
   $('tx-month').textContent = ymLabel(ym);
   const mt = F.monthTotals(all, ym, today,28);
   $('tx-s-in').textContent = fmt(mt.incomeSen); $('tx-s-out').textContent = fmt(mt.expenseSen); $('tx-s-net').textContent = fmt(mt.netSen);
+  const flowMax=Math.max(1,mt.incomeSen,mt.expenseSen);
+  $('tx-in-bar').style.width=(Math.max(0,mt.incomeSen)/flowMax*100)+'%';$('tx-out-bar').style.width=(Math.max(0,mt.expenseSen)/flowMax*100)+'%';
   const kindSel = $('tx-kind');
   if (!kindSel.options.length || kindSel.dataset.lang !== getLang()) { kindSel.innerHTML = ['all', ...F.KINDS].map(k => `<option value="${k}">${esc(t(`kind.${k}`))}</option>`).join(''); kindSel.dataset.lang = getLang(); kindSel.value = ui.tk; }
   const q = ui.tq.trim().toLowerCase();
@@ -1799,16 +1802,17 @@ $('rp-json').onclick = () => guard(exportBackup().then(() => toast(t('rep.export
 $('rp-print').onclick = () => window.print();
 
 // ---------- Smart Sync: authenticated pending inbox ----------
-let smartItems=[],smartDevices=[],smartOwner='',smartBusy=false,smartError='',smartLoaded=false;
+let lastSmartPending=0,smartItems=[],smartDevices=[],smartOwner='',smartBusy=false,smartError='',smartLoaded=false;
 const smartUid=()=>sync.status.email&&sync.status.uid?sync.status.uid:'';
 const smartEnabled=()=>!!smartUid()&&prefGet('rb-smart-'+smartUid())==='1';
 function smartOwnerCheck(){
- const uid=smartUid();if(uid!==smartOwner){if($('smart-pair-info')){$('smart-pair-info').value='';if(dialogResolve)dialogResolve(null);}smartOwner=uid;smartItems=[];smartDevices=[];smartError='';smartLoaded=false;}
+ const uid=smartUid();if(uid!==smartOwner){if($('smart-pair-info')){$('smart-pair-info').value='';if(dialogResolve)dialogResolve(null);}smartOwner=uid;lastSmartPending=0;smartItems=[];smartDevices=[];smartError='';smartLoaded=false;}
  return uid;
 }
 function smartRender(){
  const uid=smartOwnerCheck(),on=smartEnabled();
  $('smart-count').textContent=on&&smartLoaded?String(smartItems.length):'—';
+ const incoming=on&&smartLoaded?smartItems.length:0;if(incoming>lastSmartPending)$('smart-panel').open=true;lastSmartPending=incoming;
  $('smart-home-count').textContent=on&&smartLoaded?String(smartItems.length):'—';
  $('smart-home').dataset.state=on&&smartError?'error':on&&smartLoaded?'active':'off';
  $('smart-home').hidden=!(on&&smartLoaded&&smartItems.length>0);

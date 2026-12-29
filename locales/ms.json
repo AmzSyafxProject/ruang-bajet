@@ -1135,7 +1135,7 @@
   "divide": "÷ {n} hari",
   "short": "Duit kurang {amt} untuk bil, minyak dan dana khas. Tiada baki untuk belanja harian.",
   "zero": "Tiada baki untuk belanja harian. Semak keperluan atau tambah dana.",
-  "dailyNote": "Inilah had sehari untuk makan dan belanja lain. Kiraan berubah selepas setiap transaksi.",
+  "dailyNote": "Baki dibahagi mengikut hari berbaki.",
   "how": "Cara kira & cadangan pindahan",
   "note": "Simpanan lama kekal. Tiada pindahan atau simpanan baharu dibuat secara automatik.",
   "fuelRoute": "Anggaran minyak ikut perjalanan direkod: {amt} sehari secara purata.",
@@ -1222,7 +1222,7 @@
  },
  "wallet": {
   "kicker": "AKAUN BANK",
-  "title": "Kad akaun saya",
+  "title": "Kad akaun",
   "recorded": "Rekod",
   "balance": "Baki direkod",
   "income": "Pendapatan bulan ini",
@@ -1290,5 +1290,14 @@
  "pulse": {
   "allocation": "Bil · Minyak · Dana khas · Duit harian",
   "breakdown": "Kiraan penuh"
+ },
+ "focus": {
+  "bills": "Bil",
+  "fuel": "Minyak ≈",
+  "reserve": "Dana khas",
+  "pool": "Baki belanja",
+  "bankNote": "Tentang baki",
+  "cashNote": "Cara kira",
+  "breakdown": "Pecahan bajet"
  }
 }

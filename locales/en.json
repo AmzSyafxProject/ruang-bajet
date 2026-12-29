@@ -1135,7 +1135,7 @@
   "divide": "÷ {n} days",
   "short": "Short by {amt} for bills, travel and reserved funds. Nothing remains for daily spending.",
   "zero": "Nothing remains for daily spending. Review essential costs or add funds.",
-  "dailyNote": "This is the daily limit for food and other spending. It recalculates after each transaction.",
+  "dailyNote": "Balance divided by days remaining.",
   "how": "Calculation & optional transfers",
   "note": "Existing savings stay protected. No automatic transfers or new savings.",
   "fuelRoute": "Fuel based on recorded travel: {amt} per day on average.",
@@ -1222,7 +1222,7 @@
  },
  "wallet": {
   "kicker": "BANK ACCOUNTS",
-  "title": "My account cards",
+  "title": "Account cards",
   "recorded": "Recorded",
   "balance": "Recorded balance",
   "income": "Income this month",
@@ -1290,5 +1290,14 @@
  "pulse": {
   "allocation": "Bills · Fuel · Reserved · Daily spending",
   "breakdown": "Full breakdown"
+ },
+ "focus": {
+  "bills": "Bills",
+  "fuel": "Fuel ≈",
+  "reserve": "Reserved",
+  "pool": "Spending left",
+  "bankNote": "About balances",
+  "cashNote": "How it is calculated",
+  "breakdown": "Budget breakdown"
  }
 }

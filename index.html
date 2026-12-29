@@ -24,7 +24,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc28" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc29" />
+  <link rel="stylesheet" href="money-pulse.css?v=5.0.0-rc29" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -73,7 +74,7 @@
         </div>
 
         <section class="home-money" id="home-money" aria-labelledby="home-money-title">
-  <div class="home-wallet-overview"><div class="home-money-top"><div><p id="home-period" class="home-period">—</p><small id="home-cycle" class="home-cycle">—</small><h2 id="home-money-title" data-i18n="clean.cash">Duit boleh guna</h2><strong id="home-cash">—</strong><small data-i18n="clean.cashNote">Tanpa simpanan</small></div><button class="home-account-link" type="button" data-go="akaun" data-i18n="clean.accounts">Akaun</button></div>
+  <div class="home-wallet-overview"><div class="home-money-top"><div><h2 id="home-money-title" data-i18n="clean.cash">Duit boleh guna</h2><strong id="home-cash">—</strong><small data-i18n="clean.cashNote">Tanpa simpanan</small></div><button class="home-account-link" type="button" data-go="akaun" data-i18n="clean.accounts">Akaun</button></div>
   <div class="home-protected" id="home-protected" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg><span data-i18n="clean.protected">Simpanan dilindungi</span></span><b id="home-savings">—</b></div>
 </div>
 <section class="home-quick wallet-quick" aria-label="Tindakan"><div class="bank-quick">
@@ -82,11 +83,7 @@
             <button type="button" id="quick-income"><i><svg viewBox="0 0 24 24"><path d="M18 6L6 18M15 18H6v-9"/></svg></i><span data-i18n="bank.quickIncome">Masuk</span></button>
             <button type="button" id="quick-transfer"><i><svg viewBox="0 0 24 24"><path d="M4 7h15l-4-4M20 17H5l4 4"/></svg></i><span data-i18n="bank.quickTransfer">Pindahan</span></button>
           </div></section>
-<section class="health-score" id="home-health" hidden data-level="risk" aria-labelledby="home-score-title">
- <div class="score-orb" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="score-track" cx="56" cy="56" r="46"/><circle id="home-score-ring" class="score-meter" cx="56" cy="56" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="score-number"><strong id="home-score-number">—</strong><small>/ 100</small></div></div>
- <div class="score-copy"><span class="score-kicker" id="home-score-title" data-i18n="score.title">Skor kewangan</span><b id="home-score-status">—</b><p id="home-score-note">—</p><div class="score-metric"><span data-i18n="score.used">Kos penting</span><strong id="home-score-coverage">—</strong></div></div>
- <p id="home-score-estimate" class="score-method"></p>
-</section>
+
 <section class="home-wallet" id="home-wallet" hidden aria-labelledby="wallet-title">
   <div class="wallet-heading"><div><p class="home-detail-kicker" data-i18n="wallet.kicker">AKAUN BANK</p><h2 id="wallet-title" data-i18n="wallet.title">Kad akaun saya</h2></div><span class="wallet-counter" id="wallet-counter">1 / 3</span></div>
   <div class="wallet-track" id="wallet-track" tabindex="0" role="region" data-i18n-attr="aria-label:wallet.title" aria-label="Kad akaun saya">
@@ -110,17 +107,20 @@
   <p id="wallet-caption" class="wallet-caption">—</p>
 </section>
   <div class="home-budget-compact" id="home-budget-compact" hidden>
-    <div class="home-limit"><span class="home-limit-art" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="31"/><path d="M24 31h32v23H24zM24 31l25-8v8M49 41h7"/><circle cx="48" cy="43" r="1.5"/></svg></span><span id="home-daily-label" data-i18n="clean.daily">Had belanja sehari</span><strong id="home-daily">—</strong><small id="home-days">—</small></div>
-    <div class="home-budget-meter" id="home-budget-meter" aria-hidden="true" hidden><i id="home-meter-bills"></i><i id="home-meter-fuel"></i><i id="home-meter-reserve"></i><i id="home-meter-pool"></i></div><div class="home-math">
+    <div class="pulse-hero"><div class="pulse-hero-art" aria-hidden="true"></div><div class="pulse-hero-caption"><span class="pulse-brand">Money Pulse</span><span id="pulse-cycle-chip" aria-label="28–27">28 → 27</span></div><div class="pulse-period"><p id="home-period" class="home-period">—</p><small id="home-cycle" class="home-cycle">—</small></div><div class="flow-daily-lane"><div class="home-limit"><span class="home-limit-art" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="31"/><path d="M24 31h32v23H24zM24 31l25-8v8M49 41h7"/><circle cx="48" cy="43" r="1.5"/></svg></span><span id="home-daily-label" data-i18n="clean.daily">Had belanja sehari</span><strong id="home-daily">—</strong><small id="home-days">—</small></div><section class="health-score" id="home-health" hidden data-level="risk" aria-labelledby="home-score-title">
+ <div class="score-orb" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="score-track" cx="56" cy="56" r="46"/><circle id="home-score-ring" class="score-meter" cx="56" cy="56" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="score-number"><strong id="home-score-number">—</strong><small>/ 100</small></div></div>
+ <div class="score-copy"><span class="score-kicker" id="home-score-title" data-i18n="score.title">Skor kewangan</span><b id="home-score-status">—</b><strong class="score-mini-value" id="pulse-score-value">—</strong></div>
+
+</section></div><div class="pulse-allocation" id="pulse-allocation"><p class="pulse-meter-label" data-i18n="pulse.allocation">Bil · Minyak · Dana khas · Duit harian</p><div class="home-budget-meter" id="home-budget-meter" aria-hidden="true" hidden><i id="home-meter-bills"></i><i id="home-meter-fuel"></i><i id="home-meter-reserve"></i><i id="home-meter-pool"></i></div></div></div><div class="home-short" id="home-short" role="status" hidden></div><details class="flow-breakdown"><summary data-i18n="pulse.breakdown">Kiraan penuh</summary><div class="home-math">
       <div><span data-i18n="clean.bills">Komitmen belum bayar</span><b id="home-bills">—</b></div>
       <div><span data-i18n="clean.fuel">Minyak (anggaran)</span><b id="home-fuel">—</b></div>
       <div id="home-arrears" hidden class="arrears-line"><span data-i18n="cycle.included">Termasuk tunggakan</span><b id="home-arrears-value">—</b></div><div id="home-extra-row" hidden><span data-i18n="simple.extra">Dana khas</span><b id="home-extra">—</b></div>
       <div class="home-pool"><span id="home-pool-label" data-i18n="clean.pool">Baki makan &amp; belanja</span><b id="home-pool">—</b></div>
     </div>
-    <div class="home-short" id="home-short" role="status" hidden></div>
-    <button type="button" class="home-calculation" data-go="bajet" data-i18n="clean.calculation">Lihat kiraan penuh</button>
+
+    <div class="pulse-score-details"><p id="home-score-note">—</p><div class="score-metric"><span data-i18n="score.used">Kos penting</span><strong id="home-score-coverage">—</strong></div><p id="home-score-estimate" class="score-method"></p></div><button type="button" class="home-calculation" data-go="bajet" data-i18n="clean.calculation">Lihat kiraan penuh</button></details>
   </div>
-  <div id="home-setup" class="home-setup"><p data-i18n="clean.setupNote">Masukkan baki sebenar untuk mengira duit belanja.</p><button class="home-calculation" type="button" id="home-setup-btn" data-i18n="bank.setup">Mula dengan baki sebenar</button></div>
+  <div id="home-setup" class="home-setup"><div class="setup-period"><b id="setup-period">—</b><small id="setup-cycle">—</small></div><p data-i18n="clean.setupNote">Masukkan baki sebenar untuk mengira duit belanja.</p><button class="home-calculation" type="button" id="home-setup-btn" data-i18n="bank.setup">Mula dengan baki sebenar</button></div>
 </section>
 
 <section class="money-alert actual-alert" id="actual-budget-alert" hidden role="status">
@@ -167,17 +167,17 @@
 
       <!-- ═══ TRANSAKSI ═══ -->
       <section class="view view-narrow" id="view-transaksi" data-tab="transaksi" hidden>
+        <article class="panel">
+          <div class="month-nav"><button class="icon-btn" id="tx-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="tx-month" aria-live="polite"></span><button class="icon-btn" id="tx-next" type="button" aria-label="›">›</button></div>
+          <div class="tx-sum"><div><span class="label" data-i18n="tx.income">Pendapatan</span><strong id="tx-s-in">—</strong></div><div><span class="label" data-i18n="tx.expense">Perbelanjaan</span><strong id="tx-s-out">—</strong></div><div><span class="label" data-i18n="tx.net">Bersih</span><strong id="tx-s-net">—</strong></div></div>
+          <p class="fine" data-i18n="tx.cashNote">Pindahan tidak dikira sebagai pendapatan atau perbelanjaan.</p>
+        </article>
         <article class="panel smart-panel" id="smart-panel">
           <div class="panel-head"><div><p class="priority-kicker" data-i18n="smart.eyebrow">SMART SYNC</p><h2 data-i18n="smart.title">Transaksi masuk</h2><p class="fine" data-i18n="smart.note">Semak dahulu. Baki tidak berubah sehingga direkod.</p></div><span id="smart-count" class="smart-count">—</span></div>
           <div class="smart-tools"><button class="secondary-btn" type="button" id="smart-refresh" data-i18n="smart.refresh">Semak masuk</button><button class="secondary-btn" type="button" id="smart-receipt" data-i18n="smart.receipt">Isi daripada resit</button></div>
           <button type="button" id="smart-settings-link" class="text-action" data-i18n="clean.deviceSettings">Peranti &amp; sambungan</button><p id="smart-status" class="fine" role="status" data-i18n="smart.off">Belum diaktifkan.</p>
           <div id="smart-items"></div>
 
-        </article>
-        <article class="panel">
-          <div class="month-nav"><button class="icon-btn" id="tx-prev" type="button" aria-label="‹">‹</button><span class="month-now" id="tx-month" aria-live="polite"></span><button class="icon-btn" id="tx-next" type="button" aria-label="›">›</button></div>
-          <div class="tx-sum"><div><span class="label" data-i18n="tx.income">Pendapatan</span><strong id="tx-s-in">—</strong></div><div><span class="label" data-i18n="tx.expense">Perbelanjaan</span><strong id="tx-s-out">—</strong></div><div><span class="label" data-i18n="tx.net">Bersih</span><strong id="tx-s-net">—</strong></div></div>
-          <p class="fine" data-i18n="tx.cashNote">Pindahan tidak dikira sebagai pendapatan atau perbelanjaan.</p>
         </article>
         <article class="panel">
           <div class="list-tools three">
@@ -606,6 +606,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc28"></script>
+  <script type="module" src="app.js?v=5.0.0-rc29"></script>
 </body>
 </html>

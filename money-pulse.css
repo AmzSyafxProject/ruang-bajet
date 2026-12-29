@@ -1,0 +1,414 @@
+/* Ruang Flow · Money Pulse: base layout and visual system. */
+:root{
+ --bg:#f5f6f4;--surface:#fff;--surface-2:#edf0ed;--ink:#142e2d;--muted:#536761;--line:#d9e1dc;--edge:#d9e1dc;--card-edge:1px solid var(--line);
+ --accent:#087f66;--accent-text:#087f66;--lime:#087f66;--lime-ink:#fff;--on-pri:#fff;--sage-soft:#d6eee5;--positive:#087f66;--warn:#935d09;--danger:#b12e43;
+ --nav-bg:#f8faf8;--radius:18px;--radius-s:12px;--shadow:0 4px 13px -9px #102e2830;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--display:var(--font);--mono:var(--font);
+ --inv-bg:#163d36;--inv-text:#fff;--inv-muted:#c1e1d6;--ios-glass:rgba(245,248,246,.95);--ios-stroke:#d4e0da;--ios-glow:#183d3226;
+ --tone-gold:#a56a14;--tone-violet:#536c64;--tone-blue:#31699a;--tone-green:#087f66;--tone-pink:#a9465d}
+:root[data-theme=dark]{
+ --bg:#122522;--surface:#19312c;--surface-2:#233d36;--ink:#e4f2eb;--muted:#b4c9bf;--line:#354c45;--edge:#354c45;--card-edge:1px solid var(--line);
+ --accent:#7ee0bb;--accent-text:#7ee0bb;--lime:#7ee0bb;--lime-ink:#12392e;--on-pri:#14392f;--sage-soft:#285548;--positive:#7ee0bb;--warn:#edc27f;--danger:#f28a9b;
+ --nav-bg:#19332d;--inv-bg:#173c34;--inv-text:#eafbf3;--inv-muted:#b3d5c7;--ios-glass:rgba(23,46,40,.95);--ios-stroke:#3b554b;--ios-glow:#0007;
+ --tone-gold:#e8ba66;--tone-violet:#b6c8bd;--tone-blue:#a2c9ee;--tone-green:#7ee0bb;--tone-pink:#efa0b3}
+body{background:var(--bg);font-family:var(--font);font-weight:400}
+strong,b,dd,.bank-account-numbers,.tx-amt{font-variant-numeric:tabular-nums}
+h1,h2,h3,.hero-title{letter-spacing:-.025em}
+#topbar .appbar-brand small{display:none}#topbar .appbar-brand .page-title{font-size:1.3rem;font-weight:750}
+#topbar #top-add{border-radius:50%;background:var(--accent);color:var(--on-pri);box-shadow:none;border-color:var(--accent)}
+#topbar .menu-btn,#topbar .status-chip,#topbar .retry-btn{border-radius:50%;background:transparent;box-shadow:none;border-color:transparent}
+#topbar .appbar-brand img{box-shadow:none}
+#app-nav{border-radius:27px;box-shadow:0 3px 16px var(--ios-glow)}
+#app-nav>a{--tab-tone:var(--accent)}#app-nav>a[data-tab=utama] .nav-glyph,#app-nav>a[data-tab=utama][aria-current=page] .nav-glyph{background:var(--sage-soft);border:0;box-shadow:none;color:var(--accent);border-radius:99px}
+#app-nav .nav-ind{border:0;background:transparent;box-shadow:none}
+#app-nav>a[aria-current=page] .nav-glyph{background:var(--sage-soft);color:var(--accent)}
+#app-nav>a[data-tab=utama] .nav-glyph{width:50px;height:39px}
+#app-nav>a .nav-glyph svg{stroke-width:1.75}
+#view-utama .home-greeting{padding:0!important;margin:0 0 8px}
+#view-utama .home-greeting .greeting{font-size:1.02rem;line-height:1.35;margin:0;color:var(--muted);font-weight:450}
+#view-utama .home-greeting .greeting strong{font-weight:750}
+#view-utama .home-greeting .hero-title,#view-utama .home-greeting .eyebrow{display:none}
+#view-utama .home-money{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'overview' 'budget' 'quick' 'wallet';gap:14px;margin:0}
+#view-utama .home-wallet-overview{background:none;border:0;box-shadow:none;border-radius:0;color:var(--ink);padding:0;gap:13px;overflow:visible}
+#view-utama .home-wallet-overview::before{display:none}
+#view-utama .home-wallet-overview .home-money-top{align-items:start;color:var(--ink);gap:8px}
+#view-utama .home-period{font-size:.92rem;line-height:1.3;text-transform:none;color:var(--ink);letter-spacing:0;font-weight:750;margin:0}
+#view-utama #home-cycle{color:var(--muted);font-size:.74rem;font-weight:500;opacity:1;margin:2px 0 13px}
+#view-utama #home-money-title{font-size:.82rem;line-height:1.3;font-weight:550;color:var(--muted);margin:0}
+#view-utama #home-cash{display:block;color:var(--ink);font-weight:830;font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,10vw,3.6rem);line-height:1.15;letter-spacing:-.055em;margin:3px 0}
+#view-utama .home-wallet-overview .home-money-top small:not(#home-cycle){font-size:.74rem;color:var(--muted);opacity:1}
+#view-utama .home-account-link{background:transparent;color:var(--accent-text);border:0;border-radius:10px;font-size:.77rem;padding:5px 8px;align-self:center;min-height:44px}
+#view-utama .home-protected{border-block:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;gap:8px;color:var(--ink);font-weight:600;font-size:.87rem}
+#view-utama .home-protected b{color:var(--accent-text);font-size:1.03rem;letter-spacing:-.015em}
+#view-utama .home-protected span svg{stroke:var(--accent-text)}
+#view-utama #home-budget-compact{display:grid;gap:8px;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0}
+.home-budget-meter{height:9px!important;gap:2px;background:var(--surface-2);border-radius:99px;margin:0!important}
+#home-meter-bills{background:#087f66!important}#home-meter-fuel{background:#67b79d!important}#home-meter-reserve{background:#a8cbbc!important}#home-meter-pool{background:#c5e7d9!important}
+:root[data-theme=dark] #home-meter-pool{background:#77b69e!important}
+#view-utama .flow-daily-lane{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:9px;align-items:center;min-width:0}
+#view-utama .home-limit{display:grid;gap:2px;background:none;padding:0;border-radius:0;color:var(--ink);box-shadow:none;min-width:0}
+#view-utama .home-limit-art{display:none}
+#view-utama #home-daily-label{font-size:.69rem;line-height:1.25;font-weight:650;text-transform:none;color:var(--muted);letter-spacing:0}
+#view-utama #home-daily{font-size:clamp(1.42rem,6.4vw,2rem);line-height:1.15;letter-spacing:-.04em;white-space:normal;color:var(--ink)}
+#view-utama #home-days{font-size:.7rem;color:var(--muted);line-height:1.25}
+#view-utama #home-health{display:grid;grid-template-columns:1fr;align-items:center;gap:3px;padding:6px 8px;border:0;border-radius:10px;background:var(--sage-soft);box-shadow:none;min-width:0;margin:0;overflow:hidden}
+#view-utama #home-health[data-level=risk],#view-utama #home-health[data-level=caution]{background:color-mix(in srgb,var(--warn) 13%,var(--surface))}
+#view-utama #home-health[data-level=danger]{background:color-mix(in srgb,var(--danger) 13%,var(--surface))}
+#view-utama #home-health .score-orb{display:none}
+#view-utama #home-health .score-copy{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;flex-wrap:wrap}
+#view-utama #home-health .score-kicker{display:none}
+#view-utama #home-health .score-copy>b{font-size:.86rem;line-height:1.2;margin:0;letter-spacing:-.015em}
+#view-utama #home-health .score-copy>p{display:none}
+#view-utama #home-health .score-metric{display:none}
+#view-utama #home-health .score-method{display:none}
+#view-utama #home-health .score-mini-value{font-size:.74rem;font-weight:800;color:var(--score);white-space:nowrap}
+.flow-breakdown{border-block-end:1px solid var(--line);padding:0 0 7px;min-width:0}
+.flow-breakdown>summary{display:flex;align-items:center;gap:6px;color:var(--accent-text);font-size:.78rem;cursor:pointer;font-weight:650;min-height:30px;list-style:none}
+.flow-breakdown>summary::before{content:"+";font-size:.92rem;font-weight:700}
+.flow-breakdown[open]>summary::before{content:"−"}
+#view-utama .home-math{margin:5px 0;padding:0;border:0;background:transparent}
+#view-utama .home-math>div{padding-block:8px}
+#view-utama .home-calculation{margin:2px 0 0}
+#view-utama .home-quick{margin:0;padding:0}
+#view-utama .home-quick .bank-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:none}
+#view-utama .home-quick .bank-quick>button{width:100%;min-width:0;min-height:43px;background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--ink);box-shadow:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 5px;font-size:.75rem;font-weight:650}
+#view-utama .home-quick .bank-quick>button i{background:none;border:0;width:19px;height:19px;min-width:19px;border-radius:0;color:var(--accent-text);box-shadow:none}
+#view-utama .home-quick .bank-quick>button i::before,#view-utama .home-quick .bank-quick>button i::after{display:none}
+#view-utama .home-quick .bank-quick>button i svg{width:20px;height:20px;stroke-width:1.7}
+#view-utama #quick-expense{grid-column:1/-1;grid-row:1;background:var(--accent);color:var(--on-pri);border-color:var(--accent);font-weight:740;min-height:48px;font-size:.91rem}
+#view-utama #quick-expense i{color:var(--on-pri)}
+#view-utama .home-wallet{background:transparent;box-shadow:none;padding:0;margin:0;border:0}
+#view-utama .wallet-heading{margin-bottom:5px}
+#view-utama .wallet-heading .home-detail-kicker{display:none}
+#view-utama #wallet-title{font-size:1.12rem;font-weight:780}
+#view-utama .wallet-counter{background:none;border:0;color:var(--muted);padding:0;font-size:.81rem}
+#view-utama .wallet-card{border-radius:18px;min-height:140px;gap:7px;align-content:space-between;box-shadow:0 4px 12px -9px #143e3250;flex-basis:calc(100% - 48px);padding:12px 14px}
+#view-utama .wallet-card::before,#view-utama .wallet-card::after{opacity:.25}
+#view-utama .wallet-main{color:#17352b;background:#fcf7ea;border:1px solid #e5d9b9;--wallet-accent:#087f66}
+#view-utama .wallet-main .wallet-card-top,#view-utama .wallet-ryt .wallet-card-top{grid-template-columns:57px minmax(0,1fr)}
+#view-utama .wallet-main .wallet-card-name b,#view-utama .wallet-main .wallet-card-balance strong{color:#087f66}
+#view-utama .wallet-main .wallet-card-name small,#view-utama .wallet-main .wallet-card-balance span,#view-utama .wallet-main .wallet-card-stats span{color:#53645a}
+#view-utama .wallet-main .wallet-card-stats{border-top:1px solid #e5d9b9}
+#view-utama .wallet-main .wallet-card-stats b{color:#17352b}
+#view-utama .wallet-card-balance strong{font-size:clamp(1.55rem,7vw,2.1rem);line-height:1.1}
+#view-utama .wallet-card-stats{margin-top:3px;padding-top:7px}
+#view-utama .wallet-card-stats span{font-size:.64rem;line-height:1.3}
+#view-utama .wallet-card-stats b{font-size:.82rem}
+#view-utama .wallet-controls{margin:1px 0;gap:12px}
+#view-utama .wallet-arrow{min-width:44px;min-height:44px;background:none;border:0;color:var(--accent-text)}
+#view-utama .wallet-dots button[aria-current=true] i{background:var(--accent)}
+#view-utama .wallet-caption{font-size:.65rem;line-height:1.35;margin:0}
+#view-utama .home-priority,#view-utama #recent-tx-section{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;background:none;box-shadow:none}
+#view-utama .home-detail-kicker{display:none}
+#view-utama #home-next-bill{border:0;background:none;padding:3px 0}
+#view-utama .home-mini-card{background:var(--surface);border-radius:14px;box-shadow:none}
+#view-utama #recent-tx li{background:transparent;border-radius:0;border-bottom:1px solid var(--line)}
+/* coherent ledger styling beyond home */
+.panel,.finance-tile,.metric,.detail-fold,.bank-account,.month-hero,.priority-panel,.payday-card,.bank-panel,.money-health,.student-panel,.auto-budget,.pl-card,.tx-row{box-shadow:none;border-radius:var(--radius);border-color:var(--line)}
+.panel,.bank-panel,.student-panel,.auto-budget,.payday-card,.month-hero{background:var(--surface);color:var(--ink)}
+.panel h2,.section-intro h2,.bank-title h2,.payday-top h2,.month-hero h2{font-size:1.24rem;color:var(--ink);font-weight:760;letter-spacing:-.025em}
+.section-intro .priority-kicker,.priority-kicker,.payday-kicker,.home-detail-kicker,.student-kicker,.money-health .mh-kicker{letter-spacing:0!important;text-transform:none;font-size:.75rem;color:var(--muted)}
+.bank-total,.month-hero,.payday-card,.student-panel,.auto-budget,.simple-card,.profile-hero,.settings-profile{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.bank-total strong,.bank-total b,.bank-total span,.bank-total small,.settings-profile h2,.settings-profile strong,.settings-profile p,.settings-profile small,.payday-card h2,.month-hero h2{color:var(--ink)}
+.bank-total::before,.bank-total::after,.settings-profile::before,.payday-card::before,.payday-card::after{display:none}
+.bank-total strong,.month-big{letter-spacing:-.04em}
+.settings-profile .profile-avatar{background:var(--sage-soft);color:var(--accent);box-shadow:none}
+.settings-profile .student-edit,.settings-cycle-icon,.settings-cycle-badge{background:var(--surface-2);color:var(--accent-text);border-color:var(--line);box-shadow:none}
+.settings-profile-cycle{border-color:var(--line)}
+.settings-shortcut,.settings-group-content,.settings-row{box-shadow:none}
+.settings-icon{background:var(--surface-2);color:var(--accent-text);border-color:var(--line)}
+.settings-group-heading{letter-spacing:.01em;text-transform:none;font-size:.86rem;font-weight:720;color:var(--muted)}
+.add-btn,.payday-add,.bank-quick .primary{background:var(--accent);color:var(--on-pri);border-color:var(--accent);box-shadow:none}
+.secondary-btn,.student-edit{background:var(--surface);color:var(--accent-text);border-color:var(--line);box-shadow:none}
+.tx-row{border-radius:0;background:none;border-bottom:1px solid var(--line);border-inline:0;border-top:0}
+.modal{border-radius:24px 24px 0 0;box-shadow:0 -5px 25px color-mix(in srgb,var(--ink) 13%,transparent)}
+.sheet,.modal-backdrop .modal{font-family:var(--font)}
+#view-tetapan .settings-row>summary:hover{background:var(--surface)}
+@media(hover:hover){#view-tetapan .settings-row>summary:hover{background:var(--surface-2)}}
+@media(min-width:730px){
+ #view-utama .home-money{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);grid-template-areas:'overview wallet' 'budget wallet' 'quick wallet';gap:16px 30px}
+ #view-utama .home-wallet{align-self:start}#view-utama .home-wallet-overview{padding-right:12px}
+ #view-utama .wallet-card{min-height:212px}#view-utama #home-cash{font-size:clamp(2.6rem,4.5vw,3.8rem)}
+}
+@media(max-width:350px){#view-utama .flow-daily-lane{gap:6px}#view-utama #home-health{padding:6px}#view-utama #home-cash{font-size:2.1rem}#view-utama .home-quick .bank-quick>button{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}#view-utama .wallet-track{scroll-behavior:auto}}
+.pulse-meter-label{font-size:.72rem;color:var(--ink);font-weight:700;margin:0 0 -3px}
+/* Keep allowance and status on the same row, never let legacy grid areas
+   create implicit rows when the score is nested in the allowance lane. */
+#view-utama .home-money .flow-daily-lane>#home-health{grid-area:auto;align-self:center;justify-self:end;width:auto;max-width:100%;margin:0}
+#view-utama .flow-daily-lane>.home-limit{grid-area:auto;align-self:center;min-width:0}
+#view-utama .flow-daily-lane{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:8px}
+#view-utama #home-daily{overflow-wrap:normal;word-break:normal;white-space:nowrap;font-size:clamp(1.2rem,5.8vw,1.65rem)}
+#view-utama #home-cycle{margin-bottom:8px}
+#view-utama .home-wallet-overview{gap:8px}
+#view-utama .home-money{gap:11px}
+#view-utama .home-greeting{margin-bottom:6px}
+#view-utama .home-protected{padding:8px 0}
+#view-utama #home-health .score-copy{justify-content:center}
+#view-utama .wallet-card{min-height:128px}
+#view-utama .wallet-card .wallet-card-top{gap:7px}
+#view-utama .wallet-card-stats{padding-top:6px}
+#view-utama .flow-breakdown>summary{min-height:26px}
+#view-utama .home-quick .bank-quick>button{min-height:42px}
+@media(max-width:350px){#view-utama #home-daily{font-size:1.12rem}#view-utama #home-health .score-copy>b{font-size:.75rem}#view-utama #home-health .score-mini-value{font-size:.65rem}}
+
+/* MONEY PULSE • a richer banking identity built on the same app.
+   The bespoke sculpture is the single art moment. All other elements serve data. */
+:root{
+ --bg:#eff3fa;--surface:#fff;--surface-2:#e6edf7;--ink:#14264a;--muted:#586d86;--line:#d8e2ee;--edge:#d8e2ee;--card-edge:1px solid var(--line);
+ --accent:#315bdc;--accent-text:#2850cb;--lime:#315bdc;--on-pri:#fff;--sage-soft:#e1e9fc;--positive:#097c63;--warn:#a76a14;--danger:#b92c4b;
+ --nav-bg:#f8fbff;--radius:20px;--radius-s:13px;--shadow:0 7px 24px -17px #153e9050;--ios-glass:rgba(247,250,255,.95);--ios-stroke:#d3dfef;--ios-glow:#1b387a35;
+ --tone-gold:#ac701b;--tone-violet:#6e5db4;--tone-blue:#315bdc;--tone-green:#0b866b;--tone-pink:#bd4b75}
+:root[data-theme=dark]{
+ --bg:#0c1729;--surface:#16263d;--surface-2:#1d3352;--ink:#f0f5fe;--muted:#b8cce3;--line:#304765;--edge:#304765;--card-edge:1px solid var(--line);
+ --accent:#86aaff;--accent-text:#a4bcff;--lime:#86aaff;--on-pri:#112744;--sage-soft:#263e70;--positive:#7ee7bc;--warn:#f6c16c;--danger:#ff8c9f;
+ --nav-bg:#17283e;--ios-glass:rgba(19,34,55,.95);--ios-stroke:#31445f;--ios-glow:#0009;
+ --tone-gold:#efbe66;--tone-violet:#b4a5ff;--tone-blue:#9ec0ff;--tone-green:#84e7c2;--tone-pink:#efa1bd}
+body{background:var(--bg);font-family:var(--font)}
+/* top navigation */
+#topbar{background:var(--ios-glass);border-bottom:1px solid var(--ios-stroke)}
+#topbar .appbar-brand small{display:block;font-size:.58rem;font-weight:750;letter-spacing:.065em}
+#topbar .appbar-brand .page-title{font-size:1.08rem}
+#topbar .appbar-brand img{border-radius:11px}
+#topbar .menu-btn,#topbar .status-chip,#topbar .retry-btn{border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 4px #132c4e0b}
+#topbar #top-add{border-radius:15px;background:#315bdc;color:#fff;border-color:#315bdc;box-shadow:0 5px 13px #315bdc30}
+#app-nav{border-radius:25px;box-shadow:0 9px 26px var(--ios-glow),inset 0 1px 0 #ffffff27}
+#app-nav>a{--tab-tone:var(--accent)}
+#app-nav .nav-ind{border:1px solid var(--line);background:var(--surface-2);box-shadow:0 2px 5px #0c203008}
+#app-nav>a[data-tab=utama] .nav-glyph,#app-nav>a[data-tab=utama][aria-current=page] .nav-glyph{background:#315bdc;color:#fff;box-shadow:0 5px 13px #315bdc47;border-radius:13px;width:43px;height:35px}
+#app-nav>a[aria-current=page] .nav-glyph{color:var(--accent);background:var(--sage-soft)}
+#app-nav>a[data-tab=utama] .nav-glyph svg{color:white}
+#view-utama .home-greeting{margin-bottom:8px}
+#view-utama .home-greeting .greeting{font-size:1rem;color:var(--muted)}
+#view-utama .home-money{grid-template-areas:'budget' 'overview' 'quick' 'wallet';gap:12px}
+/* unique sculptural hero; visual is passive art, no false numerical data */
+#view-utama #home-budget-compact{padding:0;gap:5px;border:0;background:transparent;box-shadow:none}
+.pulse-hero{position:relative;isolation:isolate;overflow:hidden;color:#f4f8ff;min-width:0;padding:15px 16px 13px;border-radius:24px;background:#10213c;border:1px solid #244a80;box-shadow:0 13px 28px -15px #164d9e85}
+.pulse-hero-art{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#0d2039 0%,#10233ce8 32%,#10223c33 72%,transparent),url('assets/pulse-sculpture.webp') center right/cover no-repeat;opacity:1}
+.pulse-hero-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.72rem}
+.pulse-brand{display:inline-flex;align-items:center;gap:6px;font-weight:750;color:#b6d7ff;text-transform:uppercase;letter-spacing:.085em}
+.pulse-brand::before{content:"";width:7px;height:7px;border-radius:50%;background:#7de6c5;box-shadow:0 0 0 4px #7de6c520}
+#pulse-cycle-chip{border:1px solid #b0cffb44;padding:4px 8px;border-radius:20px;font-weight:700;color:#e3f0ff;font-variant-numeric:tabular-nums;background:#0d203b80}
+#view-utama .pulse-period{margin-top:10px}
+#view-utama .pulse-period #home-period{font-size:.84rem;color:#f3f7ff;font-weight:750;line-height:1.2}
+#view-utama .pulse-period #home-cycle{font-size:.69rem;color:#ccdbef;margin:3px 0 10px;opacity:1}
+#view-utama .pulse-hero .flow-daily-lane{grid-template-columns:minmax(0,1fr);gap:8px}
+#view-utama .pulse-hero .home-limit{display:grid;gap:4px;background:none!important;padding:0;color:#fff;position:relative;max-width:72%;min-width:0;overflow:visible}
+#view-utama .pulse-hero #home-daily-label{color:#c9d8f0;font-size:.78rem;line-height:1.2;font-weight:600}
+#view-utama .pulse-hero #home-daily{font-size:clamp(2.1rem,9.5vw,3rem);font-weight:800;color:#fff;line-height:1.07;letter-spacing:-.052em;font-variant-numeric:tabular-nums;text-shadow:0 1px 14px #0005}
+#view-utama .pulse-hero #home-days{font-size:.76rem;color:#b9d4f6}
+#view-utama .pulse-hero #home-health{justify-self:start;width:auto;max-width:100%;background:#101f37dd;border:1px solid #b6d4f534;border-radius:13px;padding:6px 10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:7px;min-height:44px;color:#fff;overflow:visible}
+#view-utama .pulse-hero #home-health .score-orb{display:grid;width:33px;place-items:center;aspect-ratio:1}
+#view-utama .pulse-hero #home-health .score-orb .score-number{display:none}
+#view-utama .pulse-hero #home-health .score-copy{display:grid;gap:2px;align-content:center;min-width:0}
+#view-utama .pulse-hero #home-health .score-copy>b{color:var(--score);font-size:.88rem;line-height:1.2}
+#view-utama .pulse-hero #home-health .score-mini-value{color:#eaf3ff;font-size:.65rem;font-weight:650;line-height:1.1}
+#view-utama .pulse-hero #home-health[data-level=safe]{--score:#7de9bc;--score-rgb:125,233,188}
+#view-utama .pulse-hero #home-health[data-level=caution]{--score:#ffd582;--score-rgb:255,213,130}
+#view-utama .pulse-hero #home-health[data-level=risk]{--score:#ffb27a;--score-rgb:255,178,122}
+#view-utama .pulse-hero #home-health[data-level=danger]{--score:#ff829e;--score-rgb:255,130,158}
+#view-utama .pulse-hero #home-health[data-level=danger] .score-orb::before{animation:score-pulse 2.5s ease-out infinite}
+.pulse-allocation{margin-top:12px;padding-top:10px;border-top:1px solid #a8c8f03a}
+.pulse-allocation .pulse-meter-label{font-size:.68rem;letter-spacing:0;color:#e0eafb;font-weight:600;margin:0 0 6px}
+#view-utama .pulse-allocation .home-budget-meter{height:7px!important;background:#7e9fce29}
+#home-meter-bills{background:#ffca73!important}#home-meter-fuel{background:#91b6ff!important}#home-meter-reserve{background:#bd9eff!important}#home-meter-pool{background:#7de6c5!important}
+#view-utama .flow-breakdown{padding:0;border:0}
+#view-utama .flow-breakdown>summary{justify-content:flex-end;min-height:32px;font-size:.74rem;line-height:1.1}
+#view-utama .flow-breakdown>summary::before{content:"+";color:var(--accent)}
+#view-utama .flow-breakdown[open]>summary::before{content:"−"}
+#view-utama .flow-breakdown[open]{background:var(--surface);padding:10px;border:1px solid var(--line);border-radius:13px}
+/* bank balances: no data double counts; protected savings visibly separate */
+#view-utama .home-wallet-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:0;background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:18px;box-shadow:var(--shadow)}
+#view-utama .home-money-top{display:block;grid-column:auto;grid-row:auto;min-width:0}
+#view-utama .home-money-top>div{min-width:0}
+#view-utama #home-money-title{font-size:.73rem;font-weight:650;color:var(--muted);line-height:1.3}
+#view-utama #home-cash{font-size:clamp(1.28rem,5.65vw,1.85rem);line-height:1.15;letter-spacing:-.045em;margin:7px 0 3px;white-space:normal;overflow-wrap:anywhere}
+#view-utama .home-wallet-overview .home-money-top small:not(#home-cycle){display:block;font-size:.64rem;color:var(--muted);font-weight:500}
+#view-utama .home-money-top .home-account-link{display:none}
+#view-utama .home-protected{border:0;border-left:1px solid var(--line);grid-column:auto;grid-row:auto;display:grid;align-content:center;gap:4px;padding:0 0 0 12px;min-width:0}
+#view-utama .home-protected>span{display:flex;align-items:center;gap:4px;font-size:.73rem;font-weight:650;color:var(--muted);line-height:1.25}
+#view-utama .home-protected>span svg{width:16px;height:16px;stroke:var(--positive);flex:none}
+#view-utama .home-protected b{font-size:clamp(1.23rem,5.5vw,1.8rem);color:var(--positive);font-weight:800;letter-spacing:-.04em;line-height:1.2;overflow-wrap:anywhere}
+#view-utama .home-quick .bank-quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#view-utama .home-quick .bank-quick>button{display:grid;justify-items:center;gap:6px;min-height:67px;padding:8px 3px;font-size:.68rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);color:var(--ink)}
+#view-utama .home-quick .bank-quick>button i{width:33px;height:31px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent-text);border:0}
+#view-utama .home-quick .bank-quick>button i svg{width:21px;height:21px}
+#view-utama .home-quick .bank-quick>button:nth-child(1) i{color:var(--tone-gold);background:color-mix(in srgb,var(--tone-gold) 13%,var(--surface-2))}
+#view-utama .home-quick .bank-quick>button:nth-child(3) i{color:var(--positive);background:color-mix(in srgb,var(--positive) 12%,var(--surface-2))}
+#view-utama #quick-expense{grid-column:auto;grid-row:auto;background:#315bdc;color:#fff;border-color:#315bdc;font-size:.68rem;min-height:67px;font-weight:700}
+#view-utama #quick-expense i{background:#ffffff1b;color:white}
+#view-utama .wallet-heading{padding:0 2px;margin-bottom:5px}
+#view-utama #wallet-title{font-size:1.12rem;letter-spacing:-.02em}
+#view-utama .wallet-counter{background:var(--surface);border:1px solid var(--line);padding:5px 9px;border-radius:99px;font-size:.71rem;font-weight:700}
+#view-utama .wallet-card{min-height:153px;gap:7px;flex-basis:calc(100% - 43px);border-radius:20px;padding:12px 14px;box-shadow:0 7px 18px -14px #132d5a88}
+#view-utama .wallet-main{color:#fff;background:linear-gradient(135deg,#3b2a11,#805d13 55%,#b28734 100%);border-color:#d9ac55;--wallet-accent:#ffdf85}
+#view-utama .wallet-main .wallet-card-name b,#view-utama .wallet-main .wallet-card-balance strong,#view-utama .wallet-main .wallet-card-stats b{color:#fff}
+#view-utama .wallet-main .wallet-card-name small,#view-utama .wallet-main .wallet-card-balance span,#view-utama .wallet-main .wallet-card-stats span{color:#fff3d3}
+#view-utama .wallet-main .wallet-card-stats{border-color:#ffffff40}
+#view-utama .wallet-main .wallet-card-balance strong{filter:none;text-shadow:none}
+#view-utama .wallet-card::before,#view-utama .wallet-card::after{opacity:.34}
+#view-utama .wallet-caption{color:var(--muted);font-size:.66rem}
+#view-utama .home-priority,#view-utama #recent-tx-section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:var(--shadow)}
+#view-utama #home-next-bill{background:color-mix(in srgb,var(--tone-gold) 7%,var(--surface));border:1px solid var(--line);border-radius:13px;padding:10px}
+#view-utama .home-mini-card{box-shadow:none;background:var(--surface)}
+/* Same crafted visual system on remaining screens. */
+.panel,.finance-tile,.metric,.detail-fold,.bank-account,.priority-panel,.money-health,.auto-budget,.pl-card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius)}
+.section-intro{padding:10px 2px}
+.section-intro h2,.panel h2,.bank-title h2,.payday-top h2,.month-hero h2{font-size:1.24rem;color:var(--ink);font-weight:780}
+.bank-total,.month-hero,.payday-card{background:#10213c;color:#f5f8ff;border:1px solid #2b4a73;box-shadow:0 9px 22px -15px #133e8480}
+.bank-total strong,.bank-total b,.bank-total span,.bank-total small,.bank-total h2,.month-hero h2,.payday-card h2,.payday-card span,.payday-card strong,.payday-card small,.month-hero span,.month-hero small,.month-hero b{color:#e6f1ff}
+.bank-total strong,.month-big,.payday-card strong{color:#fff}
+.section-intro .priority-kicker,.priority-kicker,.payday-kicker,.home-detail-kicker{font-size:.69rem;letter-spacing:.04em!important;font-weight:700}
+#view-tetapan .settings-profile{background:#10213c url('assets/pulse-sculpture.webp') center right/cover no-repeat;color:#fff;border-color:#2b4a73}
+.settings-profile h2,.settings-profile strong,.settings-profile p,.settings-profile small{color:#e6f1ff}
+.settings-profile-cycle{border-color:#bad5ff44}
+.settings-profile .profile-avatar{background:#a3c9ff;color:#143961}
+.settings-profile .student-edit,.settings-cycle-icon,.settings-cycle-badge{background:#142f52cf;color:#d5e6ff;border-color:#6388c25e}
+.settings-profile .profile-avatar,.settings-icon{box-shadow:none}
+.settings-icon.tone-gold{color:var(--tone-gold);background:color-mix(in srgb,var(--tone-gold) 10%,var(--surface-2))}
+.settings-icon.tone-blue{color:var(--tone-blue);background:color-mix(in srgb,var(--tone-blue) 10%,var(--surface-2))}
+.settings-icon.tone-violet{color:var(--tone-violet);background:color-mix(in srgb,var(--tone-violet) 10%,var(--surface-2))}
+.settings-icon.tone-teal{color:var(--tone-green);background:color-mix(in srgb,var(--tone-green) 10%,var(--surface-2))}
+.settings-icon.tone-pink{color:var(--tone-pink);background:color-mix(in srgb,var(--tone-pink) 10%,var(--surface-2))}
+.settings-shortcut{background:var(--surface);box-shadow:var(--shadow)}
+.settings-group-heading{font-size:.73rem;color:var(--muted);font-weight:750;letter-spacing:.055em;text-transform:uppercase}
+.add-btn,.payday-add{background:#315bdc;color:#fff;border-color:#315bdc;box-shadow:0 5px 14px #315bdc2a}
+.secondary-btn{background:var(--surface);color:var(--accent-text);border-color:var(--line)}
+@media(min-width:730px){
+ #view-utama .home-money{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:'budget wallet' 'overview wallet' 'quick wallet';gap:14px 24px}
+ #view-utama .wallet-card{min-height:209px}
+ #view-utama .pulse-hero{padding:20px 22px;min-height:230px}
+ #view-utama .pulse-hero #home-daily{font-size:3.1rem}
+}
+@media(max-width:350px){
+ .pulse-hero{padding:13px 12px 10px}
+ #view-utama .pulse-hero #home-daily{font-size:1.9rem}
+ #view-utama .home-quick .bank-quick>button{font-size:.62rem}
+ #view-utama .home-protected{padding-left:8px}
+}
+@media(prefers-reduced-motion:reduce){#home-score-ring{transition:none!important}.pulse-hero-art{animation:none!important}}
+#view-utama .pulse-hero .flow-daily-lane{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);align-items:end;gap:7px}
+#view-utama .pulse-hero .home-limit{max-width:none}
+#view-utama .pulse-hero #home-daily{font-size:clamp(1.65rem,7.7vw,2.45rem);white-space:normal;overflow-wrap:anywhere}
+#view-utama .pulse-hero #home-health{justify-self:end;align-self:end;grid-template-columns:30px minmax(0,1fr);padding:6px;gap:5px}
+#view-utama .pulse-hero #home-health .score-orb{width:30px}
+#view-utama .pulse-hero #home-health .score-copy>b{font-size:.8rem;overflow-wrap:anywhere}
+#view-utama .pulse-hero #home-health .score-mini-value{font-size:.65rem}
+#view-utama .pulse-hero .pulse-period #home-cycle{margin:3px 0 7px}
+#view-utama .pulse-hero .pulse-allocation{margin-top:10px;padding-top:8px}
+#view-utama #home-short:not([hidden]){display:block;padding:12px;border:1px solid color-mix(in srgb,var(--danger) 50%,var(--line));border-radius:13px;font-weight:750;color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,var(--surface));line-height:1.35}
+#view-utama .flow-breakdown #home-score-estimate{display:block;color:var(--muted);font-size:.72rem;line-height:1.4;margin:8px 0}
+@media(min-width:730px){#view-utama .pulse-hero #home-daily{font-size:clamp(2.2rem,4vw,3rem)}}
+@media(max-width:350px){#view-utama .pulse-hero .flow-daily-lane{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr)}#view-utama .pulse-hero #home-daily{font-size:1.55rem}#view-utama .pulse-hero #home-health{grid-template-columns:1fr}#view-utama .pulse-hero #home-health .score-orb{display:none}}
+/* Whole-app system, with purpose-specific color only where it conveys meaning. */
+:root{--accent-ink:#fff;--lime-ink:#fff;--inv-bg:#10213c;--inv-text:#f5f8ff;--inv-muted:#c4d4ee;--c1:#315bdc;--c2:#d1a045;--c3:#09846c;--c4:#6c87c9;--c5:#9b73c7;--c6:#a8b6c8;--sage:#a6bdf6}
+:root[data-theme=dark]{--accent-ink:#112744;--lime-ink:#112744;--inv-bg:#10213c;--inv-text:#f5f8ff;--inv-muted:#c4d4ee;--c1:#86aaff;--c2:#efbe66;--c3:#7ee7bc;--c4:#698ddd;--c5:#b4a5ff;--c6:#7088a2;--sage:#537ab9}
+#view-utama .pulse-hero #home-health .score-kicker{display:block;color:#d3e3ff;font-size:.64rem;text-transform:none;letter-spacing:0}
+#view-utama .flow-breakdown>summary{min-height:44px}
+#view-utama #home-health .score-mini-value{font-variant-numeric:tabular-nums}
+#view-utama .home-setup .setup-period{display:grid;gap:4px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid var(--line)}
+#view-utama .setup-period small{color:var(--muted);font-size:.74rem}
+#view-utama .home-setup button{background:#315bdc;color:#fff;border-color:#315bdc}
+#view-utama #home-money[data-state=unset] .home-wallet-overview{grid-template-columns:minmax(0,1fr)}
+#view-utama #home-money[data-state=unset]{grid-template-areas:'budget' 'overview' 'quick' 'wallet'}
+#view-utama .pulse-hero #home-health .score-orb .score-track{stroke:#ffffff32}
+#view-utama .pulse-hero .pulse-period #home-period{overflow-wrap:anywhere}
+#view-utama .flow-breakdown .home-calculation{color:var(--accent-text);background:var(--surface-2);border:1px solid var(--line);min-height:44px}
+#view-utama .flow-breakdown .home-pool b{color:var(--positive)}
+#view-utama .home-wallet-overview::after{display:none}
+#view-utama .home-money-top small{color:var(--muted)}
+#view-utama .home-protected[hidden],#view-utama .pulse-allocation[hidden]{display:none!important}
+/* Main account hub: card-like accounts with real brand logos and purpose.
+   Only the balances in the existing ledger are displayed. */
+#view-akaun .bank-panel{padding:14px}
+#view-akaun .bank-total{background:linear-gradient(100deg,#10213c 30%,#162e56 75%,#254d81);border-radius:22px;padding:17px 16px}
+#view-akaun .bank-total>div:not(:first-child){border-color:#ffffff30}
+#view-akaun .bank-account{padding:14px;border-radius:17px;border-width:1px 1px 1px 4px;gap:10px}
+#view-akaun .bank-account[data-bank=bank]{border-left-color:#d7a43a}
+#view-akaun .bank-account[data-bank=ryt]{border-left-color:#8c79cf}
+#view-akaun .bank-account[data-bank=maybank_savings]{border-left-color:#1aaf88}
+#view-akaun .bank-account-numbers strong{font-size:clamp(1.13rem,4.6vw,1.55rem);font-weight:780}
+#view-akaun .bank-account-top b{font-size:.87rem}
+#view-akaun .bank-mark{border-radius:10px}
+#view-akaun .bank-priority-tag{background:var(--surface);border:1px solid var(--line);border-radius:99px;font-weight:750}
+#view-akaun .bank-actions button{min-height:44px}
+/* Transactions: monthly results dominate. Smart Sync remains an inbox, not a payment claim. */
+#view-transaksi .tx-sum,#view-laporan #rp-sum{background:#10213c;color:#eaf3ff;border:1px solid #304d78;border-radius:20px;gap:6px;padding:12px}
+#view-transaksi .tx-sum>div,#view-laporan #rp-sum>div{background:#ffffff10;border:1px solid #ffffff1c;color:#fff;border-radius:12px;padding:10px 8px;min-width:0}
+#view-transaksi .tx-sum .label,#view-laporan #rp-sum .label{color:#c8daef;font-size:.69rem}
+#view-transaksi .tx-sum strong,#view-laporan #rp-sum strong{color:#fff;letter-spacing:-.03em;overflow-wrap:anywhere}
+#view-transaksi .smart-panel{border-top:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 6%,var(--surface)),var(--surface) 54%)}
+#view-transaksi .smart-count{border:1px solid var(--line);background:var(--sage-soft);color:var(--accent-text)}
+#view-transaksi .smart-tools button{min-height:44px}
+#view-transaksi .tx-row{border-bottom:1px solid var(--line);padding-block:12px}
+#view-transaksi .tx-row:last-child{border-bottom:0}
+.tx-badge{border-radius:12px}
+.month-nav{background:var(--surface-2);border:1px solid var(--line);padding:5px;border-radius:15px}
+.month-nav .icon-btn{width:44px;height:44px;border-radius:12px;border-color:var(--line);color:var(--accent-text)}
+/* Budget: a quiet calculation table, with one strong result card. */
+#view-bajet .simple-budget{padding:14px}
+#view-bajet .simple-steps{gap:0}
+#view-bajet .simple-steps>div{border-radius:0;border-bottom:1px solid var(--line);padding:12px 8px}
+#view-bajet .simple-steps>div:first-child{border-radius:12px 12px 0 0}
+#view-bajet .simple-steps>div:last-child{border-radius:0 0 12px 12px}
+#view-bajet .simple-result{background:linear-gradient(130deg,#11213d,#1e3f76);border-radius:18px;padding:15px;border:1px solid #345b92}
+#view-bajet .simple-result>span,#view-bajet .simple-daily>span,#view-bajet .simple-daily>small{color:#dbe7fa}
+#view-bajet .simple-daily>b{color:#a4f6d2}
+#view-bajet .simple-budget[data-state=short] .simple-result{background:linear-gradient(130deg,#4d2034,#8d2645);border-color:#b84965}
+#view-bajet .simple-budget[data-state=short] .simple-daily>b{color:#ffd6df}
+#view-bajet .bank-hub-links a{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+#view-bajet .student-hero{background:linear-gradient(135deg,#10213c,#244678);border-color:#345b92;color:#fff}
+#view-bajet .student-hero strong,#view-bajet .student-hero small,#view-bajet .student-hero span{color:#eef5ff}
+#view-bajet .student-tile{border-radius:15px}
+#view-bajet .auto-dot{background:var(--sage-soft);color:var(--accent-text)}
+/* Commitments: late/paid semantics are unchanged. Keep the actual tick targets. */
+#view-komitmen .month-hero{background:#10213c;border-radius:22px;color:#f5f8ff}
+#view-komitmen .month-hero .month-kicker,#view-komitmen .month-hero .month-split span,#view-komitmen .month-hero .month-after span{color:#c8d9f3}
+#view-komitmen .month-hero .month-after{background:#ffffff12;border:1px solid #ffffff20}
+#view-komitmen .month-hero .month-after strong{color:#9bf0ca}
+#view-komitmen .month-hero .month-button{background:#dbe8ff;color:#18345f;min-height:44px}
+#view-komitmen .month-track{background:#ffffff25}
+#view-komitmen .month-track i{background:#7de6c5}
+#view-komitmen .priority-panel{border-radius:20px}
+#view-komitmen .bill-visual{border-top:3px solid var(--accent)}
+#view-komitmen .priority-totals>div{border-radius:14px}
+#view-komitmen .monthly-due li{border-radius:12px}
+/* Plan & reports: aligned numeric hierarchy and readable charts. */
+#view-rancang .pl-card{padding:14px;border-radius:18px}
+#view-rancang .pl-btn.pri,#view-laporan .pl-btn.pri{background:#315bdc;color:#fff;border-color:#315bdc}
+#view-rancang .pl-acts button,#view-laporan .pl-acts button{min-height:44px}
+#view-laporan .money-health{border:1px solid var(--line);background:var(--surface)}
+#view-laporan .mh-ring-use{stroke:var(--accent)}
+#view-laporan .money-health[data-state=short] .mh-ring-use{stroke:var(--danger)}
+#view-laporan .mh-chart{border-radius:14px;background:var(--surface-2)}
+#view-laporan .mh-breakbar{border-radius:99px}
+#view-laporan .seg{border-radius:12px}
+#view-laporan .seg button{min-height:44px}
+/* Calendar, routine and data use the same surface hierarchy; avoid ornament on controls. */
+#view-jadual #timeline-section,#view-data .data-section{padding:16px}
+#view-jadual .timeline-wrap{margin-top:14px}
+#view-jadual .tx-row{padding:12px 6px}
+#view-rutin .commute-panel,#view-rutin .target-panel{padding:16px}
+#view-rutin .commute-panel .eyebrow,#view-rutin .target-panel .eyebrow,#view-data .eyebrow,#view-jadual .eyebrow{color:var(--accent-text);letter-spacing:.04em}
+#view-rutin .assumption-note{background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
+#view-data .btn-row>button{min-height:44px}
+#view-data .hist-list li{border-bottom:1px solid var(--line)}
+/* Preferences, dialogs and shared controls. No interactions are removed. */
+#view-tetapan .settings-profile{background:linear-gradient(90deg,#10213c,#10213cf0 34%,#10213c44 84%),#10213c url('assets/pulse-sculpture.webp') center right/cover no-repeat}
+#view-tetapan .settings-group-content{border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+#view-tetapan .settings-row>summary{min-height:60px;padding:10px 13px}
+#view-tetapan .settings-row-text small{color:var(--muted)}
+#view-tetapan .settings-shortcut{min-height:64px}
+#view-tetapan .settings-body button{min-height:44px}
+.modal{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.modal input:not([type=checkbox]):not([type=radio]),.modal select,.modal textarea{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.modal .pri,.modal .primary,.modal .add-btn{background:#315bdc;color:#fff;border-color:#315bdc}
+button.add-btn,button.secondary-btn,.pl-btn{min-height:44px}
+#app-nav>a[data-tab=utama][aria-current=page] .nav-glyph svg,#app-nav>a[data-tab=utama] .nav-glyph svg{stroke:#fff;color:#fff}
+@media(min-width:730px){#view-utama #home-money[data-state=unset]{grid-template-areas:'budget overview' 'quick overview' 'wallet wallet'}#view-akaun .bank-grid{gap:12px}}
+@media(max-width:350px){#view-utama .pulse-hero #home-health .score-kicker{font-size:.6rem}#view-transaksi .tx-sum,#view-laporan #rp-sum{padding:8px;gap:4px}#view-transaksi .tx-sum>div,#view-laporan #rp-sum>div{padding:8px 5px}}
+@media(prefers-reduced-motion:reduce){#home-score-ring,.home-budget-meter i{transition:none!important}#view-utama .pulse-hero #home-health[data-level=danger] .score-orb::before{animation:none!important}}
+#view-utama .pulse-score-details{font-size:.76rem;line-height:1.45;color:var(--muted);padding:7px 0}
+#view-utama .pulse-score-details .score-metric{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding:8px 0 0}
+#view-utama .pulse-score-details .score-metric strong{color:var(--ink)}
+#view-utama .pulse-score-details #home-score-estimate{opacity:1}
+#view-utama #home-short:not([hidden]){margin:0;min-width:0}

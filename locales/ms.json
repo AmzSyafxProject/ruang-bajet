@@ -1286,5 +1286,9 @@
   "noDevices": "Tiada peranti disambungkan",
   "zoomTitle": "Benarkan zum",
   "zoomNote": "Hidupkan jika perlu membesarkan paparan."
+ },
+ "pulse": {
+  "allocation": "Bil · Minyak · Dana khas · Duit harian",
+  "breakdown": "Kiraan penuh"
  }
 }

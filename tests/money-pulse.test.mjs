@@ -16,7 +16,7 @@ test('Money Pulse CSS and original artwork included in versioned offline shell',
  const sw=read('sw.js'),html=read('index.html');
  assert.match(sw,/'money-pulse\.css'/);
  assert.match(sw,/'assets\/pulse-sculpture\.webp'/);
- assert.match(html,/money-pulse\.css\?v=5\.0\.0-rc30/);
+ assert.match(html,/money-pulse\.css\?v=5\.0\.0-rc31/);
  assert.ok(existsSync(new URL('../assets/pulse-sculpture.webp',import.meta.url)));
  assert.match(read('js/db.js'),/const NAME = 'ruang-bajet'/);
  assert.match(read('preview/partner/partner.js'),/Authorization:'Bearer '\+key/);
@@ -34,4 +34,16 @@ test('Visual Focus keeps real amounts and lets details collapse without conceali
  assert.match(j,/\$\('warning'\).hidden=!\(short\|\|pool===0\)/);
  assert.match(p,/id="graph-pool"/);
  assert.match(p,/<details class="card calc partner-calc">/);
+});
+test('Calm Hero separates data and art and eliminates duplicate store redraws',()=>{
+ const h=read('index.html'),a=read('app.js'),css=read('money-pulse.css');
+ const hero=h.slice(h.indexOf('class="pulse-hero"'),h.indexOf('class="pulse-insight"'));
+ assert.match(hero,/id="home-daily"/);
+ assert.doesNotMatch(hero,/id="home-health"|id="pulse-allocation"|id="home-cycle"/);
+ assert.ok(h.indexOf('id="home-short"')<h.indexOf('class="pulse-insight"'));
+ assert.match(h,/class="pulse-cycle-detail".*id="home-cycle"/);
+ assert.doesNotMatch(h,/fonts\.googleapis\.com|fonts\.gstatic\.com/);
+ assert.match(a,/store\.subscribe\(type => \{ if\(type==='status'\)renderStatus\(\); else if\(type==='change'\)render\(\); \}\)/);
+ assert.doesNotMatch(a,/void v\.offsetWidth/);
+ assert.match(css,/nav-ind\.dragging\{transition:none\}/);
 });

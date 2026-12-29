@@ -1182,7 +1182,7 @@
   "cashNote": "Tanpa simpanan",
   "accounts": "Akaun",
   "protected": "Simpanan dilindungi",
-  "daily": "Had belanja sehari",
+  "daily": "Had harian",
   "bills": "Komitmen belum bayar",
   "fuel": "Minyak (anggaran)",
   "pool": "Baki makan & belanja",
@@ -1197,7 +1197,7 @@
   "incomePlan": "Gaji & ringkasan kewangan",
   "moreReport": "Laporan terperinci",
   "todayTitle": "Ringkasan anda",
-  "mealDaily": "Cadangan makan sehari",
+  "mealDaily": "Bajet makan sehari",
   "mealPool": "Bajet makan",
   "period": "Bajet {month}",
   "notSet": "Baki belum ditetapkan",
@@ -1298,6 +1298,7 @@
   "pool": "Baki belanja",
   "bankNote": "Tentang baki",
   "cashNote": "Cara kira",
-  "breakdown": "Pecahan bajet"
+  "breakdown": "Pecahan bajet",
+  "daysLeft": "{n} hari lagi"
  }
 }

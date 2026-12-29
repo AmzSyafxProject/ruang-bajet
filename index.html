@@ -21,11 +21,8 @@
   <meta name="apple-mobile-web-app-title" content="Ruang Bajet">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json?v=rc9">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5.0.0-rc30" />
-  <link rel="stylesheet" href="money-pulse.css?v=5.0.0-rc30" />
+  <link rel="stylesheet" href="styles.css?v=5.0.0-rc31" />
+  <link rel="stylesheet" href="money-pulse.css?v=5.0.0-rc31" />
 </head>
 <body class="is-loading">
   <div id="splash" aria-hidden="true"><img src="logo.svg?v=rc9" alt="" width="84" height="84"></div>
@@ -112,11 +109,12 @@
 
 </section>
   <div class="home-budget-compact" id="home-budget-compact" hidden>
-    <div class="pulse-hero"><div class="pulse-hero-art" aria-hidden="true"></div><div class="pulse-hero-caption"><span class="pulse-brand">Money Pulse</span><span id="pulse-cycle-chip" aria-label="28–27">28 → 27</span></div><div class="pulse-period"><p id="home-period" class="home-period">—</p><small id="home-cycle" class="home-cycle">—</small></div><div class="flow-daily-lane"><div class="home-limit"><span class="home-limit-art" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="31"/><path d="M24 31h32v23H24zM24 31l25-8v8M49 41h7"/><circle cx="48" cy="43" r="1.5"/></svg></span><span id="home-daily-label" data-i18n="clean.daily">Had belanja sehari</span><strong id="home-daily">—</strong><small id="home-days">—</small></div><section class="health-score" id="home-health" hidden data-level="risk" aria-labelledby="home-score-title">
+    <div class="pulse-hero"><div class="pulse-hero-art" aria-hidden="true"></div><div class="pulse-hero-caption"><span class="pulse-brand">Money Pulse</span></div><div class="pulse-period"><p id="home-period" class="home-period">—</p></div><div class="flow-daily-lane"><div class="home-limit"><span class="home-limit-art" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="31"/><path d="M24 31h32v23H24zM24 31l25-8v8M49 41h7"/><circle cx="48" cy="43" r="1.5"/></svg></span><span id="home-daily-label" data-i18n="clean.daily">Had belanja sehari</span><strong id="home-daily">—</strong><small id="home-days">—</small></div></div></div>
+<div class="home-short" id="home-short" role="status" hidden></div><div class="pulse-insight"><section class="health-score" id="home-health" hidden data-level="risk" aria-labelledby="home-score-title">
  <div class="score-orb" aria-hidden="true"><svg viewBox="0 0 112 112"><circle class="score-track" cx="56" cy="56" r="46"/><circle id="home-score-ring" class="score-meter" cx="56" cy="56" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><div class="score-number"><strong id="home-score-number">—</strong><small>/ 100</small></div></div>
  <div class="score-copy"><span class="score-kicker" id="home-score-title" data-i18n="score.title">Skor kewangan</span><b id="home-score-status">—</b><strong class="score-mini-value" id="pulse-score-value">—</strong></div>
 
-</section></div><div class="pulse-allocation" id="pulse-allocation"><div class="home-budget-meter" id="home-budget-meter" aria-hidden="true" hidden><i id="home-meter-bills"></i><i id="home-meter-fuel"></i><i id="home-meter-reserve"></i><i id="home-meter-pool"></i></div><div class="pulse-legend" data-i18n-attr="aria-label:focus.breakdown" aria-label="Pecahan bajet"><div class="legend-bills"><span data-i18n="focus.bills">Bil</span><b id="pulse-bills">—</b></div><div class="legend-fuel"><span data-i18n="focus.fuel">Minyak ≈</span><b id="pulse-fuel">—</b></div><div class="legend-reserve" id="pulse-reserve-row" hidden><span data-i18n="focus.reserve">Dana khas</span><b id="pulse-reserve">—</b></div><div class="legend-pool"><span data-i18n="focus.pool">Baki belanja</span><b id="pulse-pool">—</b></div></div></div></div><div class="home-short" id="home-short" role="status" hidden></div><details class="flow-breakdown"><summary data-i18n="pulse.breakdown">Kiraan penuh</summary><div class="home-math">
+</section><div class="pulse-allocation" id="pulse-allocation"><div class="home-budget-meter" id="home-budget-meter" aria-hidden="true" hidden><i id="home-meter-bills"></i><i id="home-meter-fuel"></i><i id="home-meter-reserve"></i><i id="home-meter-pool"></i></div><div class="pulse-legend" data-i18n-attr="aria-label:focus.breakdown" aria-label="Pecahan bajet"><div class="legend-bills"><span data-i18n="focus.bills">Bil</span><b id="pulse-bills">—</b></div><div class="legend-fuel"><span data-i18n="focus.fuel">Minyak ≈</span><b id="pulse-fuel">—</b></div><div class="legend-reserve" id="pulse-reserve-row" hidden><span data-i18n="focus.reserve">Dana khas</span><b id="pulse-reserve">—</b></div><div class="legend-pool"><span data-i18n="focus.pool">Baki belanja</span><b id="pulse-pool">—</b></div></div></div></div><details class="flow-breakdown"><summary data-i18n="pulse.breakdown">Kiraan penuh</summary><div class="pulse-cycle-detail"><span id="pulse-cycle-chip" aria-label="28–27">28 → 27</span><small id="home-cycle" class="home-cycle">—</small></div><div class="home-math">
       <div><span data-i18n="clean.bills">Komitmen belum bayar</span><b id="home-bills">—</b></div>
       <div><span data-i18n="clean.fuel">Minyak (anggaran)</span><b id="home-fuel">—</b></div>
       <div id="home-arrears" hidden class="arrears-line"><span data-i18n="cycle.included">Termasuk tunggakan</span><b id="home-arrears-value">—</b></div><div id="home-extra-row" hidden><span data-i18n="simple.extra">Dana khas</span><b id="home-extra">—</b></div>
@@ -608,6 +606,6 @@
     <div class="modal-actions"><button type="button" class="secondary-btn" id="pl-cancel" data-i18n="common.cancel">Batal</button><button class="add-btn" type="submit" id="pl-submit" data-i18n="common.save">Simpan</button></div>
   </form></div>
   <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=5.0.0-rc30"></script>
+  <script type="module" src="app.js?v=5.0.0-rc31"></script>
 </body>
 </html>

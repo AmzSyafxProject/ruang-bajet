@@ -531,3 +531,56 @@ button.add-btn,button.secondary-btn,.pl-btn{min-height:44px}
 #view-bajet .simple-help>summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .16s}
 #view-bajet .simple-help[open]>summary::before{transform:rotate(45deg)}
 @media(prefers-reduced-motion:reduce){#view-bajet .simple-help>summary::before{transition:none!important}}
+/* RC31 · Calm Hero. Art, primary amount, status and chart each have their own space. */
+#view-utama #home-budget-compact{gap:8px}
+#view-utama .pulse-hero{padding:16px;min-height:166px;display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,.52fr);grid-template-areas:"brand art" "period art" "amount art";align-content:center;gap:6px 8px;background:#10213c;border-radius:22px;box-shadow:0 8px 22px -15px #164d9e60}
+#view-utama .pulse-hero-art{grid-area:art;position:absolute;inset:-16px -16px -16px 0;z-index:-1;background:linear-gradient(90deg,#10213c 0%,#10213c00 30%,#10213c00 88%,#10213c 100%),url('assets/pulse-sculpture.webp') right center/auto 105% no-repeat;opacity:.92;pointer-events:none}
+#view-utama .pulse-hero-caption{grid-area:brand;display:block;white-space:nowrap}
+#view-utama .pulse-brand{font-size:.67rem;letter-spacing:.075em}
+#view-utama .pulse-brand::before{width:6px;height:6px;box-shadow:none}
+#view-utama .pulse-hero .pulse-period{grid-area:period;margin:0}
+#view-utama .pulse-hero .pulse-period #home-period{font-size:.79rem;line-height:1.25;color:#bcd3f5;font-weight:650}
+#view-utama .pulse-hero .flow-daily-lane{grid-area:amount;display:block;min-width:0;margin-top:7px}
+#view-utama .pulse-hero .home-limit{display:grid;gap:5px;max-width:none}
+#view-utama .pulse-hero #home-daily-label{font-size:.81rem;color:#dce8fc}
+#view-utama .pulse-hero #home-daily{font-size:clamp(1.7rem,8.5vw,2.75rem);font-weight:820;line-height:1.07;letter-spacing:-.047em;overflow-wrap:anywhere;text-shadow:none;color:#fff}
+#view-utama .pulse-hero #home-days{font-size:.73rem;color:#c5d9f8}
+#view-utama .pulse-insight{display:grid;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 13px;min-width:0}
+#view-utama .pulse-insight #home-health{grid-area:auto;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;margin:0;padding:0;min-height:42px;align-items:center;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;min-width:0}
+#view-utama .pulse-insight #home-health[hidden]{display:none!important}
+#view-utama .pulse-insight #home-health[data-level=safe]{--score:var(--positive);--score-rgb:9,124,99}
+#view-utama .pulse-insight #home-health[data-level=caution]{--score:var(--warn);--score-rgb:167,106,20}
+#view-utama .pulse-insight #home-health[data-level=risk]{--score:var(--warn);--score-rgb:167,106,20}
+#view-utama .pulse-insight #home-health[data-level=danger]{--score:var(--danger);--score-rgb:185,44,75}
+#view-utama .pulse-insight #home-health .score-orb{display:grid;width:28px;aspect-ratio:1}
+#view-utama .pulse-insight #home-health .score-number{display:none}
+#view-utama .pulse-insight #home-health .score-track{stroke:var(--line)}
+#view-utama .pulse-insight #home-health .score-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;align-items:center;text-align:left}
+#view-utama .pulse-insight #home-health .score-kicker{grid-column:1;grid-row:1;display:block;font-size:.68rem;line-height:1.2;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none}
+#view-utama .pulse-insight #home-health .score-copy>b{grid-column:1;grid-row:2;font-size:.87rem;font-weight:750;line-height:1.2;color:var(--score);margin:0}
+#view-utama .pulse-insight #home-health .score-mini-value{grid-column:2;grid-row:1/3;color:var(--ink);font-size:1rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+#view-utama .pulse-insight .pulse-allocation{border-top:1px solid var(--line);padding-top:9px;margin-top:5px}
+#view-utama .pulse-insight .home-budget-meter{height:7px!important;background:var(--surface-2);gap:2px}
+#view-utama .pulse-insight .pulse-legend{margin-top:7px;gap:9px}
+#view-utama .pulse-insight .pulse-legend span{color:var(--muted);font-size:.67rem}
+#view-utama .pulse-insight .pulse-legend b{color:var(--ink);font-size:.78rem}
+#view-utama .pulse-cycle-detail{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 0 8px;border-bottom:1px solid var(--line)}
+#view-utama .pulse-cycle-detail #pulse-cycle-chip{background:var(--surface-2);color:var(--accent-text);border:1px solid var(--line);padding:4px 8px;font-size:.71rem;white-space:nowrap}
+#view-utama .pulse-cycle-detail #home-cycle{color:var(--muted);margin:0;font-size:.72rem;line-height:1.3}
+#view-utama .flow-breakdown>summary{min-height:44px}
+#view-utama #home-short:not([hidden]){animation:none;min-width:0}
+@media(min-width:730px){#view-utama .pulse-hero{min-height:205px;padding:20px;grid-template-columns:minmax(0,1fr) minmax(110px,.55fr)}#view-utama .pulse-hero-art{inset:-20px -20px -20px 0}#view-utama .pulse-hero #home-daily{font-size:clamp(2rem,4.3vw,3rem)}}
+@media(max-width:350px){#view-utama .pulse-hero{padding:13px;grid-template-columns:minmax(0,1fr) minmax(60px,.42fr);min-height:153px}#view-utama .pulse-hero-art{inset:-13px -13px -13px 0}#view-utama .pulse-hero #home-daily{font-size:1.55rem}#view-utama .pulse-hero #home-period{font-size:.73rem}#view-utama .pulse-insight .pulse-legend{gap:6px}#view-utama .pulse-insight .pulse-legend span{font-size:.61rem}#view-utama .pulse-insight .pulse-legend b{font-size:.72rem}}
+/* Faster interactions: keep native scrolling and the same polished visual tone.
+   Avoid animated background paint, oversized backdrop filters and repeated shimmer. */
+#topbar{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(max-width:1023.98px){#app-nav{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#app-nav .nav-ind{transition:transform 180ms cubic-bezier(.22,.8,.25,1),width 180ms cubic-bezier(.22,.8,.25,1),opacity 100ms}#app-nav .nav-ind.dragging{transition:none}}
+.view.entering{animation-duration:135ms}
+#topbar .page-title.swap{animation-duration:110ms}
+#splash{transition-duration:180ms}
+:is(.bank-total,.payday-card)::after{animation:none!important;will-change:auto!important}
+.coach-pulse svg,.stat-lime{animation:none!important}
+:is(.home-budget-meter,.mh-breakbar,.bank-bar,.bud-bar,.month-track,.sv-track,.coach-bar,.auto-bar,.student-segment)>i::after{animation:none!important}
+#view-utama .pulse-insight #home-score-ring{transition:stroke-dashoffset .25s ease-out,stroke .18s}
+#view-utama .pulse-insight .health-score[data-level=danger] .score-orb::before{animation:score-pulse 1.6s ease-out 2}
+@media(prefers-reduced-motion:reduce){#app-nav .nav-ind,#view-utama .pulse-insight #home-score-ring{transition:none!important}#view-utama .pulse-insight .health-score[data-level=danger] .score-orb::before{animation:none!important}}

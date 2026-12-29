@@ -1,17 +1,17 @@
 // Lapisan UI. Semua data melalui js/store.js — fail ini tidak menyentuh storan kewangan secara langsung.
-import * as store from './js/store.js?v=5.0.0-rc30';
-import * as sync from './js/sync.js?v=5.0.0-rc30';
-import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc30';
-import * as F from './js/finance.js?v=5.0.0-rc30';
-import * as P from './js/plans.js?v=5.0.0-rc30';
-import * as R from './js/reports.js?v=5.0.0-rc30';
-import * as C from './js/coach.js?v=5.0.0-rc30';
-import * as S from './js/student.js?v=5.0.0-rc30';
-import * as A from './js/accounts.js?v=5.0.0-rc30';
-import * as CAP from './js/capture.js?v=5.0.0-rc30';
-import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc30';
-import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc30';
-import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc30';
+import * as store from './js/store.js?v=5.0.0-rc31';
+import * as sync from './js/sync.js?v=5.0.0-rc31';
+import { exportBackup, parseBackup, downloadText } from './js/backup.js?v=5.0.0-rc31';
+import * as F from './js/finance.js?v=5.0.0-rc31';
+import * as P from './js/plans.js?v=5.0.0-rc31';
+import * as R from './js/reports.js?v=5.0.0-rc31';
+import * as C from './js/coach.js?v=5.0.0-rc31';
+import * as S from './js/student.js?v=5.0.0-rc31';
+import * as A from './js/accounts.js?v=5.0.0-rc31';
+import * as CAP from './js/capture.js?v=5.0.0-rc31';
+import {projectHealth,healthSeverity,actualBudgetAlert,financialScore} from './js/health.js?v=5.0.0-rc31';
+import { fmt, toSen, senToInput, esc, debounce, fromLegacy, APP_VERSION } from './js/utils.js?v=5.0.0-rc31';
+import { t, loadLang, setLang, getLang, applyI18n, fmtDate, fmtDateTimeL, monthYear, monthName, catLabel, CATEGORIES } from './js/i18n.js?v=5.0.0-rc31';
 
 const $ = id => document.getElementById(id);
 const ALL = '__all';
@@ -27,7 +27,7 @@ function tween(el, to, f = fmt) {
   const from = ui.replay ? 0 : (el._displayed ?? to);
   el._v = to;
   if (from === to || reduceMotion.matches) { el._displayed = to; el.textContent = f(to); return; }
-  const t0 = performance.now(), dur = 240;
+  const t0 = performance.now(), dur = 180;
   const step = now => {
     const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
     el._displayed = p < 1 ? from + (to - from) * e : to;
@@ -724,7 +724,7 @@ function replayHome() {
   });
 }
 const TITLE_KEY = { akaun:'nav.accounts', utama: 'nav.home', transaksi: 'nav.transactions', bajet: 'nav.budget', rancang: 'nav.plan', laporan: 'nav.report', komitmen: 'nav.commitments', jadual: 'nav.schedule', rutin: 'nav.routine', data: 'nav.data', tetapan: 'nav.profile' };
-function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+function setTitle() { if (!curTab) return; const el = $('page-title'); el.textContent = t(TITLE_KEY[curTab]); el.classList.add('swap'); }
 document.addEventListener('langchange', setTitle);
 // Menu sisi (Data & Tetapan) + butang tambah
 const drawer = $('drawer');
@@ -745,7 +745,7 @@ function showTab(tab) {
     v.hidden = !on;
     v.classList.remove('entering');
     clearTimeout(v._t);
-    if (on) { void v.offsetWidth; v.classList.add('entering'); v._t = setTimeout(() => v.classList.remove('entering'), 900); }
+    if (on) { v.classList.add('entering'); v._t = setTimeout(() => v.classList.remove('entering'), 180); }
   });
   navLinks.forEach(a => (a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('settings-link').toggleAttribute('aria-current', tab === 'tetapan');
@@ -1222,7 +1222,7 @@ function renderHomeCompact(){
   $('home-daily-label').textContent=t(v.simple?'clean.daily':'clean.mealDaily');
   $('home-pool-label').textContent=t(v.simple?'clean.pool':'clean.mealPool');
   tween($('home-daily'),daily,n=>'≈ '+fmt(Math.round(n)));$('home-pool').textContent='≈ '+fmt(pool);
-  $('home-days').textContent=t('bank.days',{n:v.days});
+  $('home-days').textContent=t('focus.daysLeft',{n:v.days});
   $('home-bills').textContent=(v.estimated?'≈ ':'')+fmt(v.commitments);
   $('home-fuel').textContent='≈ '+fmt(v.targets.transport);
   const reserve=v.simple?v.extraTarget:Math.max(0,store.getSetting('reserve')?.extraSen||0);
@@ -1981,7 +1981,8 @@ $('partner-revoke').onclick=async()=>{
 };
 setInterval(()=>{if(document.visibilityState==='visible')partnerPull();},60000);
 // ---------- Permulaan ----------
-store.subscribe(type => (type === 'status' ? renderStatus() : render()));
+// Store writes emit change then written. Render once; the second event remains available to cloud/broadcast listeners.
+store.subscribe(type => { if(type==='status')renderStatus(); else if(type==='change')render(); });
 sync.subscribe((type, detail) => {
   if (type === 'conflict') toast(t('toast.conflict', { n: detail }), { ms: 9000 });
   if (prefGet('rb-acct') === '1' && sync.status.uid && !sync.status.email && ['idle', 'error'].includes(sync.status.phase)) { try { localStorage.removeItem('rb-acct'); } catch { /* */ } showGate(); }
@@ -2019,8 +2020,8 @@ loadLang().catch(e => console.warn('[i18n]', e)).then(() => {
   takeBankSetupHash();
   showTab(location.hash.slice(1));
   render();
-  setTimeout(() => $('splash')?.classList.add('hide'), 250);
-  setTimeout(() => $('splash')?.remove(), 700);
+  $('splash')?.classList.add('hide');
+  setTimeout(() => $('splash')?.remove(), 220);
   const msg = sessionStorage.getItem('rb-reset-msg');
   if (msg) { sessionStorage.removeItem('rb-reset-msg'); toast(t(msg === 'ok' ? 'reset.done' : 'reset.cloudFail'), { kind: msg === 'ok' ? 'ok' : 'error', ms: 9000 }); }
   if (prefGet('rb-acct') !== '1' && prefGet('rb-skip') !== '1') showGate();
